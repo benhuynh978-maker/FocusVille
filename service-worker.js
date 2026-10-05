@@ -4,7 +4,7 @@
    Bump CACHE_VERSION whenever you update files to force a refresh.
    ============================================================ */
 
-const CACHE_VERSION = "focusville-v7";
+const CACHE_VERSION = "focusville-v8";
 const CACHE_NAME = `${CACHE_VERSION}`;
 
 /* App shell: files REQUIRED for the site to run offline.
@@ -18,6 +18,7 @@ const PRECACHE_URLS = [
   "./AI/buddy-widget.css",
   "./src/js/main.js",
   "./src/js/dashboard.js",
+  "./src/js/gemini-chat.js",
   "./AI/buddy-widget.js",
   "./src/js/maze-gen.js",
   "./src/js/offline-ready.js",
