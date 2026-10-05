@@ -736,6 +736,60 @@
       </div>
     </div>
 
+    <!-- ══════ PAGE: AI CHAT (Messenger-style) ══════ -->
+    <div class="page" id="page-chat">
+      <div class="chat-app">
+        <!-- ── LEFT SIDEBAR ── -->
+        <aside class="chat-sidebar">
+          <div class="chat-sidebar-header">
+            <h2 class="chat-sidebar-title">Đoạn chat</h2>
+          </div>
+          <div class="chat-search">
+            <span class="chat-search-ic">🔍</span>
+            <input type="text" class="chat-search-input" id="chat-search-input" placeholder="Search chats..." />
+          </div>
+          <ul class="chat-list" id="chat-list">
+            <!-- conversation items rendered by JS -->
+          </ul>
+        </aside>
+
+        <!-- ── RIGHT ACTIVE CHAT PANE ── -->
+        <section class="chat-main">
+          <div class="chat-main-header">
+            <div class="chat-main-who">
+              <span class="chat-avatar-wrap">
+                <span class="chat-avatar" id="chat-active-avatar"></span>
+                <span class="chat-online-dot"></span>
+              </span>
+              <div class="chat-main-who-text">
+                <div class="chat-main-name" id="chat-active-name">AI Buddy</div>
+                <div class="chat-main-status" id="chat-active-status">Đang hoạt động</div>
+              </div>
+            </div>
+            <div class="chat-main-actions">
+              <button class="chat-icon-btn" id="chat-call-btn" title="Voice call" aria-label="Voice call"
+                type="button">📞</button>
+              <button class="chat-icon-btn" id="chat-video-btn" title="Video call" aria-label="Video call"
+                type="button">📹</button>
+              <button class="chat-icon-btn" id="chat-info-btn" title="Conversation info"
+                aria-label="Conversation info" type="button">ℹ️</button>
+            </div>
+          </div>
+
+          <div class="chat-feed" id="chat-feed">
+            <!-- messages rendered by JS -->
+          </div>
+
+          <div class="chat-input-bar">
+            <button class="chat-icon-btn" title="Emoji" aria-label="Emoji" type="button">🙂</button>
+            <button class="chat-icon-btn" title="Attachment" aria-label="Attachment" type="button">📎</button>
+            <input type="text" class="chat-input" id="chat-input" placeholder="Nhập tin nhắn..." />
+            <button class="chat-send-btn" id="chat-send-btn" title="Send" aria-label="Send" type="button">➤</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
     <!-- ══════ PAGE: SETTINGS ══════ -->
     <div class="page" id="page-settings">
       <div class="settings-wrap">
@@ -884,6 +938,12 @@
           </a>
         </li>
         <li>
+          <a href="#" class="app-nav-item" data-page="chat" id="nav-chat">
+            <span class="nav-icon">💬</span>
+            <span class="nav-label">AI Chat</span>
+          </a>
+        </li>
+        <li>
           <button type="button" class="app-nav-item spotify-nav-item" id="spotify-nav-btn"
             aria-label="Spotify study music" title="Spotify">
             <svg class="spotify-logo-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"
@@ -983,6 +1043,38 @@
       <button class="farm-exit-btn" id="farm-overlay-exit" type="button">✕ Thoát</button>
     </div>
     <div class="farm-frame-holder" id="farm-frame-holder"></div>
+  </div>
+
+  <!-- ═══════════════ AI CHAT — VOICE CALL OVERLAY ═══════════════ -->
+  <div class="call-overlay" id="call-overlay" hidden>
+    <div class="call-overlay-inner">
+      <div class="call-header">
+        <div class="call-name" id="call-name">AI Buddy</div>
+        <div class="call-status" id="call-status">Calling…</div>
+      </div>
+
+      <div class="call-avatar-wrap">
+        <span class="call-ring r1"></span>
+        <span class="call-ring r2"></span>
+        <span class="call-ring r3"></span>
+        <span class="call-avatar" id="call-avatar"></span>
+      </div>
+
+      <div class="call-waveform" id="call-waveform" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <div class="call-timer" id="call-timer">00:00</div>
+
+      <div class="call-controls">
+        <button class="call-ctrl-btn" id="call-mute-btn" title="Mute microphone" aria-label="Mute microphone"
+          type="button">🎙️</button>
+        <button class="call-ctrl-btn call-end-btn" id="call-end-btn" title="End call" aria-label="End call"
+          type="button">📞</button>
+        <button class="call-ctrl-btn" id="call-speaker-btn" title="Toggle speaker" aria-label="Toggle speaker"
+          type="button">🔊</button>
+      </div>
+    </div>
   </div>
 
   <!-- ═══════════════ AVATAR CROPPER ═══════════════ -->
