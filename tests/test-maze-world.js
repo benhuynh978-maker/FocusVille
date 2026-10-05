@@ -2,7 +2,7 @@
    to confirm: from the garden, reach the box NEXT to the chest in the center of the maze. */
 const fs = require('fs');
 const path = require('path');
-const base = path.join(__dirname, 'Game chính - Copy', 'js');
+const base = path.join(__dirname, '..', 'Game chính - Copy', 'js');
 const cfg = fs.readFileSync(path.join(base,'config.js'),'utf8');
 const wld = fs.readFileSync(path.join(base,'world.js'),'utf8');
 

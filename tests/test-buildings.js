@@ -1,5 +1,5 @@
 const fs=require('fs'),path=require('path');
-const base=path.join(__dirname,'Game chính - Copy','js');
+const base=path.join(__dirname,'..','Game chính - Copy','js');
 const cfg=fs.readFileSync(path.join(base,'config.js'),'utf8');
 const spr=fs.readFileSync(path.join(base,'sprites.js'),'utf8');
 const stub=`

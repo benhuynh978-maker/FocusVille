@@ -1025,7 +1025,7 @@ function loadProfile() {
   set("p-bio", p.bio);
 
   const img = document.getElementById("avatar-img");
-  if (img) img.src = p.avatar || "avatar-default.svg";
+  if (img) img.src = p.avatar || "../../assets/images/avatar-default.svg";
 }
 
 /* ─── PROFILE PICTURE — pick → adjust (zoom/pan) → confirm ──── */
@@ -1375,7 +1375,7 @@ const FarmBridge = {
   CRYSTAL_KEY: "fv_time_crystals",
   X2_KEY: "fv_x2_expire", // Expiry date (ms) of "Crystal x2" buff — maze reward
   LIFETIME_KEY: "fv_lifetime_focus_min", // [GP-3] total lifetime concentration minutes (for achievement axis)
-  GAME_URL: "Game chính - Copy/index.html",
+  GAME_URL: "../../Game chính - Copy/index.html",
 
   balance: 0,
   lifetimeMin: 0, // [GP-3]

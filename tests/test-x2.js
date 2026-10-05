@@ -1,7 +1,7 @@
 /* Test reward flow x2: seed into chest → take out bag → active buff (dashboard ×2)
    → expires and automatically deletes items + clears keys. Stub localStorage. */
 const fs=require('fs'), path=require('path');
-const base=path.join(__dirname,'Game chính - Copy','js');
+const base=path.join(__dirname,'..','Game chính - Copy','js');
 const cfg=fs.readFileSync(path.join(base,'config.js'),'utf8');
 const ent=fs.readFileSync(path.join(base,'entities.js'),'utf8');
 const integ=fs.readFileSync(path.join(base,'integration.js'),'utf8');

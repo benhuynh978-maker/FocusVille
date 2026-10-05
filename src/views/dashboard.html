@@ -10,15 +10,15 @@
       href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Nunito:wght@400;600;700;800;900&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css?v=5" />
-    <link rel="stylesheet" href="dashboard.css?v=5" />
-    <link rel="stylesheet" href="AI/buddy-widget.css?v=1" />
+    <link rel="stylesheet" href="../css/style.css?v=5" />
+    <link rel="stylesheet" href="../css/dashboard.css?v=5" />
+    <link rel="stylesheet" href="../../AI/buddy-widget.css?v=1" />
 
     <!-- ═══════════════ PWA / OFFLINE ═══════════════ -->
-    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="manifest" href="../../manifest.webmanifest" />
     <meta name="theme-color" content="#0e1626" />
-    <link rel="apple-touch-icon" href="icons/icon-192.png" />
-    <link rel="stylesheet" href="offline-ready.css" />
+    <link rel="apple-touch-icon" href="../../assets/icons/icon-192.png" />
+    <link rel="stylesheet" href="../css/offline-ready.css" />
   </head>
   <body class="app-body">
     <!-- ═══════════════ PIXEL SPRITE LIBRARY (reused by all pages) ═══════════════ -->
@@ -653,7 +653,7 @@
               <div class="profile-avatar" id="profile-avatar">
                 <img
                   id="avatar-img"
-                  src="avatar-default.svg"
+                  src="../../assets/images/avatar-default.svg"
                   alt="Profile picture"
                   draggable="false"
                 />
@@ -902,7 +902,7 @@
     <!-- ═══════════════ NAV (top on desktop · bottom on mobile) ═══════════════ -->
     <nav id="app-nav">
       <div class="app-nav-inner">
-        <a href="index.html" class="nav-logo">
+        <a href="../../index.html" class="nav-logo">
           <span class="pixel-logo">FV</span>
           <span class="logo-text d-hide-sm">FocusVille</span>
         </a>
@@ -1047,20 +1047,20 @@
       </div>
     </div>
 
-    <script src="dashboard.js?v=6"></script>
-    <script src="AI/buddy-widget.js?v=2"></script>
+    <script src="../js/dashboard.js?v=6"></script>
+    <script src="../../AI/buddy-widget.js?v=2"></script>
 
     <!-- ═══════════════ SERVICE WORKER REGISTRATION (OFFLINE) ═══════════════ -->
     <script>
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
           navigator.serviceWorker
-            .register("service-worker.js")
+            .register("../../service-worker.js", { scope: "../../" })
             .then((reg) => console.log("[FocusVille] Offline ready:", reg.scope))
             .catch((err) => console.warn("[FocusVille] SW registration failed:", err));
         });
       }
     </script>
-    <script src="offline-ready.js"></script>
+    <script src="../js/offline-ready.js"></script>
   </body>
 </html>

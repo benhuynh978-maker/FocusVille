@@ -4,7 +4,7 @@
    Bump CACHE_VERSION whenever you update files to force a refresh.
    ============================================================ */
 
-const CACHE_VERSION = "focusville-v6";
+const CACHE_VERSION = "focusville-v7";
 const CACHE_NAME = `${CACHE_VERSION}`;
 
 /* App shell: files REQUIRED for the site to run offline.
@@ -12,20 +12,20 @@ const CACHE_NAME = `${CACHE_VERSION}`;
 const PRECACHE_URLS = [
   "./",
   "./index.html",
-  "./dashboard.html",
-  "./style.css",
-  "./dashboard.css",
+  "./src/views/dashboard.html",
+  "./src/css/style.css",
+  "./src/css/dashboard.css",
   "./AI/buddy-widget.css",
-  "./main.js",
-  "./dashboard.js",
+  "./src/js/main.js",
+  "./src/js/dashboard.js",
   "./AI/buddy-widget.js",
-  "./maze-gen.js",
-  "./offline-ready.js",
-  "./offline-ready.css",
+  "./src/js/maze-gen.js",
+  "./src/js/offline-ready.js",
+  "./src/css/offline-ready.css",
   "./manifest.webmanifest",
-  "./Hero.png",
-  "./2building.png",
-  "./avatar-default.svg",
+  "./assets/images/Hero.png",
+  "./assets/images/2building.png",
+  "./assets/images/avatar-default.svg",
 ];
 
 /* Third-party origins allowed to be cached (Google Fonts). */

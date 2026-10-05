@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const base = path.join(__dirname, 'Game chính - Copy', 'js');
+const base = path.join(__dirname, '..', 'Game chính - Copy', 'js');
 const configSrc = fs.readFileSync(path.join(base, 'config.js'), 'utf8');
 const decorSrc  = fs.readFileSync(path.join(base, 'decor.js'),  'utf8');
 

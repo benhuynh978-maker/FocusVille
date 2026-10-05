@@ -1,5 +1,5 @@
 /* Generate PWA icons (PNG) without any external library.
-   Run once:  node icons/make-icons.js
+   Run once:  node assets/icons/make-icons.js
    Produces: icon-192.png, icon-512.png, icon-512-maskable.png
 */
 const zlib = require("zlib");

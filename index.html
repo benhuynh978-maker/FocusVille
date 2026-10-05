@@ -22,12 +22,12 @@
       href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800;900&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="src/css/style.css" />
 
     <!-- ═══════════════ PWA / OFFLINE ═══════════════ -->
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#0e1626" />
-    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
   </head>
   <body>
     <!-- ═══════════════ CURSOR SPARKLES ═══════════════ -->
@@ -49,7 +49,7 @@
           <li><a href="#features" id="nav-features">Features</a></li>
           <li><a href="#team" id="nav-team">Team</a></li>
           <li>
-            <a href="dashboard.html" class="nav-cta" id="nav-cta-btn">Start Playing →</a>
+            <a href="src/views/dashboard.html" class="nav-cta" id="nav-cta-btn">Start Playing →</a>
           </li>
         </ul>
       </div>
@@ -65,7 +65,7 @@
       </div>
       <div class="hero-village-img">
         <img
-          src="Hero.png"
+          src="assets/images/Hero.png"
           alt="FocusVille pixel art village"
           id="village-img"
         />
@@ -84,7 +84,7 @@
           private, and right in your browser.
         </p>
         <div class="hero-actions" id="hero-actions">
-          <a href="dashboard.html" class="btn-primary pixel-btn" id="hero-cta">
+          <a href="src/views/dashboard.html" class="btn-primary pixel-btn" id="hero-cta">
             <span>Start Your Journey</span>
             <span class="btn-arrow">→</span>
           </a>
@@ -463,7 +463,7 @@
           </p>
           <div class="cta-actions">
             <a
-              href="dashboard.html"
+              href="src/views/dashboard.html"
               class="btn-primary pixel-btn large-btn"
               id="cta-main-btn"
             >
@@ -514,7 +514,7 @@
           <div class="footer-col">
             <h4>Get Started</h4>
             <ul>
-              <li><a href="dashboard.html" id="footer-start">Start Playing</a></li>
+              <li><a href="src/views/dashboard.html" id="footer-start">Start Playing</a></li>
             </ul>
           </div>
         </div>
@@ -529,7 +529,7 @@
       </div>
     </footer>
 
-    <script src="main.js"></script>
+    <script src="src/js/main.js"></script>
 
     <!-- ═══════════════ SERVICE WORKER REGISTRATION (OFFLINE) ═══════════════ -->
     <script>
