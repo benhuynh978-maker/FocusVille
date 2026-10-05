@@ -1337,11 +1337,15 @@ function showToast(msg) {
 
 /* ─── KEYBOARD SHORTCUTS ─────────────────────── */
 document.addEventListener("keydown", (e) => {
-  if (
-    document.activeElement.tagName === "INPUT" ||
-    document.activeElement.tagName === "TEXTAREA"
-  )
-    return;
+  const active = document.activeElement;
+  const isTyping =
+    active &&
+    (active.tagName === "INPUT" ||
+      active.tagName === "TEXTAREA" ||
+      active.isContentEditable ||
+      (active.closest && active.closest('[contenteditable="true"]')));
+  if (isTyping) return; // Completely ignore shortcuts when typing anywhere.
+
   if (e.code === "Space") {
     e.preventDefault();
     if (timerState.running) stopTimer();
@@ -2137,9 +2141,33 @@ const NotesWidget = {
     this.scheduleSave();
   },
 
+  /* ---- clear / start a new note (shared by the "+" and the Options menu) ---- */
+  clearNote(toastMsg) {
+    const isEmpty =
+      !this.els.editable.textContent.trim() &&
+      !this.els.editable.querySelector(".notes-check-item");
+    if (isEmpty) return;
+    if (window.confirm("Clear this note? This can't be undone.")) {
+      this.els.editable.innerHTML = "";
+      this.updateCount();
+      this.save();
+      showToast(toastMsg);
+    }
+  },
+
+  /* ---- "⋯" options menu ---- */
+  openOptionsMenu() {
+    this.els.optionsMenu.hidden = false;
+  },
+  closeOptionsMenu() {
+    this.els.optionsMenu.hidden = true;
+  },
+
   /* ---- fullscreen splash (first visit only) ---- */
   showSplash() {
+    this.closeOptionsMenu();
     this.els.editor.hidden = false;
+    this.els.minBtn.style.display = "none"; // nothing to minimize in fullscreen
     this.els.splashBody.appendChild(this.els.editor);
     this.els.splashOverlay.classList.add("open");
     this.els.splashOverlay.removeAttribute("aria-hidden");
@@ -2151,7 +2179,9 @@ const NotesWidget = {
 
   /* ---- compact floating widget (every subsequent open) ---- */
   openCompact() {
+    this.closeOptionsMenu();
     this.els.editor.hidden = false;
+    this.els.minBtn.style.display = "";
     if (this.els.editor.parentElement !== this.els.widgetBody) {
       this.els.widgetBody.appendChild(this.els.editor);
     }
@@ -2170,9 +2200,15 @@ const NotesWidget = {
     this.openCompact();
   },
 
-  /* ---- drag the compact widget by its header ---- */
+  // Close button is shared by both views — it closes whichever is active.
+  handleClose() {
+    if (this.els.editor.parentElement === this.els.splashBody) this.closeSplash();
+    else this.closeCompact();
+  },
+
+  /* ---- drag the compact widget by its (shared) topbar ---- */
   enableDrag() {
-    const header = this.els.widgetHeader;
+    const header = this.els.topbar;
     const widget = this.els.widget;
     let dragging = false;
     let startX = 0;
@@ -2181,7 +2217,11 @@ const NotesWidget = {
     let baseTop = 0;
 
     const onDown = (e) => {
-      if (e.target.closest(".notes-icon-btn")) return;
+      // Only draggable while docked in the compact widget — never the
+      // fullscreen splash, and never from a toolbar button or the open menu.
+      if (this.els.editor.parentElement !== this.els.widgetBody) return;
+      if (e.target.closest(".notes-sticky-icon-btn")) return;
+      if (e.target.closest(".notes-options-menu")) return;
       dragging = true;
       const point = e.touches ? e.touches[0] : e;
       startX = point.clientX;
@@ -2242,19 +2282,22 @@ const NotesWidget = {
     this.els.editor = document.getElementById("notes-editor");
     this.els.editable = document.getElementById("notes-editable");
     this.els.count = document.getElementById("notes-count");
+    this.els.topbar = document.getElementById("notes-sticky-topbar");
+    this.els.newBtn = document.getElementById("notes-new-btn");
+    this.els.minBtn = document.getElementById("notes-min-btn");
+    this.els.closeBtn = document.getElementById("notes-close-btn");
+    this.els.optionsBtn = document.getElementById("notes-options-btn");
+    this.els.optionsMenu = document.getElementById("notes-options-menu");
+    this.els.checklistBtn = document.getElementById("notes-checklist-btn");
     this.els.clearBtn = document.getElementById("notes-clear-btn");
     this.els.colorDots = Array.from(document.querySelectorAll(".notes-color-dot"));
     this.els.fmtBtns = Array.from(document.querySelectorAll(".notes-fmt-btn"));
 
     this.els.splashOverlay = document.getElementById("notes-splash-overlay");
-    this.els.splashClose = document.getElementById("notes-splash-close");
     this.els.splashBody = document.getElementById("notes-splash-body");
 
     this.els.widget = document.getElementById("notes-widget");
-    this.els.widgetHeader = document.getElementById("notes-widget-header");
     this.els.widgetBody = document.getElementById("notes-widget-body");
-    this.els.minBtn = document.getElementById("notes-min-btn");
-    this.els.closeBtn = document.getElementById("notes-close-btn");
     this.els.miniPill = document.getElementById("notes-mini-pill");
 
     if (!this.els.btn || !this.els.editable || !this.els.splashOverlay || !this.els.widget)
@@ -2266,10 +2309,7 @@ const NotesWidget = {
     this.updateCount();
 
     this.els.fmtBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (btn.dataset.action === "checklist") this.insertChecklistItem();
-        else this.exec(btn.dataset.cmd);
-      });
+      btn.addEventListener("click", () => this.exec(btn.dataset.cmd));
     });
     this.els.colorDots.forEach((dot) => {
       dot.addEventListener("click", () => this.setColor(dot.dataset.color));
@@ -2288,17 +2328,25 @@ const NotesWidget = {
       this.scheduleSave();
     });
 
+    // "+" always behaves like Clear in this single-note widget (with the
+    // same are-you-sure guard) — there's no multi-note list to switch to.
+    this.els.newBtn.addEventListener("click", () => this.clearNote("New note started"));
+    this.els.checklistBtn.addEventListener("click", () => {
+      this.insertChecklistItem();
+      this.closeOptionsMenu();
+    });
     this.els.clearBtn.addEventListener("click", () => {
-      const isEmpty =
-        !this.els.editable.textContent.trim() &&
-        !this.els.editable.querySelector(".notes-check-item");
-      if (isEmpty) return;
-      if (window.confirm("Clear this note? This can't be undone.")) {
-        this.els.editable.innerHTML = "";
-        this.updateCount();
-        this.save();
-        showToast("Note cleared");
-      }
+      this.clearNote("Note cleared");
+      this.closeOptionsMenu();
+    });
+    this.els.optionsBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (this.els.optionsMenu.hidden) this.openOptionsMenu();
+      else this.closeOptionsMenu();
+    });
+    document.addEventListener("click", (e) => {
+      if (this.els.optionsMenu.hidden) return;
+      if (!e.target.closest(".notes-options-wrap")) this.closeOptionsMenu();
     });
 
     // Navbar button always opens the compact widget — never the fullscreen
@@ -2308,8 +2356,7 @@ const NotesWidget = {
       this.closeSplash();
       this.openCompact();
     });
-    this.els.splashClose.addEventListener("click", () => this.closeSplash());
-    this.els.closeBtn.addEventListener("click", () => this.closeCompact());
+    this.els.closeBtn.addEventListener("click", () => this.handleClose());
     this.els.minBtn.addEventListener("click", () => this.minimizeCompact());
     this.els.miniPill.addEventListener("click", (e) => {
       e.preventDefault();
@@ -2317,7 +2364,8 @@ const NotesWidget = {
     });
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
-      if (this.els.splashOverlay.classList.contains("open")) this.closeSplash();
+      if (!this.els.optionsMenu.hidden) this.closeOptionsMenu();
+      else if (this.els.splashOverlay.classList.contains("open")) this.closeSplash();
       else if (!this.els.widget.hidden) this.closeCompact();
     });
 
