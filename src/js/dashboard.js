@@ -133,8 +133,6 @@ const UI_MESSAGES = {
   TASK_ADDED: "Task added",
   TASK_DELETED: "Task deleted",
   TIMER_RESET: "Timer reset",
-  SOUND_ON: "Sound on",
-  SOUND_OFF: "Sound off",
   PROFILE_ERR: "Please fix the errors before saving.",
   PROFILE_SAVED: "Profile saved ✓",
   AVATAR_SAVED: "Profile picture updated ✓",
@@ -297,16 +295,34 @@ document
 const soundBtn = document.getElementById("sound-btn");
 const soundIcon = document.getElementById("sound-icon");
 
+// Master mute: a single navbar-level override that silences EVERYTHING
+// (chimes + Spotify), independent of the "Enable Sound" preference in
+// Settings (which stays as its own, separate per-feature toggle).
+const MASTER_MUTE_KEY = "fv_master_sound_muted";
+let masterMuted = (() => {
+  try {
+    return localStorage.getItem(MASTER_MUTE_KEY) === "1";
+  } catch {
+    return false;
+  }
+})();
+
+function saveMasterMuted() {
+  try {
+    localStorage.setItem(MASTER_MUTE_KEY, masterMuted ? "1" : "0");
+  } catch {}
+}
+
 soundBtn.addEventListener("click", () => {
-  settings.sound = !settings.sound;
-  soundIcon.textContent = settings.sound ? "🔊" : "🔇";
-  StorageService.saveSettings(settings);
-  showToast(settings.sound ? UI_MESSAGES.SOUND_ON : UI_MESSAGES.SOUND_OFF);
-  syncSettingsUI();
+  masterMuted = !masterMuted;
+  saveMasterMuted();
+  soundIcon.textContent = masterMuted ? "🔇" : "🔊";
+  if (typeof SpotifyWidget !== "undefined") SpotifyWidget.setMuted(masterMuted);
+  showToast(masterMuted ? "🔇 All sound muted" : "🔊 Sound restored");
 });
 
 function playBeep() {
-  if (!settings.sound) return;
+  if (!settings.sound || masterMuted) return;
   try {
     const AudioCtx =
       window.AudioContext || /** @type {any} */ (window).webkitAudioContext;
@@ -1256,11 +1272,6 @@ function applyTimerSettings() {
   }
 }
 
-function syncSettingsUI() {
-  const el = document.getElementById("s-sound-toggle");
-  if (el) el.checked = settings.sound;
-}
-
 function bindSettingsInputs() {
   const onNum = (id, min, max, key, sub) => {
     const el = document.getElementById(id);
@@ -1287,7 +1298,8 @@ function bindSettingsInputs() {
       const val = parseInt(volSlider.value);
       settings.volume = val / 100;
       if (volLabel) volLabel.textContent = val + "%";
-      soundIcon.textContent = settings.sound && val > 0 ? "🔊" : "🔇";
+      // Master mute always wins over the per-feature Settings preference.
+      soundIcon.textContent = !masterMuted && settings.sound && val > 0 ? "🔊" : "🔇";
       StorageService.saveSettings(settings);
     };
     volSlider.addEventListener("input", onVol);
@@ -1300,7 +1312,9 @@ function bindSettingsInputs() {
     el.addEventListener("change", () => {
       if (sub) settings[sub] = el.checked;
       else settings[key] = el.checked;
-      if (key === "sound") soundIcon.textContent = el.checked ? "🔊" : "🔇";
+      // Master mute always wins over the per-feature Settings preference.
+      if (key === "sound")
+        soundIcon.textContent = !masterMuted && el.checked ? "🔊" : "🔇";
       StorageService.saveSettings(settings);
     });
   };
@@ -1349,7 +1363,7 @@ document.addEventListener("keydown", (e) => {
     opt.classList.toggle("active", opt.dataset.mode === mode);
   });
 
-  soundIcon.textContent = settings.sound ? "🔊" : "🔇";
+  soundIcon.textContent = masterMuted ? "🔇" : "🔊";
 
   loadProfile();
   updateTimerDisplay();
@@ -1699,6 +1713,8 @@ const SpotifyWidget = {
   playlists: [],
   activeId: null,
   editingId: null, // null = "add" mode while the form is open; else the id being edited
+  muted: false, // mirrors the navbar master-mute toggle; set from it in init()
+  _mutedSrc: null, // embed URL to restore once unmuted
 
   embedUrl(type, id) {
     return `https://open.spotify.com/embed/${type}/${id}?utm_source=generator&theme=0`;
@@ -1747,8 +1763,29 @@ const SpotifyWidget = {
     if (!pl) return;
     this.activeId = id;
     this.saveActiveId();
-    if (this.els.frame) this.els.frame.src = this.embedUrl(pl.type, pl.spotifyId);
+    const url = this.embedUrl(pl.type, pl.spotifyId);
+    // While master-muted, remember what WOULD play instead of actually
+    // loading it — selecting a card must stay silent until unmuted.
+    if (this.muted) this._mutedSrc = url;
+    else if (this.els.frame) this.els.frame.src = url;
     this.render();
+  },
+
+  // Called by the navbar master-mute toggle (#sound-btn). Unloading the
+  // iframe's document is the only reliable cross-origin way to guarantee
+  // the embedded player's audio actually stops immediately.
+  setMuted(muted) {
+    this.muted = muted;
+    if (!this.els.frame) return;
+    if (muted) {
+      if (this.els.frame.src && this.els.frame.src !== "about:blank") {
+        this._mutedSrc = this.els.frame.src;
+      }
+      this.els.frame.src = "about:blank";
+    } else if (this._mutedSrc) {
+      this.els.frame.src = this._mutedSrc;
+      this._mutedSrc = null;
+    }
   },
 
   /* ---- rendering ---- */
@@ -1893,6 +1930,10 @@ const SpotifyWidget = {
     if (!this.els.navBtn || !this.els.overlay || !this.els.playlistsWrap) return;
 
     this.playlists = this.loadPlaylists();
+    // Pick up the navbar master-mute state so the first load (and the
+    // restore-last-playlist step below) honors it instead of briefly
+    // playing audio before the mute is applied.
+    this.muted = typeof masterMuted !== "undefined" ? masterMuted : false;
 
     // Nav item is a <button> (never an <a>), and we still preventDefault
     // defensively so this can never trigger a navigation or page switch.
