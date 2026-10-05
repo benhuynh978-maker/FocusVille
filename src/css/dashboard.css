@@ -76,6 +76,15 @@
   line-height: 1;
 }
 
+/* Small "leaves the app" cue for external nav links (e.g. Youpass) */
+.nav-external .nav-label::after {
+  content: "↗";
+  display: inline-block;
+  margin-left: 3px;
+  font-size: 0.8em;
+  opacity: 0.6;
+}
+
 /* Spotify is a <button>, not an <a> — reset browser chrome so it
    sits seamlessly among the other .app-nav-item pills. */
 .spotify-nav-item {
