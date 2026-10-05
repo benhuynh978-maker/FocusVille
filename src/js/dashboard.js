@@ -2044,3 +2044,296 @@ const SpotifyWidget = {
   },
 };
 SpotifyWidget.init();
+
+/* ═══════════════════════════════════════════════
+   QUICK NOTES — fullscreen splash (first visit of the browser session)
+   + compact draggable floating widget (every re-open after that)
+   · One shared contenteditable editor, relocated between the two
+     containers — never two separate copies to keep in sync.
+═══════════════════════════════════════════════ */
+const NotesWidget = {
+  STORAGE_KEY: "fv_user_notes",
+  SESSION_KEY: "fv_session_visited",
+  POS_KEY: "fv_notes_widget_pos",
+
+  els: {},
+  color: "yellow",
+  saveTimer: null,
+
+  /* ---- persistence ---- */
+  load() {
+    try {
+      const raw = localStorage.getItem(this.STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") return parsed;
+      }
+    } catch {}
+    return { html: "", color: "yellow" };
+  },
+  save() {
+    try {
+      localStorage.setItem(
+        this.STORAGE_KEY,
+        JSON.stringify({ html: this.els.editable.innerHTML, color: this.color }),
+      );
+    } catch {}
+  },
+  scheduleSave() {
+    clearTimeout(this.saveTimer);
+    this.saveTimer = setTimeout(() => this.save(), 400);
+  },
+
+  /* ---- live word/char counter ---- */
+  updateCount() {
+    const text = this.els.editable.textContent || "";
+    const trimmed = text.trim();
+    const words = trimmed ? trimmed.split(/\s+/).length : 0;
+    const chars = text.length;
+    this.els.count.textContent = `${words} word${words !== 1 ? "s" : ""} · ${chars} character${chars !== 1 ? "s" : ""}`;
+  },
+
+  /* ---- pastel background theme ---- */
+  setColor(color, persist = true) {
+    this.color = color;
+    this.els.editable.className = "notes-editable notes-theme-" + color;
+    this.els.colorDots.forEach((d) =>
+      d.classList.toggle("active", d.dataset.color === color),
+    );
+    if (persist) this.scheduleSave();
+  },
+
+  /* ---- formatting toolbar ---- */
+  exec(cmd) {
+    this.els.editable.focus();
+    try {
+      document.execCommand(cmd, false, null);
+    } catch {}
+    this.scheduleSave();
+  },
+  insertChecklistItem() {
+    this.els.editable.focus();
+    const item = document.createElement("div");
+    item.className = "notes-check-item";
+    item.innerHTML =
+      '<input type="checkbox" class="notes-check-box">' +
+      '<span class="notes-check-text" contenteditable="true">New item</span>';
+
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount && this.els.editable.contains(sel.anchorNode)) {
+      const range = sel.getRangeAt(0);
+      range.collapse(false);
+      range.insertNode(item);
+    } else {
+      this.els.editable.appendChild(item);
+    }
+
+    // Select the placeholder text so typing immediately replaces it.
+    const span = item.querySelector(".notes-check-text");
+    const r = document.createRange();
+    r.selectNodeContents(span);
+    sel.removeAllRanges();
+    sel.addRange(r);
+    this.scheduleSave();
+  },
+
+  /* ---- fullscreen splash (first visit only) ---- */
+  showSplash() {
+    this.els.editor.hidden = false;
+    this.els.splashBody.appendChild(this.els.editor);
+    this.els.splashOverlay.classList.add("open");
+    this.els.splashOverlay.removeAttribute("aria-hidden");
+  },
+  closeSplash() {
+    this.els.splashOverlay.classList.remove("open");
+    this.els.splashOverlay.setAttribute("aria-hidden", "true");
+  },
+
+  /* ---- compact floating widget (every subsequent open) ---- */
+  openCompact() {
+    this.els.editor.hidden = false;
+    if (this.els.editor.parentElement !== this.els.widgetBody) {
+      this.els.widgetBody.appendChild(this.els.editor);
+    }
+    this.els.widget.hidden = false;
+    this.els.miniPill.hidden = true;
+  },
+  closeCompact() {
+    this.els.widget.hidden = true;
+    this.els.miniPill.hidden = true;
+  },
+  minimizeCompact() {
+    this.els.widget.hidden = true;
+    this.els.miniPill.hidden = false;
+  },
+  restoreCompact() {
+    this.openCompact();
+  },
+
+  /* ---- drag the compact widget by its header ---- */
+  enableDrag() {
+    const header = this.els.widgetHeader;
+    const widget = this.els.widget;
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+    let baseLeft = 0;
+    let baseTop = 0;
+
+    const onDown = (e) => {
+      if (e.target.closest(".notes-icon-btn")) return;
+      dragging = true;
+      const point = e.touches ? e.touches[0] : e;
+      startX = point.clientX;
+      startY = point.clientY;
+      const rect = widget.getBoundingClientRect();
+      baseLeft = rect.left;
+      baseTop = rect.top;
+      widget.classList.add("dragging");
+      if (e.cancelable) e.preventDefault();
+    };
+    const onMove = (e) => {
+      if (!dragging) return;
+      const point = e.touches ? e.touches[0] : e;
+      const dx = point.clientX - startX;
+      const dy = point.clientY - startY;
+      let left = baseLeft + dx;
+      let top = baseTop + dy;
+      left = Math.max(8, Math.min(window.innerWidth - widget.offsetWidth - 8, left));
+      top = Math.max(8, Math.min(window.innerHeight - widget.offsetHeight - 8, top));
+      widget.style.left = left + "px";
+      widget.style.top = top + "px";
+      widget.style.right = "auto";
+      widget.style.bottom = "auto";
+    };
+    const onUp = () => {
+      if (!dragging) return;
+      dragging = false;
+      widget.classList.remove("dragging");
+      try {
+        localStorage.setItem(
+          this.POS_KEY,
+          JSON.stringify({ left: widget.style.left, top: widget.style.top }),
+        );
+      } catch {}
+    };
+
+    header.addEventListener("mousedown", onDown);
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+    header.addEventListener("touchstart", onDown, { passive: false });
+    window.addEventListener("touchmove", onMove, { passive: false });
+    window.addEventListener("touchend", onUp);
+  },
+  restorePosition() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(this.POS_KEY) || "null");
+      if (saved && saved.left && saved.top) {
+        this.els.widget.style.left = saved.left;
+        this.els.widget.style.top = saved.top;
+        this.els.widget.style.right = "auto";
+        this.els.widget.style.bottom = "auto";
+      }
+    } catch {}
+  },
+
+  init() {
+    this.els.btn = document.getElementById("notes-btn");
+    this.els.editor = document.getElementById("notes-editor");
+    this.els.editable = document.getElementById("notes-editable");
+    this.els.count = document.getElementById("notes-count");
+    this.els.clearBtn = document.getElementById("notes-clear-btn");
+    this.els.colorDots = Array.from(document.querySelectorAll(".notes-color-dot"));
+    this.els.fmtBtns = Array.from(document.querySelectorAll(".notes-fmt-btn"));
+
+    this.els.splashOverlay = document.getElementById("notes-splash-overlay");
+    this.els.splashClose = document.getElementById("notes-splash-close");
+    this.els.splashBody = document.getElementById("notes-splash-body");
+
+    this.els.widget = document.getElementById("notes-widget");
+    this.els.widgetHeader = document.getElementById("notes-widget-header");
+    this.els.widgetBody = document.getElementById("notes-widget-body");
+    this.els.minBtn = document.getElementById("notes-min-btn");
+    this.els.closeBtn = document.getElementById("notes-close-btn");
+    this.els.miniPill = document.getElementById("notes-mini-pill");
+
+    if (!this.els.btn || !this.els.editable || !this.els.splashOverlay || !this.els.widget)
+      return;
+
+    const saved = this.load();
+    this.els.editable.innerHTML = saved.html || "";
+    this.setColor(saved.color || "yellow", false);
+    this.updateCount();
+
+    this.els.fmtBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.action === "checklist") this.insertChecklistItem();
+        else this.exec(btn.dataset.cmd);
+      });
+    });
+    this.els.colorDots.forEach((dot) => {
+      dot.addEventListener("click", () => this.setColor(dot.dataset.color));
+    });
+
+    this.els.editable.addEventListener("input", () => {
+      this.updateCount();
+      this.scheduleSave();
+    });
+    // Toggle a checklist item's "done" state (strikethrough) on checkbox click.
+    this.els.editable.addEventListener("click", (e) => {
+      const box = e.target.closest(".notes-check-box");
+      if (!box) return;
+      const item = box.closest(".notes-check-item");
+      if (item) item.classList.toggle("done", box.checked);
+      this.scheduleSave();
+    });
+
+    this.els.clearBtn.addEventListener("click", () => {
+      const isEmpty =
+        !this.els.editable.textContent.trim() &&
+        !this.els.editable.querySelector(".notes-check-item");
+      if (isEmpty) return;
+      if (window.confirm("Clear this note? This can't be undone.")) {
+        this.els.editable.innerHTML = "";
+        this.updateCount();
+        this.save();
+        showToast("Note cleared");
+      }
+    });
+
+    // Navbar button always opens the compact widget — never the fullscreen
+    // splash again, even if it happens to still be open.
+    this.els.btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      this.closeSplash();
+      this.openCompact();
+    });
+    this.els.splashClose.addEventListener("click", () => this.closeSplash());
+    this.els.closeBtn.addEventListener("click", () => this.closeCompact());
+    this.els.minBtn.addEventListener("click", () => this.minimizeCompact());
+    this.els.miniPill.addEventListener("click", (e) => {
+      e.preventDefault();
+      this.restoreCompact();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (this.els.splashOverlay.classList.contains("open")) this.closeSplash();
+      else if (!this.els.widget.hidden) this.closeCompact();
+    });
+
+    this.enableDrag();
+    this.restorePosition();
+
+    // First visit of this browser session (tab) → fullscreen splash.
+    // Internal navigation (including a real page load from index.html in
+    // the same tab, since sessionStorage is shared across same-origin
+    // pages in one session) will not trigger it again.
+    let firstVisit = false;
+    try {
+      firstVisit = sessionStorage.getItem(this.SESSION_KEY) !== "true";
+      sessionStorage.setItem(this.SESSION_KEY, "true");
+    } catch {}
+    if (firstVisit) this.showSplash();
+  },
+};
+NotesWidget.init();

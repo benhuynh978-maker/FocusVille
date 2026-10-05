@@ -902,6 +902,9 @@
       </ul>
 
       <div class="app-nav-actions">
+        <button class="icon-btn" id="notes-btn" aria-label="Quick notes" title="Notes" type="button">
+          <span>📝</span>
+        </button>
         <button class="icon-btn" id="sound-btn" aria-label="Toggle sound" title="Toggle Sound">
           <span id="sound-icon">🔊</span>
         </button>
@@ -1053,6 +1056,72 @@
     <span class="spotify-mini-ic">🎵</span>
     <span class="spotify-mini-label">Spotify Playing</span>
     <span class="spotify-mini-open">Mở</span>
+  </button>
+
+  <!-- ═══════════════ QUICK NOTES — shared editor (relocated by JS between the
+       fullscreen splash and the compact widget; never both at once) ═══════════════ -->
+  <div class="notes-editor" id="notes-editor" hidden>
+    <div class="notes-toolbar">
+      <div class="notes-colors" id="notes-colors">
+        <button class="notes-color-dot theme-yellow" data-color="yellow" title="Warm Yellow"
+          aria-label="Warm Yellow">💛</button>
+        <button class="notes-color-dot theme-blue" data-color="blue" title="Soft Blue"
+          aria-label="Soft Blue">💙</button>
+        <button class="notes-color-dot theme-rose" data-color="rose" title="Rose Pink"
+          aria-label="Rose Pink">💖</button>
+        <button class="notes-color-dot theme-mint" data-color="mint" title="Mint Green"
+          aria-label="Mint Green">💚</button>
+        <button class="notes-color-dot theme-lavender" data-color="lavender" title="Lavender"
+          aria-label="Lavender">💜</button>
+        <button class="notes-color-dot theme-charcoal" data-color="charcoal" title="Dark Charcoal"
+          aria-label="Dark Charcoal">🖤</button>
+      </div>
+      <div class="notes-format-bar" id="notes-format-bar">
+        <button class="notes-fmt-btn" data-cmd="bold" title="Bold" type="button"><b>B</b></button>
+        <button class="notes-fmt-btn" data-cmd="italic" title="Italic" type="button"><i>I</i></button>
+        <button class="notes-fmt-btn" data-cmd="underline" title="Underline" type="button"><u>U</u></button>
+        <button class="notes-fmt-btn" data-cmd="strikeThrough" title="Strikethrough" type="button"><s>S</s></button>
+        <button class="notes-fmt-btn" data-cmd="insertUnorderedList" title="Bullet list"
+          type="button">•</button>
+        <button class="notes-fmt-btn" data-action="checklist" title="Checklist" type="button">☑</button>
+      </div>
+    </div>
+    <div class="notes-editable" id="notes-editable" contenteditable="true"
+      data-placeholder="Write a quick note…"></div>
+    <div class="notes-footer">
+      <span class="notes-count" id="notes-count">0 words · 0 characters</span>
+      <button class="notes-clear-btn" id="notes-clear-btn" type="button">🗑 Clear</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════ QUICK NOTES — fullscreen splash (first visit of the session) ═══════════════ -->
+  <div class="notes-splash-overlay" id="notes-splash-overlay" aria-hidden="true">
+    <div class="notes-splash-box">
+      <button class="notes-splash-close" id="notes-splash-close" aria-label="Close" title="Close">✕</button>
+      <div class="notes-splash-badge">📝 Quick Notes</div>
+      <h2 class="notes-splash-title pixel-text">Jot something down before you dive in</h2>
+      <p class="notes-splash-sub">
+        Saved right on this device — a reminder, a study plan, anything you don't want to forget.
+      </p>
+      <div class="notes-splash-body" id="notes-splash-body"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ QUICK NOTES — compact floating widget (every re-open after the first visit) ═══════════════ -->
+  <div class="notes-widget" id="notes-widget" hidden>
+    <div class="notes-widget-header" id="notes-widget-header">
+      <span class="notes-widget-title">📝 Notes</span>
+      <div class="notes-widget-actions">
+        <button class="notes-icon-btn" id="notes-min-btn" aria-label="Minimize" title="Minimize">🗕</button>
+        <button class="notes-icon-btn" id="notes-close-btn" aria-label="Close" title="Close">✕</button>
+      </div>
+    </div>
+    <div class="notes-widget-body" id="notes-widget-body"></div>
+  </div>
+
+  <button class="notes-mini-pill" id="notes-mini-pill" type="button" hidden>
+    <span class="notes-mini-ic">📝</span>
+    <span class="notes-mini-label">Notes</span>
   </button>
 
   <script src="../js/dashboard.js?v=6"></script>
