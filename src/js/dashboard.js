@@ -2059,6 +2059,7 @@ const NotesWidget = {
   STORAGE_KEY: "fv_user_notes",
   SESSION_KEY: "fv_session_visited",
   POS_KEY: "fv_notes_widget_pos",
+  SIZE_KEY: "fv_note_dimensions",
 
   els: {},
   color: "yellow",
@@ -2194,6 +2195,7 @@ const NotesWidget = {
     }
     this.els.widget.hidden = false;
     this.els.miniPill.hidden = true;
+    this.restoreSize();
   },
   closeCompact() {
     this.els.widget.hidden = true;
@@ -2279,6 +2281,39 @@ const NotesWidget = {
         this.els.widget.style.top = saved.top;
         this.els.widget.style.right = "auto";
         this.els.widget.style.bottom = "auto";
+      }
+    } catch {}
+  },
+
+  /* ---- user-resizable widget (native CSS `resize: both` handle) ---- */
+  // Persists whatever size the user drags it to, regardless of how the
+  // resize happened, via ResizeObserver rather than hooking the drag itself.
+  enableResizePersistence() {
+    if (!window.ResizeObserver) return;
+    let saveTimer = null;
+    const ro = new ResizeObserver(() => {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        const rect = this.els.widget.getBoundingClientRect();
+        try {
+          localStorage.setItem(
+            this.SIZE_KEY,
+            JSON.stringify({
+              width: Math.round(rect.width),
+              height: Math.round(rect.height),
+            }),
+          );
+        } catch {}
+      }, 300);
+    });
+    ro.observe(this.els.widget);
+  },
+  restoreSize() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(this.SIZE_KEY) || "null");
+      if (saved && saved.width && saved.height) {
+        this.els.widget.style.width = saved.width + "px";
+        this.els.widget.style.height = saved.height + "px";
       }
     } catch {}
   },
@@ -2369,6 +2404,8 @@ const NotesWidget = {
 
     this.enableDrag();
     this.restorePosition();
+    this.enableResizePersistence();
+    this.restoreSize();
 
     // First visit of this browser session (tab) → fullscreen splash.
     // Internal navigation (including a real page load from index.html in

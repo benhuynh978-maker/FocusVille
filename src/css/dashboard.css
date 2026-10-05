@@ -3400,7 +3400,12 @@ body[data-phase="night"] .home-village {
   right: 20px;
   z-index: 2400;
   width: 300px;
-  max-height: 70vh;
+  height: 380px;
+  min-width: 260px;
+  min-height: 220px;
+  max-width: 90vw;
+  max-height: 85vh;
+  resize: both;
   display: flex;
   flex-direction: column;
   background: var(--white);
@@ -3408,6 +3413,11 @@ body[data-phase="night"] .home-village {
   border: 1.5px solid rgba(139, 184, 164, 0.25);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
+}
+
+/* Subtle custom resize grip (Chromium/WebKit — Firefox keeps its own native one) */
+.notes-widget::-webkit-resizer {
+  background-color: rgba(139, 184, 164, 0.3);
 }
 
 .notes-widget[hidden] {
