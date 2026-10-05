@@ -273,7 +273,9 @@ function showPage(name) {
   PAGES.forEach((p) => {
     document.getElementById(`page-${p}`).classList.toggle("active", p === name);
   });
-  document.querySelectorAll(".app-nav-item").forEach((el) => {
+  // Scoped to [data-page] so non-page nav pills (e.g. the Spotify button,
+  // which opens a drawer instead of switching pages) are left untouched.
+  document.querySelectorAll(".app-nav-item[data-page]").forEach((el) => {
     el.classList.toggle("active", el.dataset.page === name);
   });
   if (name === "analytics") renderAnalytics();
@@ -281,7 +283,7 @@ function showPage(name) {
   if (typeof FarmBridge !== "undefined") FarmBridge.onPageChange(name);
 }
 
-document.querySelectorAll(".app-nav-item").forEach((btn) => {
+document.querySelectorAll(".app-nav-item[data-page]").forEach((btn) => {
   btn.addEventListener("click", (e) => {
     e.preventDefault();
     showPage(btn.dataset.page);
@@ -1677,13 +1679,26 @@ setInterval(applyDayPhase, 60000);
 
 /* ═══════════════════════════════════════════════
    SPOTIFY STUDY MUSIC — in-app widget (never navigates away)
-   · Drawer with 4 preset playlists + custom link loader
-   · Minimize → floating mini-player pill (music keeps playing in the background,
-     the iframe is only hidden via CSS, never removed from the DOM)
+   · User-editable playlist grid (add / edit / delete), persisted in
+     localStorage under fv_spotify_playlists
+   · Minimize → floating mini-player pill (music keeps playing in the
+     background — the drawer is only hidden via CSS, the iframe is never
+     removed from the DOM)
 ═══════════════════════════════════════════════ */
 const SpotifyWidget = {
-  LAST_KEY: "fv_spotify_last",
+  PLAYLISTS_KEY: "fv_spotify_playlists",
+  ACTIVE_KEY: "fv_spotify_active_id",
+  DEFAULT_PLAYLISTS: [
+    { id: "preset-lofi", icon: "🎧", title: "Lofi Beats", type: "playlist", spotifyId: "37i9dQZF1DX8Ueb2CMppR1" },
+    { id: "preset-focus", icon: "☕", title: "Deep Focus", type: "playlist", spotifyId: "37i9dQZF1DWZeKCadgRdKQ" },
+    { id: "preset-chill", icon: "🌧️", title: "Chill Beats", type: "playlist", spotifyId: "37i9dQZF1DX8NTLI29BXZa" },
+    { id: "preset-jazz", icon: "🎷", title: "Jazz Vibes", type: "playlist", spotifyId: "37i9dQZF1DXbITWG1ZJKYt" },
+  ],
+
   els: {},
+  playlists: [],
+  activeId: null,
+  editingId: null, // null = "add" mode while the form is open; else the id being edited
 
   embedUrl(type, id) {
     return `https://open.spotify.com/embed/${type}/${id}?utm_source=generator&theme=0`;
@@ -1703,69 +1718,185 @@ const SpotifyWidget = {
     return null;
   },
 
-  load(type, id) {
-    if (!this.els.frame) return;
-    this.els.frame.src = this.embedUrl(type, id);
+  /* ---- persistence ---- */
+  loadPlaylists() {
     try {
-      localStorage.setItem(this.LAST_KEY, JSON.stringify({ type, id }));
+      const raw = localStorage.getItem(this.PLAYLISTS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {}
+    return this.DEFAULT_PLAYLISTS.slice();
+  },
+  savePlaylists() {
+    try {
+      localStorage.setItem(this.PLAYLISTS_KEY, JSON.stringify(this.playlists));
+    } catch {}
+  },
+  saveActiveId() {
+    try {
+      if (this.activeId) localStorage.setItem(this.ACTIVE_KEY, this.activeId);
+      else localStorage.removeItem(this.ACTIVE_KEY);
     } catch {}
   },
 
-  loadPreset(id, btn) {
-    this.load("playlist", id);
-    this.els.presets.forEach((b) => b.classList.toggle("active", b === btn));
+  /* ---- player ---- */
+  playById(id) {
+    const pl = this.playlists.find((p) => p.id === id);
+    if (!pl) return;
+    this.activeId = id;
+    this.saveActiveId();
+    if (this.els.frame) this.els.frame.src = this.embedUrl(pl.type, pl.spotifyId);
+    this.render();
   },
 
-  loadCustom() {
-    const parsed = this.parseSpotifyLink(this.els.customInput.value);
-    if (!parsed) {
-      showToast("That doesn't look like a Spotify link");
+  /* ---- rendering ---- */
+  render() {
+    const wrap = this.els.playlistsWrap;
+    if (!wrap) return;
+    wrap.innerHTML = this.playlists
+      .map(
+        (p) => `
+      <div class="spotify-card${p.id === this.activeId ? " active" : ""}" data-id="${p.id}" tabindex="0">
+        <div class="spotify-card-actions">
+          <button class="spotify-card-edit" data-action="edit" title="Edit" aria-label="Edit playlist">✏️</button>
+          <button class="spotify-card-delete" data-action="delete" title="Delete" aria-label="Delete playlist">✕</button>
+        </div>
+        <span class="spotify-card-ic">${escHtml(p.icon || "🎵")}</span>
+        <span class="spotify-card-title">${escHtml(p.title)}</span>
+      </div>`,
+      )
+      .join("");
+    wrap.insertAdjacentHTML(
+      "beforeend",
+      `<button class="spotify-card spotify-card-add" id="spotify-add-card" type="button" title="Add playlist">
+        <span class="spotify-card-add-ic">＋</span>
+        <span class="spotify-card-title">Add</span>
+      </button>`,
+    );
+    this.els.addCard = document.getElementById("spotify-add-card");
+    this.els.addCard.addEventListener("click", () => this.openForm(null));
+
+    const hasPlaylists = this.playlists.length > 0;
+    if (this.els.emptyHint) this.els.emptyHint.classList.toggle("hidden", hasPlaylists);
+    if (this.els.playerWrap) this.els.playerWrap.classList.toggle("hidden", !hasPlaylists);
+  },
+
+  /* ---- add / edit form ---- */
+  openForm(playlist) {
+    this.editingId = playlist ? playlist.id : null;
+    this.els.formTitle.value = playlist ? playlist.title : "";
+    this.els.formLink.value = playlist
+      ? `https://open.spotify.com/${playlist.type}/${playlist.spotifyId}`
+      : "";
+    this.els.formSaveBtn.textContent = playlist ? "Save" : "Add";
+    this.els.form.classList.remove("hidden");
+    setTimeout(() => this.els.formTitle.focus(), 50);
+  },
+  closeForm() {
+    this.els.form.classList.add("hidden");
+    this.editingId = null;
+    this.els.formTitle.value = "";
+    this.els.formLink.value = "";
+  },
+  submitForm() {
+    const title = this.els.formTitle.value.trim();
+    const parsed = this.parseSpotifyLink(this.els.formLink.value);
+    if (!title) {
+      showToast("Give this playlist a name");
+      this.els.formTitle.focus();
       return;
     }
-    this.load(parsed.type, parsed.id);
-    this.els.presets.forEach((b) => b.classList.remove("active"));
-    this.els.customInput.value = "";
-    showToast("🎵 New track loaded");
+    if (!parsed) {
+      showToast("That doesn't look like a Spotify link");
+      this.els.formLink.focus();
+      return;
+    }
+    if (this.editingId) {
+      const pl = this.playlists.find((p) => p.id === this.editingId);
+      if (pl) {
+        pl.title = title;
+        pl.type = parsed.type;
+        pl.spotifyId = parsed.id;
+        if (pl.id === this.activeId) this.playById(pl.id);
+      }
+      showToast("Playlist updated ✓");
+    } else {
+      const fresh = {
+        id: "pl-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+        icon: "🎵",
+        title,
+        type: parsed.type,
+        spotifyId: parsed.id,
+      };
+      this.playlists.push(fresh);
+      showToast("Playlist added ✓");
+      this.playById(fresh.id); // also saves + renders
+    }
+    this.savePlaylists();
+    this.render();
+    this.closeForm();
+  },
+  deletePlaylist(id) {
+    this.playlists = this.playlists.filter((p) => p.id !== id);
+    this.savePlaylists();
+    if (id === this.activeId) {
+      this.activeId = null;
+      this.saveActiveId();
+      if (this.playlists.length > 0) this.playById(this.playlists[0].id);
+    }
+    this.render();
+    showToast("Playlist deleted");
   },
 
+  /* ---- drawer open/close/minimize ---- */
   open() {
     this.els.overlay.classList.add("open");
     this.els.overlay.removeAttribute("aria-hidden");
     this.els.miniPill.hidden = true;
+    if (this.els.navBtn) this.els.navBtn.classList.add("active");
   },
   close() {
     this.els.overlay.classList.remove("open");
     this.els.overlay.setAttribute("aria-hidden", "true");
     this.els.miniPill.hidden = true;
+    this.closeForm();
+    if (this.els.navBtn) this.els.navBtn.classList.remove("active");
   },
   minimize() {
     this.els.overlay.classList.remove("open");
     this.els.overlay.setAttribute("aria-hidden", "true");
     this.els.miniPill.hidden = false;
+    if (this.els.navBtn) this.els.navBtn.classList.remove("active");
   },
   restore() {
     this.open();
   },
 
   init() {
-    this.els.btn = document.getElementById("spotify-btn");
+    this.els.navBtn = document.getElementById("spotify-nav-btn");
     this.els.overlay = document.getElementById("spotify-overlay");
     this.els.closeBtn = document.getElementById("spotify-close-btn");
     this.els.minBtn = document.getElementById("spotify-min-btn");
     this.els.frame = document.getElementById("spotify-player-frame");
-    const presetsWrap = document.getElementById("spotify-presets");
-    this.els.presets = presetsWrap
-      ? Array.from(presetsWrap.querySelectorAll(".spotify-preset-btn"))
-      : [];
-    this.els.customInput = document.getElementById("spotify-custom-input");
-    this.els.customBtn = document.getElementById("spotify-custom-btn");
+    this.els.playerWrap = document.getElementById("spotify-player-wrap");
+    this.els.playlistsWrap = document.getElementById("spotify-playlists");
+    this.els.emptyHint = document.getElementById("spotify-empty-hint");
+    this.els.form = document.getElementById("spotify-form");
+    this.els.formTitle = document.getElementById("spotify-form-title");
+    this.els.formLink = document.getElementById("spotify-form-link");
+    this.els.formSaveBtn = document.getElementById("spotify-form-save");
+    this.els.formCancelBtn = document.getElementById("spotify-form-cancel");
     this.els.miniPill = document.getElementById("spotify-mini-pill");
 
-    if (!this.els.btn || !this.els.overlay) return;
+    if (!this.els.navBtn || !this.els.overlay || !this.els.playlistsWrap) return;
 
-    // Nav button is a <button> (never an <a>), and we still preventDefault
+    this.playlists = this.loadPlaylists();
+
+    // Nav item is a <button> (never an <a>), and we still preventDefault
     // defensively so this can never trigger a navigation or page switch.
-    this.els.btn.addEventListener("click", (e) => {
+    this.els.navBtn.addEventListener("click", (e) => {
       e.preventDefault();
       this.open();
     });
@@ -1779,34 +1910,51 @@ const SpotifyWidget = {
       this.restore();
     });
 
-    this.els.presets.forEach((btn) => {
-      btn.addEventListener("click", () =>
-        this.loadPreset(btn.dataset.playlistId, btn),
-      );
+    // Event delegation: card click = play, edit icon = open form, delete icon = remove.
+    this.els.playlistsWrap.addEventListener("click", (e) => {
+      const editBtn = e.target.closest('[data-action="edit"]');
+      const delBtn = e.target.closest('[data-action="delete"]');
+      const card = e.target.closest(".spotify-card:not(.spotify-card-add)");
+      if (editBtn) {
+        e.stopPropagation();
+        const id = editBtn.closest(".spotify-card").dataset.id;
+        const pl = this.playlists.find((p) => p.id === id);
+        if (pl) this.openForm(pl);
+        return;
+      }
+      if (delBtn) {
+        e.stopPropagation();
+        this.deletePlaylist(delBtn.closest(".spotify-card").dataset.id);
+        return;
+      }
+      if (card) this.playById(card.dataset.id);
     });
 
-    this.els.customBtn.addEventListener("click", () => this.loadCustom());
-    this.els.customInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") this.loadCustom();
-      if (e.key === "Escape") this.close();
+    this.els.formSaveBtn.addEventListener("click", () => this.submitForm());
+    this.els.formCancelBtn.addEventListener("click", () => this.closeForm());
+    this.els.formLink.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") this.submitForm();
+    });
+    this.els.formTitle.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") this.els.formLink.focus();
     });
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && this.els.overlay.classList.contains("open"))
-        this.close();
+      if (e.key !== "Escape") return;
+      if (!this.els.form.classList.contains("hidden")) this.closeForm();
+      else if (this.els.overlay.classList.contains("open")) this.close();
     });
 
-    // Restore the last-played link across sessions.
+    // Restore the last-active playlist across sessions (fallback to the first one).
     try {
-      const saved = JSON.parse(localStorage.getItem(this.LAST_KEY) || "null");
-      if (saved && saved.type && saved.id) {
-        this.els.frame.src = this.embedUrl(saved.type, saved.id);
-        const match = this.els.presets.find(
-          (b) => b.dataset.playlistId === saved.id,
-        );
-        this.els.presets.forEach((b) => b.classList.toggle("active", b === match));
-      }
-    } catch {}
+      const savedId = localStorage.getItem(this.ACTIVE_KEY);
+      const target =
+        this.playlists.find((p) => p.id === savedId) || this.playlists[0] || null;
+      if (target) this.playById(target.id);
+      else this.render();
+    } catch {
+      this.render();
+    }
   },
 };
 SpotifyWidget.init();
