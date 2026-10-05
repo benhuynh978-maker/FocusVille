@@ -3144,49 +3144,19 @@ body[data-phase="night"] .home-village {
   background: rgba(0, 0, 0, 0.06);
 }
 
-.notes-options-wrap {
-  position: relative;
-}
-
-.notes-options-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  width: 200px;
-  background: var(--white);
-  border-radius: var(--radius-md);
-  border: 1.5px solid rgba(139, 184, 164, 0.2);
-  box-shadow: var(--shadow-lg);
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  z-index: 10;
-}
-
-.notes-options-menu[hidden] {
-  display: none;
-}
-
-.notes-options-label {
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-  padding: 0 2px;
-}
-
-.notes-options-colors {
+/* Background swatches, now a plain always-visible row (no "…" menu to dig through) */
+.notes-colors-row {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 0 2px 4px;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1.5px solid rgba(0, 0, 0, 0.08);
+  flex-shrink: 0;
 }
 
 .notes-color-dot {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   border: 1.5px solid rgba(0, 0, 0, 0.12);
   cursor: pointer;
@@ -3227,36 +3197,17 @@ body[data-phase="night"] .home-village {
   background: #2a2a3e;
 }
 
-.notes-options-item {
-  width: 100%;
-  text-align: left;
-  padding: 8px 8px;
-  border-radius: var(--radius-sm);
-  border: none;
-  background: transparent;
-  font-family: var(--font-body);
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--near-black);
-  cursor: pointer;
-  transition: var(--transition);
-}
-
-.notes-options-item:hover {
-  background: rgba(139, 184, 164, 0.12);
-}
-
-.notes-options-item.danger:hover {
-  background: rgba(232, 165, 152, 0.15);
+/* "Clear note" reuses the plain toolbar-icon look, just with a rose hover */
+.notes-fmt-danger:hover {
+  background: rgba(232, 165, 152, 0.18);
   color: var(--rose-dark);
 }
 
-.notes-options-count {
+.notes-sticky-footer {
+  padding: 6px 12px 10px;
   font-size: 0.72rem;
   color: var(--muted);
-  padding: 2px;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
-  padding-top: 8px;
+  flex-shrink: 0;
 }
 
 .notes-editable {

@@ -2172,17 +2172,8 @@ const NotesWidget = {
     }
   },
 
-  /* ---- "⋯" options menu ---- */
-  openOptionsMenu() {
-    this.els.optionsMenu.hidden = false;
-  },
-  closeOptionsMenu() {
-    this.els.optionsMenu.hidden = true;
-  },
-
   /* ---- fullscreen splash (first visit only) ---- */
   showSplash() {
-    this.closeOptionsMenu();
     this.els.editor.hidden = false;
     this.els.minBtn.style.display = "none"; // nothing to minimize in fullscreen
     this.els.splashBody.appendChild(this.els.editor);
@@ -2196,7 +2187,6 @@ const NotesWidget = {
 
   /* ---- compact floating widget (every subsequent open) ---- */
   openCompact() {
-    this.closeOptionsMenu();
     this.els.editor.hidden = false;
     this.els.minBtn.style.display = "";
     if (this.els.editor.parentElement !== this.els.widgetBody) {
@@ -2235,10 +2225,9 @@ const NotesWidget = {
 
     const onDown = (e) => {
       // Only draggable while docked in the compact widget — never the
-      // fullscreen splash, and never from a toolbar button or the open menu.
+      // fullscreen splash, and never from a toolbar button.
       if (this.els.editor.parentElement !== this.els.widgetBody) return;
       if (e.target.closest(".notes-sticky-icon-btn")) return;
-      if (e.target.closest(".notes-options-menu")) return;
       dragging = true;
       const point = e.touches ? e.touches[0] : e;
       startX = point.clientX;
@@ -2303,12 +2292,12 @@ const NotesWidget = {
     this.els.newBtn = document.getElementById("notes-new-btn");
     this.els.minBtn = document.getElementById("notes-min-btn");
     this.els.closeBtn = document.getElementById("notes-close-btn");
-    this.els.optionsBtn = document.getElementById("notes-options-btn");
-    this.els.optionsMenu = document.getElementById("notes-options-menu");
     this.els.checklistBtn = document.getElementById("notes-checklist-btn");
     this.els.clearBtn = document.getElementById("notes-clear-btn");
     this.els.colorDots = Array.from(document.querySelectorAll(".notes-color-dot"));
-    this.els.fmtBtns = Array.from(document.querySelectorAll(".notes-fmt-btn"));
+    // Scoped to [data-cmd] so the checklist/clear buttons — which share the
+    // .notes-fmt-btn look but aren't execCommand toggles — are excluded.
+    this.els.fmtBtns = Array.from(document.querySelectorAll(".notes-fmt-btn[data-cmd]"));
 
     this.els.splashOverlay = document.getElementById("notes-splash-overlay");
     this.els.splashBody = document.getElementById("notes-splash-body");
@@ -2356,23 +2345,8 @@ const NotesWidget = {
     // "+" always behaves like Clear in this single-note widget (with the
     // same are-you-sure guard) — there's no multi-note list to switch to.
     this.els.newBtn.addEventListener("click", () => this.clearNote("New note started"));
-    this.els.checklistBtn.addEventListener("click", () => {
-      this.insertChecklistItem();
-      this.closeOptionsMenu();
-    });
-    this.els.clearBtn.addEventListener("click", () => {
-      this.clearNote("Note cleared");
-      this.closeOptionsMenu();
-    });
-    this.els.optionsBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (this.els.optionsMenu.hidden) this.openOptionsMenu();
-      else this.closeOptionsMenu();
-    });
-    document.addEventListener("click", (e) => {
-      if (this.els.optionsMenu.hidden) return;
-      if (!e.target.closest(".notes-options-wrap")) this.closeOptionsMenu();
-    });
+    this.els.checklistBtn.addEventListener("click", () => this.insertChecklistItem());
+    this.els.clearBtn.addEventListener("click", () => this.clearNote("Note cleared"));
 
     // Navbar button always opens the compact widget — never the fullscreen
     // splash again, even if it happens to still be open.
@@ -2389,8 +2363,7 @@ const NotesWidget = {
     });
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
-      if (!this.els.optionsMenu.hidden) this.closeOptionsMenu();
-      else if (this.els.splashOverlay.classList.contains("open")) this.closeSplash();
+      if (this.els.splashOverlay.classList.contains("open")) this.closeSplash();
       else if (!this.els.widget.hidden) this.closeCompact();
     });
 

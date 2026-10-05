@@ -1067,32 +1067,22 @@
       <div class="notes-sticky-spacer"></div>
       <button class="notes-sticky-icon-btn" id="notes-min-btn" title="Minimize" aria-label="Minimize"
         type="button">🗕</button>
-      <div class="notes-options-wrap">
-        <button class="notes-sticky-icon-btn" id="notes-options-btn" title="Options" aria-label="More options"
-          type="button">⋯</button>
-        <div class="notes-options-menu" id="notes-options-menu" hidden>
-          <div class="notes-options-label">Background</div>
-          <div class="notes-options-colors" id="notes-colors">
-            <button class="notes-color-dot theme-yellow" data-color="yellow" title="Warm Yellow"
-              aria-label="Warm Yellow" type="button"></button>
-            <button class="notes-color-dot theme-blue" data-color="blue" title="Soft Blue" aria-label="Soft Blue"
-              type="button"></button>
-            <button class="notes-color-dot theme-rose" data-color="rose" title="Rose Pink" aria-label="Rose Pink"
-              type="button"></button>
-            <button class="notes-color-dot theme-mint" data-color="mint" title="Mint Green" aria-label="Mint Green"
-              type="button"></button>
-            <button class="notes-color-dot theme-lavender" data-color="lavender" title="Lavender"
-              aria-label="Lavender" type="button"></button>
-            <button class="notes-color-dot theme-charcoal" data-color="charcoal" title="Dark Charcoal"
-              aria-label="Dark Charcoal" type="button"></button>
-          </div>
-          <button class="notes-options-item" id="notes-checklist-btn" type="button">☑ Add checklist item</button>
-          <button class="notes-options-item danger" id="notes-clear-btn" type="button">🗑 Clear note</button>
-          <div class="notes-options-count" id="notes-count">0 words · 0 characters</div>
-        </div>
-      </div>
       <button class="notes-sticky-icon-btn" id="notes-close-btn" title="Close" aria-label="Close"
         type="button">✕</button>
+    </div>
+    <div class="notes-colors-row" id="notes-colors">
+      <button class="notes-color-dot theme-yellow" data-color="yellow" title="Warm Yellow" aria-label="Warm Yellow"
+        type="button"></button>
+      <button class="notes-color-dot theme-blue" data-color="blue" title="Soft Blue" aria-label="Soft Blue"
+        type="button"></button>
+      <button class="notes-color-dot theme-rose" data-color="rose" title="Rose Pink" aria-label="Rose Pink"
+        type="button"></button>
+      <button class="notes-color-dot theme-mint" data-color="mint" title="Mint Green" aria-label="Mint Green"
+        type="button"></button>
+      <button class="notes-color-dot theme-lavender" data-color="lavender" title="Lavender" aria-label="Lavender"
+        type="button"></button>
+      <button class="notes-color-dot theme-charcoal" data-color="charcoal" title="Dark Charcoal"
+        aria-label="Dark Charcoal" type="button"></button>
     </div>
     <div class="notes-editable" id="notes-editable" contenteditable="true"
       data-placeholder="Take a note…"></div>
@@ -1102,6 +1092,12 @@
       <button class="notes-fmt-btn" data-cmd="underline" title="Underline" type="button"><u>U</u></button>
       <button class="notes-fmt-btn" data-cmd="strikeThrough" title="Strikethrough" type="button"><s>S</s></button>
       <button class="notes-fmt-btn" data-cmd="insertUnorderedList" title="Bullet list" type="button">≡</button>
+      <button class="notes-fmt-btn" id="notes-checklist-btn" title="Checklist" type="button">☑</button>
+      <div class="notes-sticky-spacer"></div>
+      <button class="notes-fmt-btn notes-fmt-danger" id="notes-clear-btn" title="Clear note" type="button">🗑</button>
+    </div>
+    <div class="notes-sticky-footer">
+      <span id="notes-count">0 words · 0 characters</span>
     </div>
   </div>
 
