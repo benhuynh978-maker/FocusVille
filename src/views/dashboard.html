@@ -1037,10 +1037,10 @@
       </div>
 
       <div class="spotify-player-wrap" id="spotify-player-wrap">
-        <iframe id="spotify-player-frame" class="spotify-player-frame" title="Spotify player"
-          src="https://open.spotify.com/embed/playlist/37i9dQZF1DX8Ueb2CMppR1?utm_source=generator&amp;theme=0"
-          width="100%" height="152" frameborder="0" allowfullscreen
-          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+        <!-- Spotify's official embed Controller API injects its own iframe
+             into this div (see SpotifyWidget.loadUri in dashboard.js) —
+             that's what lets mute/unmute call real pause()/resume(). -->
+        <div id="spotify-player-frame" class="spotify-player-frame" aria-label="Spotify player"></div>
       </div>
       <p class="spotify-empty-hint hidden" id="spotify-empty-hint">
         No playlists yet — tap <b>+ Add</b> to add your first one.

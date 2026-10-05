@@ -2720,6 +2720,12 @@ body.farm-playing {
 
 .spotify-player-frame {
   display: block;
+  width: 100%;
+  min-height: 152px;
+}
+
+.spotify-player-frame iframe {
+  display: block;
   border: none;
   width: 100%;
 }

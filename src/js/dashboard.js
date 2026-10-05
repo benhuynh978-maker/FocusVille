@@ -1714,10 +1714,65 @@ const SpotifyWidget = {
   activeId: null,
   editingId: null, // null = "add" mode while the form is open; else the id being edited
   muted: false, // mirrors the navbar master-mute toggle; set from it in init()
-  _mutedSrc: null, // embed URL to restore once unmuted
+  controller: null, // Spotify EmbedController once created (see loadUri/ensureApi)
+  _api: null, // the Spotify IFrameAPI, once its bootstrap script has loaded
+  _apiLoading: false,
+  _apiCallbacks: null,
 
-  embedUrl(type, id) {
-    return `https://open.spotify.com/embed/${type}/${id}?utm_source=generator&theme=0`;
+  // Lazy-loads Spotify's official embed Controller API (only once) and runs
+  // `onReady(IFrameAPI)` as soon as it's available. Using the real controller
+  // (instead of just setting <iframe src>) is what lets mute/unmute become a
+  // genuine pause()/resume() — a direct, user-gesture-backed command that
+  // Spotify will actually honor, rather than a fresh page load that a
+  // browser's autoplay policy can silently block (which is what forced a
+  // manual click to resume after unmuting before).
+  ensureApi(onReady) {
+    if (this._api) {
+      onReady(this._api);
+      return;
+    }
+    this._apiCallbacks = this._apiCallbacks || [];
+    this._apiCallbacks.push(onReady);
+    if (this._apiLoading) return;
+    this._apiLoading = true;
+    window.onSpotifyIframeApiReady = (IFrameAPI) => {
+      this._api = IFrameAPI;
+      const cbs = this._apiCallbacks || [];
+      this._apiCallbacks = [];
+      cbs.forEach((cb) => cb(IFrameAPI));
+    };
+    const script = document.createElement("script");
+    script.src = "https://open.spotify.com/embed/iframe-api/v1";
+    script.async = true;
+    document.head.appendChild(script);
+  },
+
+  // Loads a Spotify URI into the (single, reused) embed controller, creating
+  // it on first use. Subsequent calls reuse the same controller via loadUri()
+  // instead of recreating the iframe each time.
+  loadUri(type, id) {
+    const uri = `spotify:${type}:${id}`;
+    if (this.controller) {
+      this.controller.loadUri(uri);
+      if (this.muted) this.controller.pause();
+      return;
+    }
+    this.ensureApi((IFrameAPI) => {
+      if (this.controller) {
+        this.controller.loadUri(uri);
+        if (this.muted) this.controller.pause();
+        return;
+      }
+      if (!this.els.frame) return;
+      IFrameAPI.createController(
+        this.els.frame,
+        { uri, width: "100%", height: "152" },
+        (EmbedController) => {
+          this.controller = EmbedController;
+          if (this.muted) this.controller.pause();
+        },
+      );
+    });
   },
 
   // Accepts open.spotify.com links (playlist/track/album/episode/show, with or
@@ -1763,29 +1818,19 @@ const SpotifyWidget = {
     if (!pl) return;
     this.activeId = id;
     this.saveActiveId();
-    const url = this.embedUrl(pl.type, pl.spotifyId);
-    // While master-muted, remember what WOULD play instead of actually
-    // loading it — selecting a card must stay silent until unmuted.
-    if (this.muted) this._mutedSrc = url;
-    else if (this.els.frame) this.els.frame.src = url;
+    this.loadUri(pl.type, pl.spotifyId);
     this.render();
   },
 
-  // Called by the navbar master-mute toggle (#sound-btn). Unloading the
-  // iframe's document is the only reliable cross-origin way to guarantee
-  // the embedded player's audio actually stops immediately.
+  // Called by the navbar master-mute toggle (#sound-btn). This is a real
+  // pause()/resume() on Spotify's own controller — playback position is
+  // preserved exactly, and resume() is a direct response to the button
+  // click, so it reliably continues on its own (no manual re-click needed).
   setMuted(muted) {
     this.muted = muted;
-    if (!this.els.frame) return;
-    if (muted) {
-      if (this.els.frame.src && this.els.frame.src !== "about:blank") {
-        this._mutedSrc = this.els.frame.src;
-      }
-      this.els.frame.src = "about:blank";
-    } else if (this._mutedSrc) {
-      this.els.frame.src = this._mutedSrc;
-      this._mutedSrc = null;
-    }
+    if (!this.controller) return;
+    if (muted) this.controller.pause();
+    else this.controller.resume();
   },
 
   /* ---- rendering ---- */
