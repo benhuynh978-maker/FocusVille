@@ -1,3 +1,6 @@
 # Local Netlify folder
 .netlify
 node_modules
+
+# Local-only secrets — never committed. See src/js/gemini-key.local.js.
+src/js/gemini-key.local.js

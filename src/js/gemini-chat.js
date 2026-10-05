@@ -6,12 +6,15 @@
    replaces what was previously a local-only dummy preview.
 
    SECURITY NOTE (see chat summary for the full explanation): the API
-   key below is embedded in this file and ships to every visitor's
-   browser. There is no backend in this project to hide it behind.
+   key still ships to every visitor's browser — there is no backend in
+   this project to hide it behind. The key itself lives in
+   src/js/gemini-key.local.js (gitignored, loaded before this file) so
+   it at least never ends up committed to version control. Open that
+   file and paste your real key into window.GEMINI_API_KEY.
    ═══════════════════════════════════════════════════════════ */
 
 const GEMINI_CONFIG = {
-  apiKey: "YOUR_GEMINI_API_KEY_HERE", // <-- put your own Gemini API key here
+  apiKey: window.GEMINI_API_KEY || "",
   restEndpoint:
     "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent",
   // The Bidi Live API is a SEPARATE capability from the REST model above —
@@ -346,6 +349,10 @@ const GeminiVoiceCall = {
   },
 
   async open(companion) {
+    if (!GEMINI_CONFIG.apiKey) {
+      showToast("⚠️ No Gemini API key set — see src/js/gemini-key.local.js");
+      return;
+    }
     this.currentCompanion = companion;
     this.els.name.textContent = companion.name;
     this.els.avatar.textContent = companion.icon;
@@ -576,6 +583,10 @@ const GeminiChat = {
   async sendMessage() {
     const text = this.els.input.value.trim();
     if (!text) return;
+    if (!GEMINI_CONFIG.apiKey) {
+      showToast("⚠️ No Gemini API key set — see src/js/gemini-key.local.js");
+      return;
+    }
     const id = this.activeId;
     const c = GEMINI_COMPANIONS[id];
     this.ensureSeeded(id);
