@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Preview — Khóm hoa cao + sway</title>
+<style>
+  body{ margin:0; background:#86a870; color:#22341c; font-family:'Segoe UI',sans-serif; padding:22px 26px 60px; }
+  h1{ font-size:19px; margin:0 0 4px; } p.sub{ margin:0 0 20px; color:#2f4628; font-size:13px; }
+  .row{ display:flex; flex-wrap:wrap; gap:24px; align-items:flex-end; }
+  .item{ background:rgba(255,255,255,0.16); border:1px solid #5f8a48; border-radius:8px; padding:12px 14px 8px; text-align:center; }
+  canvas{ image-rendering:pixelated; display:block; background:#9ccf7a; border-radius:4px; }
+  .lbl{ margin-top:6px; font-size:12px; color:#22341c; }
+</style>
+</head>
+<body>
+  <h1>Khóm hoa cao (nhiều bông/ô) — đung đưa theo gió (sway)</h1>
+  <p class="sub">8 màu theo cung của vườn. Mỗi ô 16×22 nhiều bông cao. Sway mô phỏng (trong game còn thêm RUSTLE rung mạnh khi nhân vật đi xuyên qua). ×6.</p>
+  <div class="row" id="f"></div>
+<script src="Game chính - Copy/js/config.js"></script>
+<script>
+  var SPR={};
+  function mkCanvas(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+  function ctxOf(c){var x=c.getContext('2d');x.imageSmoothingEnabled=false;return x;}
+  function px(x,col,X,Y,W,H){x.fillStyle=col;x.fillRect(X,Y,W,H);}
+</script>
+<script src="Game chính - Copy/js/decor.js"></script>
+<script>
+  bakeDecor();
+  var SC=6;
+  var names=['red','orange','yellow','green','blue','purple','pink','white'];
+  var LBL={red:'đỏ',orange:'cam',yellow:'vàng',green:'lục',blue:'lam',purple:'tím',pink:'hồng',white:'trắng'};
+  var box=document.getElementById('f');
+  var cells=[];
+  names.forEach(function(n,i){
+    var spr=SPR['d_flower_'+n]; if(!spr) return;
+    var wrap=document.createElement('div'); wrap.className='item';
+    var c=document.createElement('canvas'); c.width=(spr.width+8)*SC; c.height=(spr.height+4)*SC;
+    wrap.appendChild(c);
+    var l=document.createElement('div'); l.className='lbl'; l.textContent=LBL[n];
+    wrap.appendChild(l); box.appendChild(wrap);
+    cells.push({x:c.getContext('2d'),spr:spr,c:c,ph:i*0.7});
+  });
+  function tick(now){
+    var t=now/1000;
+    cells.forEach(function(o){
+      var x=o.x; x.imageSmoothingEnabled=false;
+      x.clearRect(0,0,o.c.width,o.c.height);
+      x.fillStyle='#9ccf7a'; x.fillRect(0,0,o.c.width,o.c.height);
+      var ang=0.11*Math.sin(t*1.6+o.ph);              // sway angle around the origin
+      var pivX=(o.spr.width/2+4)*SC, pivY=o.c.height-2;
+      x.save(); x.translate(pivX,pivY); x.rotate(ang); x.translate(-pivX,-pivY);
+      x.drawImage(o.spr, 4*SC, 2*SC, o.spr.width*SC, o.spr.height*SC);
+      x.restore();
+    });
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+</script>
+</body>
+</html>

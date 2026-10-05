@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Preview — Animation Xây Tường</title>
+<style>
+  body{background:#3a4a3a;color:#e8e0d0;font-family:sans-serif;text-align:center;padding:20px;}
+  canvas{image-rendering:pixelated;background:#cfe0c8;border:1px solid #2a3a2a;margin:4px;}
+  .row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:flex-end;}
+  .cell{display:flex;flex-direction:column;align-items:center;}
+  h2{margin:18px 0 6px;}
+  .note{opacity:0.85;font-size:13px;max-width:720px;margin:6px auto;}
+  .lab{font-size:12px;opacity:0.85;}
+</style>
+</head>
+<body>
+<h1>Animation Xây Tường — 6 frame</h1>
+<p class="note">1 cúi nhặt gạch từ chồng · 2 nâng gạch ngang tường · 3 đặt gạch + cầm bay · 4 <b>GÕ cân chỉnh</b> (bụi vữa văng) · 5 trải vữa, duỗi thẳng · 6 về tư thế (loop về 1). Frame phóng đại ×6. Tốc độ ~6.25 fps (chu kỳ ~0.96s — nhịp thợ xây).</p>
+
+<h2>Hướng phải (6 frame)</h2>
+<div class="row" id="rowR"></div>
+<h2>Hướng trái (6 frame)</h2>
+<div class="row" id="rowL"></div>
+
+<h2>Chạy real-time</h2>
+<div class="row">
+  <div class="cell"><canvas id="animR" width="48" height="46" class="big" style="width:288px;height:276px"></canvas><div class="lab">phải</div></div>
+  <div class="cell"><canvas id="animL" width="48" height="46" class="big" style="width:288px;height:276px"></canvas><div class="lab">trái</div></div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/sprites.js"></script>
+<script>
+try { bakeTiles(); } catch(e){}
+bakePlayer();   // always call bakeDig + bakeChop + bakeBuild at the end
+
+var SC=6;
+function showFrames(arr, rowId){
+  var row=document.getElementById(rowId);
+  for(var i=0;i<arr.length;i++){
+    var cell=document.createElement('div'); cell.className='cell';
+    var c=document.createElement('canvas'); c.width=48*SC; c.height=46*SC;
+    var x=c.getContext('2d'); x.imageSmoothingEnabled=false;
+    x.drawImage(arr[i],0,0,48*SC,46*SC);
+    var lbl=document.createElement('div'); lbl.className='lab'; lbl.textContent=(i+1);
+    cell.appendChild(c); cell.appendChild(lbl); row.appendChild(cell);
+  }
+}
+showFrames(SPR['player_build_right'],'rowR');
+showFrames(SPR['player_build_left'],'rowL');
+
+var aR=document.getElementById('animR').getContext('2d');
+var aL=document.getElementById('animL').getContext('2d');
+aR.imageSmoothingEnabled=false; aL.imageSmoothingEnabled=false;
+function loop(){
+  var f=Math.floor(performance.now()/160)%6;   // ~6.25 fps, 6 frame
+  aR.clearRect(0,0,48,46); aR.drawImage(SPR['player_build_right'][f],0,0);
+  aL.clearRect(0,0,48,46); aL.drawImage(SPR['player_build_left'][f],0,0);
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>

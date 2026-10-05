@@ -1,0 +1,218 @@
+  /* ============================ CSS / LAYOUT ============================ */
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    background: #b4cec7; overflow: hidden;
+    font-family: 'Courier New', Courier, monospace;
+    -webkit-user-select: none; user-select: none;
+    touch-action: none;
+  }
+  #wrap {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: #9bb0aa;
+  }
+  canvas {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    image-rendering: -moz-crisp-edges;
+    display: block;
+    box-shadow: 0 0 0 2px #6b5d52, 0 8px 30px rgba(80,70,60,0.35);
+  }
+  /* DOM overlay UI ----------------------------------------------------- */
+  #ui {
+    position: fixed; inset: 0; pointer-events: none;
+    font-family: 'Courier New', Courier, monospace;
+    color: #5f5346;
+  }
+  .panel {
+    background: #f4efdf;
+    border: 3px solid #9b8268;
+    color: #5f5346;
+    box-shadow: 0 6px 0 rgba(107,93,82,0.25);
+    /* notched pixel corners */
+    clip-path: polygon(
+      4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px),
+      calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px);
+    pointer-events: auto;
+  }
+  .btn {
+    background: #f1e8d4; border: 2px solid #9b8268; color: #5f5346;
+    font-family: inherit; font-weight: bold; cursor: pointer;
+    padding: 6px 10px; letter-spacing: 0.5px;
+    box-shadow: 0 3px 0 rgba(107,93,82,0.25);
+    transition: transform .05s;
+  }
+  .btn:hover { background: #f7f1e0; }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(107,93,82,0.25); }
+  .btn.sel { background: #e3cc8f; border-color: #6b5d52; }
+
+  /* Centered modal panels (shop, build, pause) */
+  #modalLayer {
+    position: fixed; inset: 0; display: none;
+    align-items: center; justify-content: center;
+    pointer-events: none;
+  }
+  #modalLayer.show { display: flex; }
+  .modal {
+    width: 520px; max-width: 92vw; max-height: 86vh; overflow: hidden;
+    display: flex; flex-direction: column; padding: 14px;
+  }
+  .modalTitle { font-size: 20px; font-weight: bold; margin: 0 0 8px; letter-spacing: 1px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  .list { overflow-y: auto; padding-right: 4px; }
+  .row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 8px; margin-bottom: 6px;
+    background: #f1e8d4; border: 2px solid #cabfa6;
+  }
+  .row.locked { opacity: 0.55; }
+  .row .ic { width: 32px; height: 32px; image-rendering: pixelated; flex: 0 0 auto; }
+  .row .nm { flex: 1 1 auto; font-weight: bold; }
+  .row .nm small { display:block; font-weight: normal; opacity:0.7; font-size: 11px; }
+  .price { color: #8a6f57; font-weight: bold; min-width: 64px; text-align: right; }
+  .close { position: absolute; }
+
+  /* HUD bits via DOM (coins, day, hotbar, buttons) */
+  #hud { position: fixed; inset: 0; pointer-events: none; }
+  #woodBox {
+    position: absolute; top: 10px; left: 10px;
+    display: flex; align-items: center; gap: 6px; padding: 6px 12px 6px 8px;
+    font-weight: bold; font-size: 16px;
+  }
+  /* ⏳ Time crystal */
+  #crystalBox {
+    position: absolute; top: 48px; left: 10px;
+    align-items: center; gap: 6px; padding: 6px 12px 6px 8px;
+    font-weight: bold; font-size: 16px; color:#3f7a72;
+  }
+  #crystalBox canvas { width: 22px; height: 22px; image-rendering: pixelated; }
+  /* Status banner (studying / end of turn / observing) */
+  #fvBanner {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    background: rgba(40,60,58,0.88); color:#eafaf5;
+    font-size: 12px; font-weight: bold; padding: 6px 14px; border-radius: 14px;
+    border: 2px solid rgba(200,228,220,0.5); pointer-events: none; z-index: 7;
+    white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  /* Button Learn while watching */
+  #fvStudyBtn { background:#cdeede; border-color:#5a9c8e; color:#2f5a52; font-weight:bold; }
+  #fvStudyBtn.fv-flash { animation: fvFlash 0.4s ease-in-out 4; }
+  @keyframes fvFlash {
+    0%,100% { background:#cdeede; transform:none; }
+    50% { background:#ffd98a; transform: scale(1.06); box-shadow:0 0 12px 2px rgba(255,200,90,0.9); }
+  }
+  /* Shopping bag */
+  #bagPanel {
+    position: fixed; right: 10px; top: 50%; transform: translateY(-50%);
+    width: 242px; max-height: 84vh; display: none; flex-direction: column;
+    padding: 10px; pointer-events: auto; z-index: 6; overflow-y: auto;
+  }
+  #bagPanel.show { display: flex; }
+  #bagPanel .bpTitle { font-weight: bold; font-size: 15px; margin-bottom: 8px; }
+  /* Chest — placed on the LEFT side to avoid stacking bags */
+  #chestPanel {
+    position: fixed; left: 10px; top: 50%; transform: translateY(-50%);
+    width: 242px; max-height: 84vh; display: none; flex-direction: column;
+    padding: 10px; pointer-events: auto; z-index: 7; overflow-y: auto;
+  }
+  #chestPanel.show { display: flex; }
+  #chestPanel .bpTitle { font-weight: bold; font-size: 15px; margin-bottom: 8px; color:#7c5128; }
+  #chestPanel .cpSub { font-size: 11px; opacity: 0.8; margin: 6px 0 3px; font-weight:bold; }
+  .bag-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 3px; }
+  .bag-slot {
+    width: 40px; height: 40px; background:#f1e8d4; border:2px solid #cabfa6;
+    display:flex; align-items:center; justify-content:center;
+    position:relative; cursor:pointer; flex-direction:column;
+  }
+  .bag-slot:hover { background:#f7f1e0; }
+  .bag-slot canvas { width:28px; height:28px; image-rendering:pixelated; }
+  .bag-slot .cnt { position:absolute; bottom:1px; right:3px; font-size:10px; font-weight:bold; color:#5f5346; }
+  .bag-slot .nm { font-size:8px; text-align:center; opacity:0.7; line-height:1; margin-top:1px; }
+  #dayBox {
+    position: absolute; top: 10px; right: 10px; padding: 6px 12px; font-weight: bold; font-size: 16px;
+  }
+  /* Minimap top-right corner (below dayBox) */
+  #minimap {
+    position: absolute; top: 48px; right: 10px; width: 160px; height: 120px;
+    image-rendering: pixelated; pointer-events: auto; cursor: pointer; z-index: 6;
+    background: #cde3d0; border: 2px solid #9b8268; border-radius: 4px;
+    box-shadow: 0 2px 0 rgba(107,93,82,0.25);
+  }
+  #minimapBtn {
+    position: absolute; top: 48px; right: 10px; display: none;
+    pointer-events: auto; z-index: 6; padding: 5px 9px; font-size: 17px;
+  }
+  #hotbar {
+    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 4px; padding: 5px;
+  }
+  .slot {
+    position: relative; width: 46px; height: 46px;
+    background: #f1e8d4; border: 2px solid #cabfa6;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: auto; cursor: pointer;
+  }
+  .slot.sel { border-color: #9b8268; box-shadow: 0 0 0 2px #e3cc8f, 0 0 8px 1px rgba(227,204,143,0.9); background:#f7f1e0; }
+  .slot canvas { width: 32px; height: 32px; image-rendering: pixelated; }
+  .slot .key { position: absolute; top: 1px; left: 3px; font-size: 10px; opacity: 0.6; font-weight: bold; }
+  .slot .cnt { position: absolute; bottom: 0px; right: 3px; font-size: 12px; font-weight: bold; color:#5f5346; text-shadow: 0 1px 0 #f7f3e6; }
+  #rightBtns { position: absolute; bottom: 12px; right: 12px; display: flex; flex-direction: column; gap: 6px; pointer-events: auto; }
+  #leftBtns  { position: absolute; bottom: 12px; left: 12px; display: flex; flex-direction: column; gap: 6px; pointer-events: auto; }
+  #musicBar  { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; align-items: center; pointer-events: auto; }
+  #musicBar .mtrack { font-size: 11px; max-width: 140px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 4px 8px; background:#f4efdf; border:2px solid #9b8268; }
+
+  /* Toast tutorial messages */
+  #toasts {
+    position: fixed; top: 56px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; gap: 6px; align-items: center;
+    pointer-events: none; width: max-content; max-width: 90vw;
+  }
+  .toast {
+    padding: 8px 16px; font-weight: bold; font-size: 14px;
+    background: #f4efdf; border: 2px solid #9b8268; color: #5f5346;
+    opacity: 0; transform: translateY(-8px);
+    transition: opacity .35s, transform .35s;
+    box-shadow: 0 4px 0 rgba(107,93,82,0.2);
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Pet popup */
+  #petPop { position: fixed; display: none; pointer-events: auto; padding: 10px 12px; min-width: 150px; }
+  #petPop .pn { font-weight: bold; font-size: 15px; margin-bottom: 4px; }
+  #petPop .bar { height: 9px; background:#cabfa6; border:1px solid #9b8268; margin-top:4px; position: relative; }
+  #petPop .bar > i { display:block; height:100%; background:#c97f70; }
+
+  /* Virtual joystick (mobile) */
+  #touchUI { position: fixed; inset: 0; display: none; pointer-events: none; }
+  #joy { position: absolute; bottom: 70px; left: 30px; width: 110px; height: 110px;
+    border-radius: 50%; background: rgba(244,239,223,0.35); border: 2px solid rgba(155,130,104,0.7); pointer-events: auto; }
+  #joyNub { position: absolute; width: 48px; height: 48px; border-radius: 50%;
+    background: rgba(241,232,212,0.9); border: 2px solid #9b8268; left: 31px; top: 31px; }
+  #actBtn { position: absolute; bottom: 90px; right: 30px; width: 76px; height: 76px; border-radius: 50%;
+    background: rgba(227,204,143,0.85); border: 3px solid #9b8268; pointer-events: auto;
+    display:flex; align-items:center; justify-content:center; font-weight:bold; color:#5f5346; }
+
+  #muteBtn { font-size: 14px; }
+  #helpPanel .hp-title { font-size:18px; font-weight:bold; margin-bottom:10px; letter-spacing:1px; }
+  #helpPanel .hp-section { margin-bottom:10px; }
+  #helpPanel .hp-section h3 { font-size:13px; font-weight:bold; color:#8a6f57; margin:0 0 4px; border-bottom:1px solid #cabfa6; padding-bottom:2px; }
+  #helpPanel .hp-section ul { margin:0; padding-left:16px; }
+  #helpPanel .hp-section li { font-size:12px; margin-bottom:3px; line-height:1.4; }
+  #helpPanel .hp-close { float:right; margin-top:-2px; }
+  .floaty { position: fixed; pointer-events: none; }
+  .slot.dragging, .bag-slot.dragging { opacity: 0.4; }
+  .slot.drag-over { border-color: #e3cc8f !important; background: #f7f1e0 !important; box-shadow: 0 0 0 2px #e3cc8f; }
+  .bag-slot.drag-over { border-color: #e3cc8f !important; background: #f7f1e0 !important; }
+
+  /* Build mode side panel (non-blocking — game keeps running) */
+  #buildPanel {
+    position: fixed; left: 10px; top: 50%; transform: translateY(-50%);
+    width: 226px; max-height: 82vh; display: none; flex-direction: column;
+    padding: 10px; pointer-events: auto; z-index: 6;
+  }
+  #buildPanel.show { display: flex; }
+  #buildPanel .bpTitle { font-weight: bold; font-size: 16px; margin-bottom: 8px; letter-spacing: 1px; }
+  #buildPanel .list { overflow-y: auto; }
+  #buildPanel .row { cursor: pointer; }
+  #buildPanel .row.sel { border-color: #6b5d52; background: #e3cc8f; }
+  #buildPanel .row .price { min-width: 0; font-size: 12px; }

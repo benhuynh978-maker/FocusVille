@@ -1,0 +1,1676 @@
+/* ═══════════════════════════════════════════════
+   FOCUSVILLE – dashboard.js  v2
+   StorageService · Validation · Settings · Timer
+   ═══════════════════════════════════════════════ */
+
+/* ─── STORAGE SERVICE ────────────────────────── */
+const StorageService = {
+  KEYS: {
+    TASKS: "fv_tasks",
+    TIMER: "fv_timer",
+    STATS: "fv_stats",
+    ANALYTICS: "fv_analytics",
+    PROFILE: "fv_profile",
+    SETTINGS: "fv_settings",
+  },
+
+  _get(key, fallback = null) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw !== null ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  },
+
+  _set(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch (e) {
+      console.warn("[FV] Storage write failed:", e);
+      return false;
+    }
+  },
+
+  getTasks() {
+    return this._get(this.KEYS.TASKS, { tasks: [], nextId: 1 });
+  },
+  saveTasks(data) {
+    this._set(this.KEYS.TASKS, data);
+  },
+
+  getTimer() {
+    return this._get(this.KEYS.TIMER, null);
+  },
+  saveTimer(data) {
+    this._set(this.KEYS.TIMER, data);
+  },
+
+  getStats() {
+    const today = new Date().toDateString();
+    const saved = this._get(this.KEYS.STATS, null);
+    if (saved && saved.date === today) return saved;
+    return {
+      date: today,
+      todayPomodoros: 0,
+      todayFocusSeconds: 0,
+      streak: saved ? (saved.streak ?? 0) : 0,
+    };
+  },
+  saveStats(data) {
+    this._set(this.KEYS.STATS, data);
+  },
+
+  getAnalytics() {
+    const today = new Date().toDateString();
+    const saved = this._get(this.KEYS.ANALYTICS, null);
+    if (saved && saved.date === today) return saved;
+    return {
+      date: today,
+      hourData: new Array(24).fill(0),
+      // [Req5] MINUTES focused on hours of the day (resets every day as hourData) → Y-axis according to hours
+      hourMins: new Array(24).fill(0),
+      weekData: saved
+        ? saved.weekData || new Array(7).fill(0)
+        : new Array(7).fill(0),
+      // [Req5] MINUTES concentrated by day of the week (kept over day as weekData)
+      dayMins: saved ? saved.dayMins || new Array(7).fill(0) : new Array(7).fill(0),
+      weekMins: saved ? saved.weekMins || {} : {},
+    };
+  },
+  saveAnalytics(data) {
+    this._set(this.KEYS.ANALYTICS, data);
+  },
+
+  getProfile() {
+    return this._get(this.KEYS.PROFILE, {});
+  },
+  saveProfile(data) {
+    this._set(this.KEYS.PROFILE, data);
+  },
+
+  getSettings() {
+    const defaults = {
+      sound: true,
+      volume: 0.7,
+      timer: {
+        pomodoro: 25,
+        shortBreak: 5,
+        longBreak: 15,
+        longBreakInterval: 4,
+      },
+      autoStartBreaks: false,
+      autoStartPomodoros: false,
+    };
+    const saved = this._get(this.KEYS.SETTINGS, null);
+    if (!saved) return defaults;
+    return {
+      ...defaults,
+      ...saved,
+      timer: { ...defaults.timer, ...(saved.timer || {}) },
+    };
+  },
+  saveSettings(data) {
+    this._set(this.KEYS.SETTINGS, data);
+  },
+};
+
+/* ─── UI MESSAGES ────────────────────────────── */
+const UI_MESSAGES = {
+  // Active task display (timer section)
+  NO_TASKS: "Create a task to start focusing.",
+  NO_ACTIVE_TASK: "— No task selected —",
+  LABEL_WORKING_ON: "Working on:",
+  LABEL_SELECT: "Click a task to focus:",
+
+  // Toast notifications
+  POMO_DONE: "🍅 Pomodoro complete! Take a break.",
+  BREAK_DONE: "☕ Break over — back to focus!",
+  TASK_ACTIVATED: "Task set as active",
+  TASK_LOCKED: "Cannot set a completed task as active.",
+  TASK_UPDATED: "Task updated",
+  TASK_ADDED: "Task added",
+  TASK_DELETED: "Task deleted",
+  TIMER_RESET: "Timer reset",
+  SOUND_ON: "Sound on",
+  SOUND_OFF: "Sound off",
+  PROFILE_ERR: "Please fix the errors before saving.",
+  PROFILE_SAVED: "Profile saved ✓",
+  AVATAR_SAVED: "Profile picture updated ✓",
+};
+
+const MODE_LABELS = { pomodoro: "Pomodoro", short: "Short Break", long: "Long Break" };
+
+/* ─── PROFILE VALIDATORS ─────────────────────── */
+const Validators = {
+  name(v) {
+    if (!v || !v.trim()) return "Full name is required.";
+    const t = v.trim();
+    if (t.length < 2 || t.length > 50)
+      return "Name must be between 2 and 50 characters.";
+    if (!/^[A-Za-zÀ-ɏḀ-ỿ\s\-']+$/.test(t))
+      return "Name may only contain letters, spaces, hyphens (-) and apostrophes (').";
+    return null;
+  },
+};
+
+/* ─── PROFILE PICTURE — crop result to a compact data URL ──── */
+function cropToDataUrl(imgEl, srcX, srcY, srcW, srcH) {
+  const SIZE = 256;
+  const TARGET_B64 = Math.ceil(100 * 1024 * 1.37); // ~100 KB
+  const canvas = document.createElement("canvas");
+  canvas.width = SIZE;
+  canvas.height = SIZE;
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(imgEl, srcX, srcY, srcW, srcH, 0, 0, SIZE, SIZE);
+  let quality = 0.88;
+  let dataUrl = canvas.toDataURL("image/webp", quality);
+  while (dataUrl.length > TARGET_B64 && quality > 0.15) {
+    quality = Math.max(0.15, quality - 0.1);
+    dataUrl = canvas.toDataURL("image/webp", quality);
+  }
+  return dataUrl;
+}
+
+/* ─── RING CIRCUMFERENCE ─────────────────────── */
+const RING_CIRCUMFERENCE = 2 * Math.PI * 96; // r=96 → ≈603
+
+/* ─── LOAD APP DATA ──────────────────────────── */
+let settings = StorageService.getSettings();
+let statsData = StorageService.getStats();
+let analytics = StorageService.getAnalytics();
+
+let tasksRaw = StorageService.getTasks();
+let tasks = tasksRaw.tasks;
+let nextTaskId = tasksRaw.nextId;
+
+function buildModes() {
+  return {
+    pomodoro: {
+      label: "Pomodoro",
+      minutes: settings.timer.pomodoro,
+      color: "sage",
+    },
+    short: {
+      label: "Short Break",
+      minutes: settings.timer.shortBreak,
+      color: "sky",
+    },
+    long: {
+      label: "Long Break",
+      minutes: settings.timer.longBreak,
+      color: "gold",
+    },
+  };
+}
+let MODES = buildModes();
+
+/* ─── MODE THEME HELPER ──────────────────────── */
+function applyModeTheme(mode) {
+  const section = document.getElementById("timer-section");
+  if (!section) return;
+  section.classList.remove("mode-theme-short", "mode-theme-long");
+  if (mode === "short") section.classList.add("mode-theme-short");
+  else if (mode === "long") section.classList.add("mode-theme-long");
+}
+
+/* ─── TIMER STATE ────────────────────────────── */
+let timerState = {
+  mode: "pomodoro",
+  secondsLeft: MODES.pomodoro.minutes * 60,
+  totalSeconds: MODES.pomodoro.minutes * 60,
+  running: false,
+  interval: null,
+  sessionCount: 0,
+  activeTaskId: null,
+};
+
+// Restore timer from storage (always paused — user must press Start)
+(function restoreTimer() {
+  const saved = StorageService.getTimer();
+  if (!saved) return;
+  const mode = saved.mode && MODES[saved.mode] ? saved.mode : "pomodoro";
+  timerState.mode = mode;
+  timerState.secondsLeft =
+    saved.secondsLeft != null ? saved.secondsLeft : MODES[mode].minutes * 60;
+  timerState.totalSeconds =
+    saved.totalSeconds != null ? saved.totalSeconds : MODES[mode].minutes * 60;
+  timerState.sessionCount = saved.sessionCount != null ? saved.sessionCount : 0;
+  timerState.activeTaskId =
+    saved.activeTaskId != null ? saved.activeTaskId : null;
+  timerState.running = false;
+})();
+
+/* ─── PERSIST HELPERS ────────────────────────── */
+function persistTimer() {
+  StorageService.saveTimer({
+    mode: timerState.mode,
+    secondsLeft: timerState.secondsLeft,
+    totalSeconds: timerState.totalSeconds,
+    sessionCount: timerState.sessionCount,
+    activeTaskId: timerState.activeTaskId,
+  });
+}
+
+function persistTasks() {
+  StorageService.saveTasks({ tasks, nextId: nextTaskId });
+}
+function persistStats() {
+  statsData.date = new Date().toDateString();
+  StorageService.saveStats(statsData);
+}
+function persistAnalytics() {
+  analytics.date = new Date().toDateString();
+  StorageService.saveAnalytics(analytics);
+}
+
+/* ─── NAV ────────────────────────────────────── */
+const PAGES = ["dashboard", "farm", "analytics", "profile", "settings"];
+
+function showPage(name) {
+  PAGES.forEach((p) => {
+    document.getElementById(`page-${p}`).classList.toggle("active", p === name);
+  });
+  document.querySelectorAll(".app-nav-item").forEach((el) => {
+    el.classList.toggle("active", el.dataset.page === name);
+  });
+  if (name === "analytics") renderAnalytics();
+  if (name === "settings") renderSettingsUI();
+  if (typeof FarmBridge !== "undefined") FarmBridge.onPageChange(name);
+}
+
+document.querySelectorAll(".app-nav-item").forEach((btn) => {
+  btn.addEventListener("click", (e) => {
+    e.preventDefault();
+    showPage(btn.dataset.page);
+  });
+});
+document
+  .getElementById("settings-btn")
+  .addEventListener("click", () => showPage("settings"));
+
+/* ─── SOUND ──────────────────────────────────── */
+const soundBtn = document.getElementById("sound-btn");
+const soundIcon = document.getElementById("sound-icon");
+
+soundBtn.addEventListener("click", () => {
+  settings.sound = !settings.sound;
+  soundIcon.textContent = settings.sound ? "🔊" : "🔇";
+  StorageService.saveSettings(settings);
+  showToast(settings.sound ? UI_MESSAGES.SOUND_ON : UI_MESSAGES.SOUND_OFF);
+  syncSettingsUI();
+});
+
+function playBeep() {
+  if (!settings.sound) return;
+  try {
+    const AudioCtx =
+      window.AudioContext || /** @type {any} */ (window).webkitAudioContext;
+    const actx = new AudioCtx();
+    const osc = actx.createOscillator();
+    const gain = actx.createGain();
+    osc.connect(gain);
+    gain.connect(actx.destination);
+    osc.frequency.value = 880;
+    osc.type = "sine";
+    gain.gain.setValueAtTime(
+      Math.max(0.001, settings.volume),
+      actx.currentTime,
+    );
+    gain.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.6);
+    osc.start(actx.currentTime);
+    osc.stop(actx.currentTime + 0.6);
+  } catch (_) {}
+}
+
+/* ─── TIMER ──────────────────────────────────── */
+const timerDisplayEl = document.getElementById("timer-display");
+const sessionLabel = document.getElementById("session-label");
+const ringProgress = document.getElementById("ring-progress");
+const startBtn = document.getElementById("start-btn");
+const startLabel = document.getElementById("start-btn-label");
+const resetBtn = document.getElementById("reset-btn");
+const skipBtn = document.getElementById("skip-btn");
+const modeSelector     = document.getElementById("mode-selector");
+const modeDropdownBtn  = document.getElementById("mode-dropdown-btn");
+const modeDropdownMenu = document.getElementById("mode-dropdown-menu");
+const modeCurrentLabel = document.getElementById("mode-current-label");
+
+function closeDropdown() {
+  if (!modeDropdownMenu || !modeDropdownBtn) return;
+  modeDropdownMenu.classList.remove("open");
+  modeDropdownBtn.setAttribute("aria-expanded", "false");
+}
+
+function setMode(mode) {
+  if (timerState.running) stopTimer();
+  timerState.mode = mode;
+  timerState.secondsLeft = MODES[mode].minutes * 60;
+  timerState.totalSeconds = timerState.secondsLeft;
+
+  applyModeTheme(mode);
+
+  if (modeCurrentLabel) modeCurrentLabel.textContent = MODE_LABELS[mode] || mode;
+  document.querySelectorAll(".mode-option").forEach((opt) => {
+    opt.classList.toggle("active", opt.dataset.mode === mode);
+  });
+  closeDropdown();
+
+  updateTimerDisplay();
+  updateRing();
+  persistTimer();
+  if (typeof FarmBridge !== "undefined") FarmBridge.updatePhase();
+}
+
+// Toggle dropdown open/close
+if (modeDropdownBtn) {
+  modeDropdownBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = modeDropdownMenu.classList.contains("open");
+    if (isOpen) {
+      closeDropdown();
+    } else {
+      modeDropdownMenu.classList.add("open");
+      modeDropdownBtn.setAttribute("aria-expanded", "true");
+    }
+  });
+}
+
+// Select an option
+modeSelector.addEventListener("click", (e) => {
+  const opt = e.target.closest(".mode-option");
+  if (opt) setMode(opt.dataset.mode);
+});
+
+// Close when clicking outside
+document.addEventListener("click", (e) => {
+  if (modeSelector && !modeSelector.contains(e.target)) closeDropdown();
+});
+
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+}
+
+function updateTimerDisplay() {
+  timerDisplayEl.textContent = formatTime(timerState.secondsLeft);
+  document.title = `${formatTime(timerState.secondsLeft)} – FocusVille`;
+}
+
+function updateRing() {
+  const progress =
+    timerState.totalSeconds > 0
+      ? timerState.secondsLeft / timerState.totalSeconds
+      : 1;
+  ringProgress.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - progress);
+}
+
+function updateSessionDots() {
+  const mod4 = timerState.sessionCount % 4;
+  for (let i = 0; i < 4; i++) {
+    const dot = document.getElementById(`dot-${i}`);
+    dot.className = "s-dot";
+    if (i < mod4) dot.classList.add("filled");
+    if (i === mod4 && timerState.running && timerState.mode === "pomodoro")
+      dot.classList.add("active-dot");
+  }
+  sessionLabel.textContent = `Session ${mod4 + 1}`;
+}
+
+function startTimer() {
+  timerState.running = true;
+  startLabel.textContent = "Pause";
+  startBtn.classList.add("running");
+  updateSessionDots();
+  if (typeof FarmBridge !== "undefined") FarmBridge.updatePhase();
+
+  timerState.interval = setInterval(() => {
+    timerState.secondsLeft--;
+
+    if (timerState.mode === "pomodoro") {
+      statsData.todayFocusSeconds = (statsData.todayFocusSeconds || 0) + 1;
+      if (typeof FarmBridge !== "undefined") FarmBridge.addFocusSecond();
+      if (statsData.todayFocusSeconds % 60 === 0) {
+        addWeekMinute();
+        addHourMinute(); // [Req5] +1 minute to current time
+        addDayMinute(); //  [Req5] +1 minute to current thing
+      }
+    }
+
+    updateTimerDisplay();
+    updateRing();
+    updateSessionDots();
+
+    if (timerState.secondsLeft % 5 === 0) persistTimer();
+    if (timerState.secondsLeft <= 0) timerComplete();
+  }, 1000);
+}
+
+function stopTimer() {
+  timerState.running = false;
+  clearInterval(timerState.interval);
+  timerState.interval = null;
+  startLabel.textContent = "Start";
+  startBtn.classList.remove("running");
+  updateSessionDots();
+  persistTimer();
+  if (typeof FarmBridge !== "undefined") FarmBridge.updatePhase();
+}
+
+function resetTimer() {
+  stopTimer();
+  timerState.secondsLeft = timerState.totalSeconds;
+  updateTimerDisplay();
+  updateRing();
+  persistTimer();
+}
+
+function timerComplete() {
+  stopTimer();
+  playBeep();
+
+  const wasPomodoro = timerState.mode === "pomodoro";
+
+  if (wasPomodoro) {
+    statsData.todayPomodoros = (statsData.todayPomodoros || 0) + 1;
+    timerState.sessionCount++;
+    analytics.hourData[new Date().getHours()]++;
+    analytics.weekData[new Date().getDay()]++;
+    persistStats();
+    persistAnalytics();
+    updateQuickStats();
+    if (document.getElementById("page-analytics").classList.contains("active"))
+      renderAnalytics();
+
+    if (timerState.activeTaskId !== null) {
+      const task = tasks.find((t) => t.id === timerState.activeTaskId);
+      if (task) {
+        task.done++;
+        persistTasks();
+        renderTasks();
+      }
+    }
+
+    showToast(UI_MESSAGES.POMO_DONE);
+    const interval = settings.timer.longBreakInterval || 4;
+    setMode(timerState.sessionCount % interval === 0 ? "long" : "short");
+    if (settings.autoStartBreaks) setTimeout(startTimer, 800);
+  } else {
+    showToast(UI_MESSAGES.BREAK_DONE);
+    setMode("pomodoro");
+    if (settings.autoStartPomodoros) setTimeout(startTimer, 800);
+  }
+}
+
+startBtn.addEventListener("click", () => {
+  if (timerState.running) stopTimer();
+  else startTimer();
+});
+resetBtn.addEventListener("click", () => {
+  resetTimer();
+  showToast(UI_MESSAGES.TIMER_RESET);
+});
+skipBtn.addEventListener("click", timerComplete);
+
+/* ─── TASK LIST ──────────────────────────────── */
+const taskList = document.getElementById("task-list");
+const taskCountBadge = document.getElementById("task-count");
+const activeTaskNameEl = document.getElementById("active-task-name");
+const activeTaskLabelEl = document.querySelector(".active-task-label");
+
+function renderTasks() {
+  if (tasks.length === 0) {
+    taskList.innerHTML = `
+      <li class="task-empty">
+        <span class="task-empty-icon">📋</span>
+        <p>No tasks yet.<br>Add one below to get started!</p>
+      </li>`;
+    taskCountBadge.textContent = "0 tasks";
+    if (activeTaskLabelEl) activeTaskLabelEl.style.display = "none";
+    activeTaskNameEl.textContent = UI_MESSAGES.NO_TASKS;
+    activeTaskNameEl.classList.add("no-task");
+    return;
+  }
+
+  const active = tasks.find((t) => t.id === timerState.activeTaskId);
+  if (active) {
+    if (activeTaskLabelEl) {
+      activeTaskLabelEl.style.display = "";
+      activeTaskLabelEl.textContent = UI_MESSAGES.LABEL_WORKING_ON;
+    }
+    activeTaskNameEl.textContent = active.name;
+    activeTaskNameEl.classList.remove("no-task");
+  } else {
+    if (activeTaskLabelEl) {
+      activeTaskLabelEl.style.display = "";
+      activeTaskLabelEl.textContent = UI_MESSAGES.LABEL_SELECT;
+    }
+    activeTaskNameEl.textContent = UI_MESSAGES.NO_ACTIVE_TASK;
+    activeTaskNameEl.classList.add("no-task");
+  }
+
+  const count = tasks.filter((t) => !t.completed).length;
+  taskCountBadge.textContent = `${count} task${count !== 1 ? "s" : ""}`;
+
+  taskList.innerHTML = tasks
+    .map((task) => {
+      const isActive = task.id === timerState.activeTaskId;
+      const progress =
+        task.est > 0
+          ? Math.min(100, Math.round((task.done / task.est) * 100))
+          : 0;
+      const checkMark = task.completed ? "✓" : "";
+      return `
+    <li class="task-item ${task.completed ? "is-done" : ""} ${isActive ? "is-active" : ""}"
+        data-id="${task.id}"
+        ${!task.completed ? 'title="Click to focus on this task"' : ""}>
+      ${isActive ? '<span class="task-active-badge">▶ Active</span>' : ""}
+      <button class="task-checkbox" data-action="toggle" title="Mark complete">${checkMark}</button>
+      <div class="task-info">
+        <div class="task-name">${escHtml(task.name)}</div>
+        <div class="task-pomo-count">
+          <span class="pomo-icon">🍅</span>
+          <span>${task.done}/${task.est}</span>
+          <div class="task-progress-bar"><div class="task-progress-fill" style="width:${progress}%"></div></div>
+        </div>
+      </div>
+      <button class="task-options-btn" data-action="options" title="Options">⋯</button>
+    </li>`;
+    })
+    .join("");
+
+  const doneTasks = tasks.filter((t) => t.completed).length;
+  document.getElementById("qs-tasks").textContent = doneTasks;
+  document.getElementById("a-tasks-done").textContent = doneTasks;
+}
+
+taskList.addEventListener("click", (e) => {
+  const item = e.target.closest(".task-item");
+  if (!item) return;
+  const id = parseInt(item.dataset.id);
+
+  if (e.target.closest('[data-action="toggle"]')) {
+    const task = tasks.find((t) => t.id === id);
+    if (task) {
+      task.completed = !task.completed;
+      if (task.completed && timerState.activeTaskId === id) {
+        timerState.activeTaskId = null;
+        persistTimer();
+      }
+      renderTasks();
+      persistTasks();
+    }
+    return;
+  }
+
+  if (e.target.closest('[data-action="options"]')) {
+    openContextMenu(e, id);
+    return;
+  }
+
+  // Clicking the task body selects it as the active task
+  const task = tasks.find((t) => t.id === id);
+  if (task && !task.completed && timerState.activeTaskId !== id) {
+    timerState.activeTaskId = id;
+    persistTimer();
+    renderTasks();
+    showToast(UI_MESSAGES.TASK_ACTIVATED);
+  }
+});
+
+function escHtml(str) {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/* ─── ADD / EDIT TASK MODAL ──────────────────── */
+const taskModal = document.getElementById("task-modal");
+const modalTitle = document.getElementById("modal-title");
+const modalSaveLabel = document.getElementById("modal-save-label");
+const taskNameInput = document.getElementById("task-name-input");
+const pomodoroPicker = document.getElementById("pomodoro-picker");
+const modalSaveBtn = document.getElementById("modal-save");
+const modalCancelBtn = document.getElementById("modal-cancel");
+const modalCloseBtn = document.getElementById("modal-close");
+const addTaskBtn = document.getElementById("add-task-btn");
+
+let editingTaskId = null;
+let selectedPomos = 4;
+
+function openModal(taskId = null) {
+  editingTaskId = taskId;
+  const task = taskId !== null ? tasks.find((t) => t.id === taskId) : null;
+  modalTitle.textContent = task ? "Edit Task" : "New Task";
+  modalSaveLabel.textContent = task ? "Save" : "Add Task";
+  taskNameInput.value = task ? task.name : "";
+  selectedPomos = task ? task.est : 4;
+  updatePickerUI();
+  taskModal.classList.add("open");
+  taskModal.removeAttribute("aria-hidden");
+  setTimeout(() => taskNameInput.focus(), 100);
+}
+
+function closeModal() {
+  taskModal.classList.remove("open");
+  taskModal.setAttribute("aria-hidden", "true");
+  editingTaskId = null;
+}
+
+function updatePickerUI() {
+  pomodoroPicker.querySelectorAll(".pomo-pick-btn").forEach((btn) => {
+    btn.classList.toggle("active", parseInt(btn.dataset.val) === selectedPomos);
+  });
+}
+
+pomodoroPicker.addEventListener("click", (e) => {
+  const btn = e.target.closest(".pomo-pick-btn");
+  if (btn) {
+    selectedPomos = parseInt(btn.dataset.val);
+    updatePickerUI();
+  }
+});
+
+addTaskBtn.addEventListener("click", () => openModal());
+modalCloseBtn.addEventListener("click", closeModal);
+modalCancelBtn.addEventListener("click", closeModal);
+taskModal.addEventListener("click", (e) => {
+  if (e.target === taskModal) closeModal();
+});
+
+modalSaveBtn.addEventListener("click", () => {
+  const name = taskNameInput.value.trim();
+  if (!name) {
+    taskNameInput.focus();
+    return;
+  }
+
+  if (editingTaskId !== null) {
+    const task = tasks.find((t) => t.id === editingTaskId);
+    if (task) {
+      task.name = name;
+      task.est = selectedPomos;
+    }
+    showToast(UI_MESSAGES.TASK_UPDATED);
+  } else {
+    tasks.push({
+      id: nextTaskId++,
+      name,
+      est: selectedPomos,
+      done: 0,
+      completed: false,
+      status: "pending",
+    });
+    showToast(UI_MESSAGES.TASK_ADDED);
+  }
+
+  renderTasks();
+  persistTasks();
+  closeModal();
+});
+
+taskNameInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") modalSaveBtn.click();
+  if (e.key === "Escape") closeModal();
+});
+
+/* ─── CONTEXT MENU ───────────────────────────── */
+const contextMenu = document.getElementById("context-menu");
+const ctxSetActive = document.getElementById("ctx-set-active");
+const ctxEdit = document.getElementById("ctx-edit");
+const ctxDelete = document.getElementById("ctx-delete");
+let ctxTargetId = null;
+
+function openContextMenu(e, id) {
+  ctxTargetId = id;
+  const x = Math.min(e.clientX, window.innerWidth - 220);
+  const y = Math.min(e.clientY, window.innerHeight - 160);
+  contextMenu.style.left = x + "px";
+  contextMenu.style.top = y + "px";
+  contextMenu.classList.add("open");
+  contextMenu.removeAttribute("aria-hidden");
+}
+
+function closeContextMenu() {
+  contextMenu.classList.remove("open");
+  contextMenu.setAttribute("aria-hidden", "true");
+  ctxTargetId = null;
+}
+
+document.addEventListener("click", (e) => {
+  if (!contextMenu.contains(e.target)) closeContextMenu();
+});
+
+ctxSetActive.addEventListener("click", () => {
+  if (ctxTargetId !== null) {
+    const task = tasks.find((t) => t.id === ctxTargetId);
+    if (task && !task.completed) {
+      timerState.activeTaskId = ctxTargetId;
+      persistTimer();
+      renderTasks();
+      showToast(UI_MESSAGES.TASK_ACTIVATED);
+    } else {
+      showToast(UI_MESSAGES.TASK_LOCKED);
+    }
+  }
+  closeContextMenu();
+});
+
+ctxEdit.addEventListener("click", () => {
+  if (ctxTargetId !== null) openModal(ctxTargetId);
+  closeContextMenu();
+});
+
+ctxDelete.addEventListener("click", () => {
+  if (ctxTargetId !== null) {
+    tasks = tasks.filter((t) => t.id !== ctxTargetId);
+    if (timerState.activeTaskId === ctxTargetId) {
+      timerState.activeTaskId = null;
+      persistTimer();
+    }
+    renderTasks();
+    persistTasks();
+    showToast(UI_MESSAGES.TASK_DELETED);
+  }
+  closeContextMenu();
+});
+
+/* ─── QUICK STATS ────────────────────────────── */
+function updateQuickStats() {
+  const secs = statsData.todayFocusSeconds || 0;
+  const mins = Math.floor(secs / 60);
+  const hrs = Math.floor(mins / 60);
+  const label = hrs > 0 ? `${hrs}h ${mins % 60}m` : `${mins}m`;
+  document.getElementById("qs-focus-time").textContent = label;
+  document.getElementById("qs-pomodoros").textContent =
+    statsData.todayPomodoros || 0;
+  document.getElementById("qs-streak").textContent = statsData.streak || 0;
+}
+
+/* ─── ANALYTICS ──────────────────────────────── */
+function renderAnalytics() {
+  const secs = statsData.todayFocusSeconds || 0;
+  const mins = Math.floor(secs / 60);
+  const hrs = Math.floor(mins / 60);
+  const label = hrs > 0 ? `${hrs}h ${mins % 60}m` : `${mins}m`;
+  document.getElementById("a-focus-time").textContent = label;
+  document.getElementById("a-pomodoros").textContent =
+    statsData.todayPomodoros || 0;
+  document.getElementById("a-streak").textContent = statsData.streak || 0;
+  document.getElementById("a-tasks-done").textContent = tasks.filter(
+    (t) => t.completed,
+  ).length;
+  renderHourChart();
+  renderWeekChart();
+}
+
+function renderHourChart() {
+  const container = document.getElementById("hour-chart");
+  const counts = analytics.hourData || new Array(24).fill(0);
+  const minsArr = analytics.hourMins || new Array(24).fill(0);
+  const pomoLen = (settings.timer && settings.timer.pomodoro) || 25;
+  // [Req5] Y axis data = MINUTE concentration; old users don't have minutes yet → infer from the number 🍅 × pomodoro length
+  const data = minsArr.map((m, i) => m || counts[i] * pomoLen);
+  const max = niceMax(Math.max(1, ...data));
+  container.innerHTML = data
+    .map((val, i) => {
+      const pct = Math.round((val / max) * 100);
+      const time =
+        i === 0 ? "12am" : i < 12 ? `${i}am` : i === 12 ? "12pm" : `${i - 12}pm`;
+      return `<div class="hour-bar ${val > 0 ? "has-data" : ""}" style="height:${Math.max(2, pct)}%">
+              <span class="bar-tooltip">${time}: ${fmtDur(val)}</span>
+            </div>`;
+    })
+    .join("");
+  const yax = document.getElementById("hour-yaxis");
+  if (yax) yax.innerHTML = buildYAxis(max);
+}
+
+let chartView = "daily";
+
+function weekStartKey(d) {
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  x.setDate(x.getDate() - x.getDay()); // back to Sunday
+  return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(
+    x.getDate(),
+  ).padStart(2, "0")}`;
+}
+function addWeekMinute() {
+  if (!analytics.weekMins) analytics.weekMins = {};
+  const k = weekStartKey(new Date());
+  analytics.weekMins[k] = (analytics.weekMins[k] || 0) + 1;
+  persistAnalytics();
+}
+// [Req5] +1 minute to current day time
+function addHourMinute() {
+  if (!analytics.hourMins) analytics.hourMins = new Array(24).fill(0);
+  analytics.hourMins[new Date().getHours()] += 1;
+  persistAnalytics();
+}
+// [Req5] +1 minute on current weekday
+function addDayMinute() {
+  if (!analytics.dayMins) analytics.dayMins = new Array(7).fill(0);
+  analytics.dayMins[new Date().getDay()] += 1;
+  persistAnalytics();
+}
+
+/* ===== [Req5] TIME formatting facility for Y axis (hours) ===== */
+// readable string for tooltip: "2h 15m" / "45m"
+function fmtDur(mins) {
+  mins = Math.round(mins);
+  if (mins < 60) return mins + "m";
+  const h = Math.floor(mins / 60), m = mins % 60;
+  return m ? `${h}h ${m}m` : `${h}h`;
+}
+// axis bar label: ≥60' → hourly (compact); <60' → in minutes (avoid displaying 0h)
+function fmtAxis(mins) {
+  if (mins <= 0) return "0";
+  if (mins < 60) return Math.round(mins) + "m";
+  const h = mins / 60;
+  return (Number.isInteger(h) ? h : h.toFixed(1).replace(/\.0$/, "")) + "h";
+}
+// "nice ticks" algorithm — Unlimited SELF-EXPLANATION (weekly can be padded very high).
+// Select the "nice" line STEP first (aim for ~4 intervals), then max = nearest multiple of the step.
+// → all labels are always ROUND, always evenly spaced. Error ≤ 1 step:
+//   small (≤15m per step) when the level is normal, scale up when the value is very large.
+// Returns the number of minutes per step for [realMax] minutes.
+function axisStep(realMax) {
+  const TARGET_TICKS = 4;                 // desired number of intervals
+  // "beautiful" steps in minutes: 15' → round hours (1,2,5,10,20,50,100h...)
+  const STEPS = [
+    15, 30, 60,                           // 15m, 30m, 1h
+    120, 300, 600, 1200,                  // 2h, 5h, 10h, 20h
+    3000, 6000, 12000, 30000, 60000,      // 50h, 100h, 200h, 500h, 1000h
+  ];
+  const raw = Math.max(15, realMax / TARGET_TICKS);
+  for (const s of STEPS) if (s >= raw) return s;
+  return STEPS[STEPS.length - 1];
+}
+// round max UP to multiple of step (make sure max is divisible by step → even line & round)
+function niceMax(mins) {
+  const m = Math.max(1, mins);
+  const step = axisStep(m);
+  return Math.ceil(m / step) * step;
+}
+// Build the Y axis lines (max → 0), evenly spaced and always round numbers
+function buildYAxis(maxMin) {
+  const step = axisStep(maxMin);
+  const ticks = [];
+  for (let v = maxMin; v > 0; v -= step) ticks.push(v);
+  ticks.push(0);
+  return ticks
+    .map((v) => `<span class="cy-tick">${fmtAxis(v)}</span>`)
+    .join("");
+}
+
+function renderWeekChart() {
+  const container = document.getElementById("week-chart");
+  const labels = document.getElementById("week-labels");
+
+  const yax = document.getElementById("week-yaxis");
+  const pomoLen = (settings.timer && settings.timer.pomodoro) || 25;
+
+  if (chartView === "weekly") {
+    const mins = analytics.weekMins || {};
+    const base = new Date();
+    base.setDate(base.getDate() - base.getDay()); // this week's Sunday
+    const weeks = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(base);
+      d.setDate(d.getDate() - i * 7);
+      const end = new Date(d);
+      end.setDate(end.getDate() + 6); // [Req4] weekend (Saturday)
+      weeks.push({
+        // [Req4] INTERVAL label: "6/7 - 6/13" instead of just "6/7"
+        label: `${d.getDate()}/${d.getMonth() + 1} - ${end.getDate()}/${end.getMonth() + 1}`,
+        val: mins[weekStartKey(d)] || 0,
+        current: i === 0,
+      });
+    }
+    const max = niceMax(Math.max(1, ...weeks.map((w) => w.val)));
+    container.innerHTML = weeks
+      .map(
+        (w) => `<div class="week-bar-wrap">
+              <div class="week-bar ${w.current ? "today" : ""}" style="height:${Math.max(2, Math.round((w.val / max) * 100))}%">
+                <span class="bar-tooltip">Week ${w.label}: ${fmtDur(w.val)}</span>
+              </div></div>`,
+      )
+      .join("");
+    labels.innerHTML = weeks
+      .map(
+        (w) =>
+          `<span class="week-label range ${w.current ? "today" : ""}">${w.label}</span>`,
+      )
+      .join("");
+    if (yax) yax.innerHTML = buildYAxis(max);
+    return;
+  }
+
+  // daily view (current week, by day-of-week) — [Req5] by MINUTE concentration
+  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const todayIdx = new Date().getDay();
+  const counts = analytics.weekData || new Array(7).fill(0);
+  const minsArr = analytics.dayMins || new Array(7).fill(0);
+  const data = minsArr.map((m, i) => m || counts[i] * pomoLen);
+  const max = niceMax(Math.max(1, ...data));
+  container.innerHTML = data
+    .map((val, i) => {
+      const pct = Math.round((val / max) * 100);
+      return `<div class="week-bar-wrap">
+              <div class="week-bar ${i === todayIdx ? "today" : ""}" style="height:${Math.max(2, pct)}%">
+                <span class="bar-tooltip">${days[i]}: ${fmtDur(val)}</span>
+              </div></div>`;
+    })
+    .join("");
+  labels.innerHTML = days
+    .map(
+      (d, i) =>
+        `<span class="week-label ${i === todayIdx ? "today" : ""}">${d}</span>`,
+    )
+    .join("");
+  if (yax) yax.innerHTML = buildYAxis(max);
+}
+
+document.getElementById("toggle-daily").addEventListener("click", function () {
+  chartView = "daily";
+  this.classList.add("active");
+  document.getElementById("toggle-weekly").classList.remove("active");
+  renderWeekChart();
+});
+document.getElementById("toggle-weekly").addEventListener("click", function () {
+  chartView = "weekly";
+  this.classList.add("active");
+  document.getElementById("toggle-daily").classList.remove("active");
+  renderWeekChart();
+});
+
+/* ─── PROFILE ────────────────────────────────── */
+const profileFields = [
+  {
+    input: document.getElementById("p-name"),
+    errId: "err-name",
+    validate: Validators.name,
+  },
+];
+
+function showFieldError(errId, msg) {
+  const el = document.getElementById(errId);
+  if (!el) return;
+  el.textContent = msg || "";
+  el.style.display = msg ? "block" : "none";
+  const input = document.getElementById(errId.replace("err-", "p-"));
+  if (input) input.classList.toggle("invalid", !!msg);
+}
+
+profileFields.forEach(({ input, errId, validate }) => {
+  input.addEventListener("blur", () =>
+    showFieldError(errId, validate(input.value)),
+  );
+  input.addEventListener("input", () => showFieldError(errId, null));
+});
+
+function loadProfile() {
+  const p = StorageService.getProfile();
+  const set = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val || "";
+  };
+  set("p-name", p.name);
+  set("p-dob", p.dob);
+  set("p-bio", p.bio);
+
+  const img = document.getElementById("avatar-img");
+  if (img) img.src = p.avatar || "avatar-default.svg";
+}
+
+/* ─── PROFILE PICTURE — pick → adjust (zoom/pan) → confirm ──── */
+const AvatarCropper = {
+  MAX_FILE: 5 * 1024 * 1024, // 5 MB
+  overlay: null,
+  stage: null,
+  img: null,
+  zoom: null,
+  objectUrl: null,
+  nw: 0,
+  nh: 0,
+  baseScale: 1,
+  z: 1,
+  ox: 0,
+  oy: 0,
+  stageSize: 260,
+  drag: null,
+
+  open(file) {
+    if (!file.type.startsWith("image/")) {
+      showToast("Please choose an image file.");
+      return;
+    }
+    if (file.size > this.MAX_FILE) {
+      showToast("Image too large (max 5 MB).");
+      return;
+    }
+    if (this.objectUrl) URL.revokeObjectURL(this.objectUrl);
+    this.objectUrl = URL.createObjectURL(file);
+    this.img.onload = () => {
+      this.nw = this.img.naturalWidth;
+      this.nh = this.img.naturalHeight;
+      this.overlay.hidden = false;
+      // measure after it is visible
+      this.stageSize = this.stage.clientWidth || 260;
+      this.baseScale = Math.max(
+        this.stageSize / this.nw,
+        this.stageSize / this.nh,
+      );
+      this.z = 1;
+      this.ox = 0;
+      this.oy = 0;
+      this.zoom.value = "1";
+      this.render();
+    };
+    this.img.src = this.objectUrl;
+  },
+
+  clamp() {
+    const dispW = this.nw * this.baseScale * this.z;
+    const dispH = this.nh * this.baseScale * this.z;
+    const maxX = Math.max(0, (dispW - this.stageSize) / 2);
+    const maxY = Math.max(0, (dispH - this.stageSize) / 2);
+    this.ox = Math.min(maxX, Math.max(-maxX, this.ox));
+    this.oy = Math.min(maxY, Math.max(-maxY, this.oy));
+  },
+
+  render() {
+    this.clamp();
+    const dispW = this.nw * this.baseScale * this.z;
+    const dispH = this.nh * this.baseScale * this.z;
+    this.img.style.width = dispW + "px";
+    this.img.style.height = dispH + "px";
+    this.img.style.left = this.stageSize / 2 - dispW / 2 + this.ox + "px";
+    this.img.style.top = this.stageSize / 2 - dispH / 2 + this.oy + "px";
+  },
+
+  confirm() {
+    const f = this.baseScale * this.z;
+    const left = this.stageSize / 2 - (this.nw * f) / 2 + this.ox;
+    const top = this.stageSize / 2 - (this.nh * f) / 2 + this.oy;
+    const srcX = -left / f;
+    const srcY = -top / f;
+    const srcW = this.stageSize / f;
+    const srcH = this.stageSize / f;
+    let dataUrl;
+    try {
+      dataUrl = cropToDataUrl(this.img, srcX, srcY, srcW, srcH);
+    } catch (err) {
+      showToast("Image processing error: " + err.message);
+      return;
+    }
+    const avatar = document.getElementById("avatar-img");
+    if (avatar) avatar.src = dataUrl;
+    const profile = StorageService.getProfile();
+    profile.avatar = dataUrl;
+    StorageService.saveProfile(profile);
+    showToast(UI_MESSAGES.AVATAR_SAVED);
+    this.close();
+  },
+
+  close() {
+    this.overlay.hidden = true;
+    if (this.objectUrl) {
+      URL.revokeObjectURL(this.objectUrl);
+      this.objectUrl = null;
+    }
+    this.img.removeAttribute("src");
+  },
+
+  init() {
+    this.overlay = document.getElementById("cropper-overlay");
+    this.stage = document.getElementById("cropper-stage");
+    this.img = document.getElementById("cropper-img");
+    this.zoom = document.getElementById("cropper-zoom");
+    if (!this.overlay) return;
+
+    const fileInput = document.getElementById("avatar-file-input");
+    const uploadBtn = document.getElementById("avatar-upload-btn");
+    if (uploadBtn && fileInput)
+      uploadBtn.addEventListener("click", () => fileInput.click());
+    if (fileInput)
+      fileInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (file) this.open(file);
+        fileInput.value = "";
+      });
+
+    this.zoom.addEventListener("input", () => {
+      this.z = parseFloat(this.zoom.value);
+      this.render();
+    });
+
+    // drag to pan (pointer events)
+    this.stage.addEventListener("pointerdown", (e) => {
+      this.drag = { x: e.clientX, y: e.clientY };
+      this.stage.setPointerCapture(e.pointerId);
+    });
+    this.stage.addEventListener("pointermove", (e) => {
+      if (!this.drag) return;
+      this.ox += e.clientX - this.drag.x;
+      this.oy += e.clientY - this.drag.y;
+      this.drag = { x: e.clientX, y: e.clientY };
+      this.render();
+    });
+    const endDrag = () => {
+      this.drag = null;
+    };
+    this.stage.addEventListener("pointerup", endDrag);
+    this.stage.addEventListener("pointercancel", endDrag);
+    // wheel to zoom
+    this.stage.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        this.z = Math.min(
+          3,
+          Math.max(1, this.z - Math.sign(e.deltaY) * 0.12),
+        );
+        this.zoom.value = String(this.z);
+        this.render();
+      },
+      { passive: false },
+    );
+
+    document
+      .getElementById("cropper-confirm")
+      .addEventListener("click", () => this.confirm());
+    document
+      .getElementById("cropper-cancel")
+      .addEventListener("click", () => this.close());
+    this.overlay.addEventListener("click", (e) => {
+      if (e.target === this.overlay) this.close();
+    });
+  },
+};
+AvatarCropper.init();
+
+document.getElementById("profile-save-btn").addEventListener("click", () => {
+  let valid = true;
+  profileFields.forEach(({ input, errId, validate }) => {
+    const err = validate(input.value);
+    showFieldError(errId, err);
+    if (err) valid = false;
+  });
+
+  if (!valid) {
+    showToast(UI_MESSAGES.PROFILE_ERR);
+    return;
+  }
+
+  const profile = StorageService.getProfile();
+  profile.name = document.getElementById("p-name").value.trim();
+  profile.dob = document.getElementById("p-dob").value;
+  profile.bio = document.getElementById("p-bio").value.trim();
+  StorageService.saveProfile(profile);
+  showToast(UI_MESSAGES.PROFILE_SAVED);
+});
+
+/* ─── SETTINGS ───────────────────────────────── */
+function renderSettingsUI() {
+  const s = settings;
+  const set = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+  };
+  const setChecked = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.checked = val;
+  };
+
+  set("s-pomodoro-dur", s.timer.pomodoro);
+  set("s-short-dur", s.timer.shortBreak);
+  set("s-long-dur", s.timer.longBreak);
+  set("s-long-interval", s.timer.longBreakInterval);
+
+  const vol = Math.round(s.volume * 100);
+  set("s-volume", vol);
+  const vlabel = document.getElementById("s-volume-label");
+  if (vlabel) vlabel.textContent = vol + "%";
+
+  setChecked("s-sound-toggle", s.sound);
+  setChecked("s-auto-break", s.autoStartBreaks);
+  setChecked("s-auto-pomodoro", s.autoStartPomodoros);
+}
+
+function applyTimerSettings() {
+  MODES = buildModes();
+  if (!timerState.running) {
+    timerState.totalSeconds = MODES[timerState.mode].minutes * 60;
+    timerState.secondsLeft = timerState.totalSeconds;
+    updateTimerDisplay();
+    updateRing();
+    persistTimer();
+  }
+}
+
+function syncSettingsUI() {
+  const el = document.getElementById("s-sound-toggle");
+  if (el) el.checked = settings.sound;
+}
+
+function bindSettingsInputs() {
+  const onNum = (id, min, max, key, sub) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("change", () => {
+      const val = Math.min(max, Math.max(min, parseInt(el.value) || min));
+      el.value = val;
+      if (sub) settings.timer[sub] = val;
+      else settings[key] = val;
+      StorageService.saveSettings(settings);
+      if (sub) applyTimerSettings();
+    });
+  };
+
+  onNum("s-pomodoro-dur", 1, 90, null, "pomodoro");
+  onNum("s-short-dur", 1, 30, null, "shortBreak");
+  onNum("s-long-dur", 1, 60, null, "longBreak");
+  onNum("s-long-interval", 1, 8, null, "longBreakInterval");
+
+  const volSlider = document.getElementById("s-volume");
+  const volLabel = document.getElementById("s-volume-label");
+  if (volSlider) {
+    const onVol = () => {
+      const val = parseInt(volSlider.value);
+      settings.volume = val / 100;
+      if (volLabel) volLabel.textContent = val + "%";
+      soundIcon.textContent = settings.sound && val > 0 ? "🔊" : "🔇";
+      StorageService.saveSettings(settings);
+    };
+    volSlider.addEventListener("input", onVol);
+    volSlider.addEventListener("change", onVol);
+  }
+
+  const onToggle = (id, key, sub) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("change", () => {
+      if (sub) settings[sub] = el.checked;
+      else settings[key] = el.checked;
+      if (key === "sound") soundIcon.textContent = el.checked ? "🔊" : "🔇";
+      StorageService.saveSettings(settings);
+    });
+  };
+
+  onToggle("s-sound-toggle", "sound", null);
+  onToggle("s-auto-break", "autoStartBreaks", "autoStartBreaks");
+  onToggle("s-auto-pomodoro", "autoStartPomodoros", "autoStartPomodoros");
+}
+
+/* ─── TOAST ──────────────────────────────────── */
+const toastEl = document.getElementById("toast");
+let toastTimer;
+
+function showToast(msg) {
+  clearTimeout(toastTimer);
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2800);
+}
+
+/* ─── KEYBOARD SHORTCUTS ─────────────────────── */
+document.addEventListener("keydown", (e) => {
+  if (
+    document.activeElement.tagName === "INPUT" ||
+    document.activeElement.tagName === "TEXTAREA"
+  )
+    return;
+  if (e.code === "Space") {
+    e.preventDefault();
+    if (timerState.running) stopTimer();
+    else startTimer();
+  }
+  if (e.code === "KeyR") resetTimer();
+  if (e.code === "Escape") {
+    closeModal();
+    closeContextMenu();
+  }
+});
+
+/* ─── INIT ───────────────────────────────────── */
+(function init() {
+  const mode = timerState.mode;
+  applyModeTheme(mode);
+  if (modeCurrentLabel) modeCurrentLabel.textContent = MODE_LABELS[mode] || mode;
+  document.querySelectorAll(".mode-option").forEach((opt) => {
+    opt.classList.toggle("active", opt.dataset.mode === mode);
+  });
+
+  soundIcon.textContent = settings.sound ? "🔊" : "🔇";
+
+  loadProfile();
+  updateTimerDisplay();
+  updateRing();
+  updateSessionDots();
+  updateQuickStats();
+  renderTasks();
+  renderHourChart();
+  renderWeekChart();
+  bindSettingsInputs();
+
+  console.log(
+    "%cFocusVille Dashboard 🏡",
+    "font-family:monospace;font-size:18px;color:#8BB8A4;font-weight:bold;",
+  );
+})();
+
+/* ═══════════════════════════════════════════════
+   FARM GAME INTEGRATION — Pastel Valley
+   · Time crystal ⏳ (bank shared with the game)
+   · iframe management: farm (play) / home (observe) — only 1 instance
+   · Bridge postMessage + lock according to Pomodoro phase
+═══════════════════════════════════════════════ */
+const FarmBridge = {
+  CRYSTAL_KEY: "fv_time_crystals",
+  X2_KEY: "fv_x2_expire", // Expiry date (ms) of "Crystal x2" buff — maze reward
+  LIFETIME_KEY: "fv_lifetime_focus_min", // [GP-3] total lifetime concentration minutes (for achievement axis)
+  GAME_URL: "Game chính - Copy/index.html",
+
+  balance: 0,
+  lifetimeMin: 0, // [GP-3]
+  focusSecAcc: 0,
+  farmOpen: false, // The user clicked Play on the farm page
+  liveActive: false, // The observation area in Home is on
+  frame: null,
+  frameKind: null, // 'farm' | 'live' | null
+
+  /* ---- crystal bank ---- */
+  getBalance() {
+    try {
+      const v = parseInt(localStorage.getItem(this.CRYSTAL_KEY), 10);
+      return isNaN(v) ? 0 : v;
+    } catch {
+      return 0;
+    }
+  },
+  setBalance(n) {
+    this.balance = Math.max(0, n | 0);
+    try {
+      localStorage.setItem(this.CRYSTAL_KEY, String(this.balance));
+    } catch {}
+    this.send({ type: "fv-crystal-sync", value: this.balance });
+    this.refreshUI();
+  },
+  addCrystals(n) {
+    this.setBalance(this.balance + n);
+  },
+  // Is the "Crystal x2" buff still valid (independent of the game's INFINITE_CRYSTALS)
+  isX2Active() {
+    try {
+      const v = parseInt(localStorage.getItem(this.X2_KEY), 10);
+      return !isNaN(v) && Date.now() < v;
+    } catch {
+      return false;
+    }
+  },
+  addFocusSecond() {
+    this.focusSecAcc++;
+    if (this.focusSecAcc >= 60) {
+      this.focusSecAcc = 0;
+      this.addCrystals(this.isX2Active() ? 2 : 1); // x2 reward → double crystals in bank
+      this.addLifetimeMinute(); // [GP-3] +1 real minute to cumulative total (NOT double time)
+    }
+  },
+
+  /* ---- [GP-3] lifetime total concentration minutes ---- */
+  getLifetime() {
+    try {
+      const v = parseInt(localStorage.getItem(this.LIFETIME_KEY), 10);
+      return isNaN(v) ? 0 : v;
+    } catch {
+      return 0;
+    }
+  },
+  addLifetimeMinute() {
+    this.lifetimeMin++;
+    try {
+      localStorage.setItem(this.LIFETIME_KEY, String(this.lifetimeMin));
+    } catch {}
+    // push the total minutes down to the game so it can check/celebrate the milestone
+    this.send({ type: "fv-focus-total", value: this.lifetimeMin });
+  },
+
+  /* ---- phase Pomodoro ---- */
+  currentPhase() {
+    if (!timerState.running) return "idle";
+    return timerState.mode === "pomodoro" ? "focus" : "break";
+  },
+  modeForFarm() {
+    const ph = this.currentPhase();
+    // [GP-1] focus = observe only; break & idle = FREE PLAY (the only gate is the crystal bank).
+    if (ph === "focus") return { mode: "observe", turns: 0, phase: ph };
+    if (ph === "break") return { mode: "play", turns: null, phase: ph };
+    return { mode: "play", turns: null, phase: "idle" };
+  },
+  updatePhase() {
+    const ph = this.currentPhase();
+    // During class time → automatically turn on the observation area in Home (study while watching)
+    if (ph === "focus" && !this.liveActive) {
+      this.liveActive = true;
+      const active = document.querySelector(".page.active");
+      if (active && active.id === "page-dashboard") this.ensureFrames("dashboard");
+    }
+    if (this.frameKind === "farm") this.sendMode(this.modeForFarm());
+    this.refreshUI();
+  },
+
+  /* ---- manage iframe (always only 1 instance) ----
+     Game Play runs in full screen overlay (openFarm/exitFarm).
+     ensureFrames ONLY manages Home viewing frames. */
+  ensureFrames(page) {
+    if (this.farmOpen) return; // playing full screen → don't touch it
+    const want = page === "dashboard" && this.liveActive ? "live" : null;
+    if (this.frameKind === want) return;
+    this.destroyFrame();
+    if (want === "live")
+      this.createFrame("live", "farm-live-holder", "observe");
+  },
+  createFrame(kind, holderId, mode) {
+    const holder = document.getElementById(holderId);
+    if (!holder) return;
+    if (kind === "live") {
+      const ph = document.getElementById("farm-live-placeholder");
+      if (ph) ph.style.display = "none";
+    }
+    const f = document.createElement("iframe");
+    f.className = "farm-frame";
+    f.title = "Pastel Valley";
+    f.setAttribute("allow", "autoplay");
+    f.src = this.GAME_URL + "?mode=" + mode;
+    holder.appendChild(f);
+    this.frame = f;
+    this.frameKind = kind;
+  },
+  destroyFrame() {
+    if (!this.frame) return;
+    try {
+      this.frame.contentWindow.postMessage(
+        { source: "fv-dashboard", type: "fv-save" },
+        "*",
+      );
+    } catch {}
+    const old = this.frame;
+    setTimeout(() => {
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+    }, 140);
+    this.frame = null;
+    this.frameKind = null;
+    const ph = document.getElementById("farm-live-placeholder");
+    if (ph) ph.style.display = "";
+  },
+  send(msg) {
+    if (!this.frame || !this.frame.contentWindow) return;
+    try {
+      this.frame.contentWindow.postMessage(
+        Object.assign({ source: "fv-dashboard" }, msg),
+        "*",
+      );
+    } catch {}
+  },
+  sendMode(m) {
+    this.send({ type: "fv-mode", mode: m.mode, turns: m.turns, phase: m.phase });
+  },
+
+  onPageChange(name) {
+    this.ensureFrames(name);
+  },
+
+  /* ---- update dashboard UI ---- */
+  refreshUI() {
+    const b = this.balance;
+    [
+      "timer-crystal-count",
+      "home-crystal-count",
+      "farm-crystal-count",
+      "farm-game-crystal-count",
+    ].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = b;
+    });
+
+    const ph = this.currentPhase();
+    const playBtn = document.getElementById("farm-play-btn");
+    const note = document.getElementById("farm-lock-note");
+    if (playBtn) {
+      if (ph === "focus") playBtn.textContent = "👀 Watch the village (studying)";
+      else if (ph === "break") playBtn.textContent = "▶ Play (free break time)";
+      else playBtn.textContent = "▶ Play";
+    }
+    if (note) {
+      // [GP-1] no more "turns" — unified crystal-economy explanation
+      if (ph === "focus")
+        note.textContent =
+          "Studying — observe only; the character works on its own using 'focus work' (it does not spend your crystals).";
+      else if (ph === "break")
+        note.textContent =
+          "Break time: free play for the whole session — each action spends the ⏳ you saved while studying.";
+      else note.textContent = "";
+    }
+    const tog = document.getElementById("farm-live-toggle");
+    if (tog)
+      tog.textContent = this.liveActive
+        ? "⏸ Hide the observe panel"
+        : "👀 Watch the character work";
+  },
+
+  /* ---- receive messages from the game ---- */
+  onMessage(e) {
+    const d = e.data;
+    if (!d || d.source !== "fv-game") return;
+    if (this.frame && e.source !== this.frame.contentWindow) return;
+    if (d.type === "fv-ready") {
+      this.send({ type: "fv-crystal-sync", value: this.balance });
+      this.send({ type: "fv-focus-total", value: this.lifetimeMin }); // [GP-3] synchronize milestones at boot time
+      if (this.frameKind === "farm") this.sendMode(this.modeForFarm());
+      else this.sendMode({ mode: "observe", turns: 0, phase: this.currentPhase() });
+    } else if (d.type === "fv-crystal-spend") {
+      this.setBalance(this.balance - (d.amount | 0));
+    } else if (d.type === "fv-crystal-grant") {
+      // [GP-3] focus dividend: the game rewards extra crystals when reaching milestones
+      this.addCrystals(d.amount | 0);
+    } else if (d.type === "fv-milestone") {
+      // [GP-3] celebrates milestones on the dashboard
+      showToast("🏆 Focus milestone: " + (d.label || "") + " (+reward)");
+    } else if (d.type === "fv-go-study") {
+      this.exitFarm();
+      this.liveActive = true;
+      showPage("dashboard");
+      const ts = document.getElementById("timer-section");
+      if (ts) ts.scrollIntoView({ behavior: "smooth", block: "center" });
+      this.ensureFrames("dashboard");
+      this.refreshUI();
+      showToast("Focus on studying to earn ⏳ — your character will work on its own!");
+    }
+  },
+
+  /* ---- button ---- */
+  openFarm() {
+    this.farmOpen = true;
+    this.destroyFrame(); // Remove the viewing frame to keep an instance
+    const overlay = document.getElementById("farm-overlay");
+    if (overlay) overlay.hidden = false;
+    document.body.classList.add("farm-playing");
+    this.createFrame("farm", "farm-frame-holder", this.modeForFarm().mode);
+  },
+  exitFarm() {
+    if (!this.farmOpen) return;
+    this.farmOpen = false;
+    this.destroyFrame();
+    const overlay = document.getElementById("farm-overlay");
+    if (overlay) overlay.hidden = true;
+    document.body.classList.remove("farm-playing");
+    const active = document.querySelector(".page.active");
+    const page = active ? active.id.replace("page-", "") : "dashboard";
+    this.ensureFrames(page);
+  },
+  toggleLive() {
+    this.liveActive = !this.liveActive;
+    this.ensureFrames("dashboard");
+    this.refreshUI();
+  },
+
+  /* ---- init ---- */
+  init() {
+    this.balance = this.getBalance();
+    this.lifetimeMin = this.getLifetime(); // [GP-3]
+    window.addEventListener("message", (e) => this.onMessage(e));
+
+    const playBtn = document.getElementById("farm-play-btn");
+    if (playBtn) playBtn.addEventListener("click", () => this.openFarm());
+    const exitBtn = document.getElementById("farm-overlay-exit");
+    if (exitBtn) exitBtn.addEventListener("click", () => this.exitFarm());
+    const tog = document.getElementById("farm-live-toggle");
+    if (tog) tog.addEventListener("click", () => this.toggleLive());
+    const openLink = document.getElementById("home-open-farm");
+    if (openLink)
+      openLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        showPage("farm");
+      });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && this.farmOpen) this.exitFarm();
+    });
+
+    this.refreshUI();
+
+    const active = document.querySelector(".page.active");
+    const pageName = active ? active.id.replace("page-", "") : "dashboard";
+    this.ensureFrames(pageName);
+  },
+};
+FarmBridge.init();
+
+/* ═══════════════════════════════════════════════
+   DAY PHASE — sky decorations follow the real clock
+   morning (5–11) · noon (11–16) · sunset (16–19) · night (19–5)
+═══════════════════════════════════════════════ */
+function currentDayPhase() {
+  const h = new Date().getHours();
+  if (h >= 5 && h < 11) return "morning";
+  if (h >= 11 && h < 16) return "noon";
+  if (h >= 16 && h < 19) return "sunset";
+  return "night";
+}
+function applyDayPhase() {
+  const phase = currentDayPhase();
+  if (document.body.dataset.phase === phase) return;
+  document.body.dataset.phase = phase;
+  const id = "#px-cel-" + phase;
+  document.querySelectorAll(".deco-celestial use").forEach((u) => {
+    u.setAttribute("href", id);
+    u.setAttributeNS("http://www.w3.org/1999/xlink", "href", id);
+  });
+}
+applyDayPhase();
+setInterval(applyDayPhase, 60000);

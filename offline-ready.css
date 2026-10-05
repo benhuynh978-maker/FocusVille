@@ -1,0 +1,127 @@
+/* ============================================================
+   "Ready to use offline" notification card – top-right corner
+   ============================================================ */
+.fv-offline-card {
+  position: fixed;
+  top: 84px; /* below the navbar */
+  right: 16px;
+  z-index: 10000;
+  display: flex;
+  gap: 12px;
+  width: min(340px, calc(100vw - 32px));
+  padding: 14px 16px 14px 14px;
+  background: #16223a;
+  color: #eaf1fb;
+  border: 2px solid #7cc47a;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  font-family: "Nunito", system-ui, sans-serif;
+  /* initial hidden state */
+  transform: translateX(120%);
+  opacity: 0;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+.fv-offline-card.fv-oc-show {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.fv-oc-icon {
+  font-size: 22px;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.fv-oc-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.fv-oc-title {
+  font-weight: 800;
+  font-size: 14px;
+  color: #9ad98c;
+  margin-bottom: 2px;
+}
+
+.fv-oc-text {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #c5d2e6;
+}
+
+.fv-oc-actions {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+}
+
+.fv-oc-actions:empty {
+  margin-top: 0;
+}
+
+.fv-oc-install {
+  font-family: "Press Start 2P", "Nunito", sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.3px;
+  color: #0e1626;
+  background: #7cc47a;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 12px;
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+.fv-oc-install:hover {
+  filter: brightness(1.08);
+}
+
+.fv-oc-install:active {
+  transform: translateY(1px);
+}
+
+.fv-oc-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  line-height: 1;
+  color: #8aa0bf;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.fv-oc-close:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* mobile: card spans nearly full width, still at the top */
+@media (max-width: 520px) {
+  .fv-offline-card {
+    top: 70px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+}
+
+/* respect users who reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  .fv-offline-card {
+    transition: opacity 0.2s ease;
+    transform: none;
+  }
+  .fv-offline-card.fv-oc-show {
+    transform: none;
+  }
+}

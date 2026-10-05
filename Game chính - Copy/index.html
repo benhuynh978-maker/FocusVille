@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Pastel Valley</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+
+<div id="ui">
+  <div id="hud">
+    <div id="woodBox" class="panel">🪵 <span id="woodAmt">0</span></div>
+    <div id="crystalBox" class="panel" title="Time Crystals — earn by studying with Pomodoro" style="display:none">
+      <canvas id="crystalIcon" width="20" height="20"></canvas> <span id="crystalAmt">0</span>
+    </div>
+    <div id="fvBanner" style="display:none"></div>
+    <div id="dayBox" class="panel">Day 1</div>
+    <div id="hotbar" class="panel"></div>
+    <div id="rightBtns">
+      <button class="btn" id="bagBtn">Bag (I)</button>
+      <button class="btn" id="shopBtn">Shop (B)</button>
+      <button class="btn" id="petBtn">Pet (P)</button>
+      <button class="btn" id="buildBtn">Build (Q)</button>
+      <button class="btn" id="helpBtn">? Help</button>
+    </div>
+    <div id="leftBtns">
+      <button class="btn" id="fvStudyBtn" style="display:none">📚 Study & Watch</button>
+      <button class="btn" id="pauseBtn">Pause (Esc)</button>
+    </div>
+    <div id="musicBar">
+      <button class="btn" id="prevTrack">⏮</button>
+      <span class="mtrack" id="trackName">♪ Yellow Wheat</span>
+      <button class="btn" id="nextTrack">⏭</button>
+      <button class="btn" id="muteBtn">🔊</button>
+    </div>
+  </div>
+  <div id="bagPanel" class="panel"></div>
+  <div id="chestPanel" class="panel"></div>
+  <div id="helpPanel" class="panel" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:460px;max-width:92vw;max-height:82vh;overflow-y:auto;padding:14px;z-index:10;pointer-events:auto;"></div>
+  <div id="toasts"></div>
+  <div id="petPop" class="panel"></div>
+  <div id="buildPanel" class="panel"></div>
+  <canvas id="minimap" width="160" height="120" title="Map — click or M to hide"></canvas>
+  <button class="btn" id="minimapBtn" title="Open map (M)">🗺</button>
+</div>
+
+<div id="modalLayer"><div id="modal" class="modal panel"></div></div>
+
+<div id="touchUI">
+  <div id="joy"><div id="joyNub"></div></div>
+  <div id="actBtn">E</div>
+</div>
+
+<audio id="bgMusic" src="Music/Yellow Wheat.mp3" preload="auto"></audio>
+
+<!-- Load order: constants first, then systems, then logic, then render/ui, then main -->
+<script src="js/config.js"></script>
+<script src="js/integration.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/decor.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/world.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/actions.js"></script>
+<script src="js/update.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/saveload.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

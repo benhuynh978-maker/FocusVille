@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Preview — Công trình shop (3D shading)</title>
+<style>
+  body{ margin:0; background:#9ccf7a; color:#3a4a40; font-family:'Segoe UI',sans-serif; padding:22px 26px 60px; }
+  h1{ font-size:19px; margin:0 0 4px; } p.sub{ margin:0 0 20px; color:#3a4a36; font-size:13px; }
+  .row{ display:flex; flex-wrap:wrap; gap:30px; align-items:flex-end; }
+  .item{ background:rgba(255,255,255,0.18); border:1px solid #6f9a58; border-radius:8px; padding:14px 18px 10px; text-align:center; }
+  canvas{ image-rendering:pixelated; display:block; }
+  .lbl{ margin-top:8px; font-size:13px; font-weight:bold; color:#2f4628; }
+</style>
+</head>
+<body>
+  <h1>Công trình cửa hàng — tối ưu đổ bóng giả 3D (orthographic)</h1>
+  <p class="sub">Ánh sáng từ trên-trái: tường sáng-trái/tối-phải, mái 2 sườn, hốc cửa/cửa sổ lõm, trụ silo/cối xay bo tròn. Kích thước & footprint giữ nguyên. ×4.</p>
+  <div class="row" id="b"></div>
+<script src="js/config.js"></script>
+<script src="js/sprites.js"></script>
+<script>
+  bakeBuildings();
+  var SC=4;
+  var list=[['b_cottageRed','Nhà mái đỏ'],['b_cottageTeal','Nhà mái xanh'],['b_silo','Si-lô'],['b_barn','Chuồng (Barn)'],['b_windmill','Cối xay gió']];
+  var box=document.getElementById('b');
+  list.forEach(function(it){
+    var spr=SPR[it[0]]; if(!spr) return;
+    var wrap=document.createElement('div'); wrap.className='item';
+    var c=document.createElement('canvas'); c.width=spr.width*SC; c.height=spr.height*SC;
+    var x=c.getContext('2d'); x.imageSmoothingEnabled=false;
+    x.drawImage(spr,0,0,c.width,c.height);
+    wrap.appendChild(c);
+    var l=document.createElement('div'); l.className='lbl'; l.textContent=it[1]+'  ('+spr.width+'×'+spr.height+')';
+    wrap.appendChild(l); box.appendChild(wrap);
+  });
+  // mill: draw more rotating blades overlapping the hub
+  var wm=SPR['b_windmill'];
+  if(wm && SPR['windmill_blade']){
+    var items=box.querySelectorAll('.item');
+    // (rotating wings shown in game; preview only shows the body)
+  }
+</script>
+</body>
+</html>

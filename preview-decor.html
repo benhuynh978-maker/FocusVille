@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Preview — Sprite làng chài, mê cung & rương (Phase A)</title>
+<style>
+  body{ margin:0; background:#cfe0d8; color:#3a4a40; font-family:'Segoe UI',sans-serif; padding:24px 28px 60px; }
+  h1{ font-size:20px; margin:0 0 4px; }
+  p.sub{ margin:0 0 22px; color:#5f6f64; font-size:13px; }
+  h2{ font-size:15px; margin:26px 0 10px; border-bottom:2px solid #9bb7a8; padding-bottom:5px; }
+  .row{ display:flex; flex-wrap:wrap; gap:22px; align-items:flex-end; }
+  .item{ background:#dcebe2; border:1px solid #a9c4b6; border-radius:8px; padding:10px 12px 8px; text-align:center; }
+  .item canvas{ display:block; image-rendering:pixelated; background:
+      linear-gradient(45deg,#c2d7cb 25%,transparent 25%,transparent 75%,#c2d7cb 75%),
+      linear-gradient(45deg,#c2d7cb 25%,#bcd2c5 25%,#bcd2c5 75%,#c2d7cb 75%);
+      background-size:12px 12px; background-position:0 0,6px 6px; border-radius:4px; }
+  .item .lbl{ margin-top:6px; font-size:11px; color:#4a5a50; }
+  .scene canvas{ background:#86a870; }
+  .note{ font-size:12px; color:#5f6f64; margin:6px 0 0; max-width:760px; }
+</style>
+</head>
+<body>
+  <h1>Phase A — Sprite mới: Làng chài · Mê cung · Rương</h1>
+  <p class="sub">Nền ô caro = vùng trong suốt. Tất cả phóng to ×5 (riêng cảnh ghép ×4).</p>
+
+  <h2>🌸 Hoa — 8 màu (4 cũ + 4 mới) cho các cung màu của vườn</h2>
+  <div class="row" id="flowers"></div>
+
+  <h2>🛖 Làng chài</h2>
+  <div class="row" id="village"></div>
+
+  <h2>🧱 Tường mê cung (d_hedge) — kiểm tra ghép LIỀN MẠCH</h2>
+  <div class="row scene" id="hedgewall"></div>
+  <p class="note">Hàng rào phải nối liền không khe hở khi đặt ở các ô kề nhau (đây là điều kiện để mê cung kín).</p>
+
+  <h2>🗺️ Mô phỏng tâm mê cung + rương</h2>
+  <div class="row scene" id="mazedemo"></div>
+  <p class="note">Rương đặt ở tâm, có cổng vào 1 ô. (Bố cục mê cung thật sẽ thiết kế &amp; test BFS ở Phase B.)</p>
+
+  <h2>🧰 Rương — đóng / mở</h2>
+  <div class="row" id="chest"></div>
+
+<script src="Game chính - Copy/js/config.js"></script>
+<script>
+  // Real bake helper (like sprites.js) — do not load sprites.js to avoid extra code
+  var SPR = {};
+  function mkCanvas(w,h){ var c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
+  function ctxOf(c){ var x=c.getContext('2d'); x.imageSmoothingEnabled=false; return x; }
+  function px(x,col,X,Y,W,H){ x.fillStyle=col; x.fillRect(X,Y,W,H); }
+</script>
+<script src="Game chính - Copy/js/decor.js"></script>
+<script>
+  bakeDecor();
+  var TS = 21;
+
+  function tile(container, keys, scale, labels){
+    keys.forEach(function(k,i){
+      var spr = SPR[k]; if(!spr) return;
+      var wrap = document.createElement('div'); wrap.className='item';
+      var c = document.createElement('canvas');
+      c.width = spr.width*scale; c.height = spr.height*scale;
+      var x = c.getContext('2d'); x.imageSmoothingEnabled=false;
+      x.drawImage(spr,0,0,c.width,c.height);
+      wrap.appendChild(c);
+      var l = document.createElement('div'); l.className='lbl';
+      l.textContent = (labels&&labels[i]?labels[i]+'  ·  ':'') + k + ' ('+spr.width+'×'+spr.height+')';
+      wrap.appendChild(l);
+      container.appendChild(wrap);
+    });
+  }
+
+  // anchor as in the game: TALL/FLAT aligns center-bottom of cell; STRUCT left anchor
+  var STRUCT = {d_fishhut:1,d_fishhut2:1,d_fishhut3:1,d_lighthouse:1};
+  function scene(container, w, h, items, scale){
+    var wrap=document.createElement('div'); wrap.className='item';
+    var c=document.createElement('canvas'); c.width=w*scale; c.height=h*scale;
+    var x=c.getContext('2d'); x.imageSmoothingEnabled=false;
+    x.save(); x.scale(scale,scale);
+    items.forEach(function(it){
+      var spr=SPR[it.k]; if(!spr) return;
+      var ax = STRUCT[it.k] ? it.tx*TS : (it.tx*TS + TS/2 - spr.width/2);
+      var ay = (it.ty+1)*TS - spr.height;
+      x.drawImage(spr, Math.round(ax), Math.round(ay));
+    });
+    x.restore();
+    wrap.appendChild(c); container.appendChild(wrap);
+  }
+
+  // --- hoa ---
+  tile(document.getElementById('flowers'),
+    ['d_flower_red','d_flower_orange','d_flower_yellow','d_flower_green','d_flower_blue','d_flower_purple','d_flower_pink','d_flower_white'],
+    5, ['đỏ','cam','vàng','lục','lam','tím','hồng','trắng']);
+
+  // --- fishing village (odd sprite) ---
+  tile(document.getElementById('village'),
+    ['d_fishhut','d_fishhut2','d_fishhut3','d_lighthouse','d_dryingrack','d_fishnet','d_fishbasket'],
+    5, ['chòi rơm','chòi xám','chòi nâu','hải đăng','giàn phơi','lưới','sọt cá']);
+
+  // --- Combined maze walls: 6 horizontal boxes + 1 offset box to see the vertical circuit ---
+  (function(){
+    var items=[];
+    for(var i=0;i<6;i++) items.push({k:'d_hedge',tx:i,ty:1});
+    for(var j=0;j<3;j++) items.push({k:'d_hedge',tx:2,ty:1+j}); // vertical column
+    scene(document.getElementById('hedgewall'), 6*TS, 4*TS, items, 4);
+  })();
+
+  // --- simulates the center of the maze: 5×5 fence leaving bottom gate + chest in the middle ---
+  (function(){
+    var items=[], N=5;
+    for(var gx=0;gx<N;gx++) for(var gy=0;gy<N;gy++){
+      var edge = (gx===0||gy===0||gx===N-1||gy===N-1);
+      var isGate = (gy===N-1 && gx===2); // The entrance is on the bottom edge
+      if(edge && !isGate) items.push({k:'d_hedge',tx:gx,ty:gy});
+    }
+    items.push({k:'d_chest',tx:2,ty:2});
+    scene(document.getElementById('mazedemo'), N*TS, N*TS, items, 4);
+  })();
+
+  // --- chest + item icon ---
+  tile(document.getElementById('chest'), ['d_chest','d_chest_open','ic_x2crystal'], 6, ['đóng','mở (lộ tinh thể ×2)','icon túi: Tinh thể x2']);
+</script>
+</body>
+</html>

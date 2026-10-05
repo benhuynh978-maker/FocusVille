@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FocusVille – Turn Your Study Sessions Into Adventures</title>
+    <meta
+      name="description"
+      content="FocusVille turns your study sessions into a cozy pixel-village adventure. Focus, earn resources, and build your town — free, private, and right in your browser."
+    />
+    <meta
+      property="og:title"
+      content="FocusVille – Study Smarter, Play Harder"
+    />
+    <meta
+      property="og:description"
+      content="Transform your study sessions into a rewarding pixel-art adventure."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- ═══════════════ PWA / OFFLINE ═══════════════ -->
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0e1626" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  </head>
+  <body>
+    <!-- ═══════════════ CURSOR SPARKLES ═══════════════ -->
+    <canvas id="sparkle-canvas"></canvas>
+
+    <!-- ═══════════════ NAVBAR ═══════════════ -->
+    <nav id="navbar">
+      <div class="nav-inner">
+        <a href="#hero" class="nav-logo" id="nav-logo-link">
+          <span class="pixel-logo">FV</span>
+          <span class="logo-text">FocusVille</span>
+        </a>
+        <button class="hamburger" id="hamburger" aria-label="Open menu">
+          <span></span><span></span><span></span>
+        </button>
+        <ul class="nav-links" id="nav-links">
+          <li><a href="#mission" id="nav-mission">Mission</a></li>
+          <li><a href="#problems" id="nav-problems">Why Us</a></li>
+          <li><a href="#features" id="nav-features">Features</a></li>
+          <li><a href="#team" id="nav-team">Team</a></li>
+          <li>
+            <a href="dashboard.html" class="nav-cta" id="nav-cta-btn">Start Playing →</a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- ═══════════════ HERO ═══════════════ -->
+    <section id="hero">
+      <div class="hero-parallax-bg" id="hero-bg"></div>
+      <div class="hero-clouds">
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        <div class="cloud cloud-3"></div>
+      </div>
+      <div class="hero-village-img">
+        <img
+          src="Hero.png"
+          alt="FocusVille pixel art village"
+          id="village-img"
+        />
+      </div>
+      <div class="hero-content">
+        <div class="hero-badge pixel-badge" id="hero-badge">
+          🎮 FocusVille · Free · Private · No Sign-up
+        </div>
+        <h1 class="hero-title" id="hero-title">
+          Make studying feel like
+          <span class="highlight-word">playing a game</span>
+        </h1>
+        <p class="hero-subtitle" id="hero-subtitle">
+          FocusVille turns your study sessions into a cozy pixel-village
+          adventure — focus, earn resources, and build your own town. Free,
+          private, and right in your browser.
+        </p>
+        <div class="hero-actions" id="hero-actions">
+          <a href="dashboard.html" class="btn-primary pixel-btn" id="hero-cta">
+            <span>Start Your Journey</span>
+            <span class="btn-arrow">→</span>
+          </a>
+          <a href="#features" class="btn-ghost" id="hero-learn">See How It Works ↓</a>
+        </div>
+        <div class="hero-stats" id="hero-stats">
+          <div class="stat-item">
+            <span class="stat-number pixel-num">100%</span>
+            <span class="stat-label">Free Forever</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-number pixel-num">0</span>
+            <span class="stat-label">Ads &amp; Trackers</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-number pixel-num">100%</span>
+            <span class="stat-label">On Your Device</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-scroll-hint">
+        <div class="scroll-pixel"></div>
+        <span>Scroll to explore</span>
+      </div>
+    </section>
+
+    <!-- ═══════════════ MISSION ═══════════════ -->
+    <section id="mission" class="section-mission">
+      <div class="container">
+        <div class="section-tag reveal">Our Purpose</div>
+        <h2 class="section-title reveal">
+          Built Beyond <span class="pixel-accent">Distraction</span>
+        </h2>
+        <div class="mission-divider reveal">
+          <span class="pixel-line"></span>
+          <span class="mission-pixel-icon">🏡</span>
+          <span class="pixel-line"></span>
+        </div>
+        <p class="mission-text reveal">
+          We believe productivity shouldn't feel like punishment. FocusVille
+          fuses the joy of classic pixel RPGs with the science of deep focus —
+          creating an environment where your best work feels like leveling up.
+        </p>
+        <div class="mission-pillars reveal">
+          <div class="pillar">
+            <div class="pillar-icon">🎮</div>
+            <h3>Play-Driven</h3>
+            <p>
+              Every session rewards you with resources to build your village
+            </p>
+          </div>
+          <div class="pillar">
+            <div class="pillar-icon">🧠</div>
+            <h3>Science-Backed</h3>
+            <p>Built on research in flow states and cognitive restoration</p>
+          </div>
+          <div class="pillar">
+            <div class="pillar-icon">🔒</div>
+            <h3>Privacy-First</h3>
+            <p>All data stays on your device. No accounts. No tracking.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ PROBLEMS vs SOLUTIONS ═══════════════ -->
+    <section id="problems" class="section-problems">
+      <div class="container">
+        <div class="section-tag reveal">Why FocusVille</div>
+        <h2 class="section-title reveal">
+          The <span class="pixel-accent">Problem</span> We Solve
+        </h2>
+        <div class="ps-grid">
+          <div class="ps-column problems-col reveal">
+            <div class="ps-col-header">
+              <span class="ps-emoji">😩</span>
+              <h3>Without FocusVille</h3>
+            </div>
+            <ul class="ps-list">
+              <li class="ps-item">
+                <span class="ps-icon bad">✕</span>
+                <div>
+                  <strong>Endless distractions</strong>
+                  <p>
+                    Phone notifications, social media, and tab-hopping derail
+                    every session
+                  </p>
+                </div>
+              </li>
+              <li class="ps-item">
+                <span class="ps-icon bad">✕</span>
+                <div>
+                  <strong>Zero motivation</strong>
+                  <p>
+                    Studying feels like a chore with no visible progress or
+                    reward
+                  </p>
+                </div>
+              </li>
+              <li class="ps-item">
+                <span class="ps-icon bad">✕</span>
+                <div>
+                  <strong>Privacy concerns</strong>
+                  <p>
+                    Productivity apps harvest your data and require constant
+                    subscriptions
+                  </p>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="ps-vs-badge reveal">
+            <span class="vs-text pixel-text">VS</span>
+          </div>
+
+          <div class="ps-column solutions-col reveal">
+            <div class="ps-col-header">
+              <span class="ps-emoji">🚀</span>
+              <h3>With FocusVille</h3>
+            </div>
+            <ul class="ps-list">
+              <li class="ps-item">
+                <span class="ps-icon good">✓</span>
+                <div>
+                  <strong>One distraction-free space</strong>
+                  <p>
+                    A calm focus timer keeps you in a single window — no feeds,
+                    no noise, just your work and your village
+                  </p>
+                </div>
+              </li>
+              <li class="ps-item">
+                <span class="ps-icon good">✓</span>
+                <div>
+                  <strong>A village that grows with you</strong>
+                  <p>
+                    Every focused minute earns resources to build your pixel
+                    town — progress you can actually see
+                  </p>
+                </div>
+              </li>
+              <li class="ps-item">
+                <span class="ps-icon good">✓</span>
+                <div>
+                  <strong>100% free &amp; private</strong>
+                  <p>
+                    Runs right in your browser — your data never leaves your
+                    device, no account needed
+                  </p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ FEATURES ═══════════════ -->
+    <section id="features" class="section-features">
+      <div class="container">
+        <div class="section-tag reveal">Core Features</div>
+        <h2 class="section-title reveal">
+          What Makes Us <span class="pixel-accent">Different</span>
+        </h2>
+
+        <div class="features-grid">
+          <!-- Feature 1 -->
+          <div class="feature-card reveal" id="feature-gamification">
+            <div class="feature-icon-wrap" style="--card-color: #e8a598">
+              <div class="feature-pixel-icon">🎮</div>
+            </div>
+            <div class="feature-body">
+              <div class="feature-tag" style="color: #e8a598">
+                Real-time Gamification
+              </div>
+              <h3>Your Village, Your Victory</h3>
+              <p>
+                Every focus session earns resources to chop trees, build
+                structures, plant trees and seeds, raise pets, and explore new
+                buildings across your town. Productivity becomes a rewarding
+                visual adventure — not a chore.
+              </p>
+              <div class="feature-xp-bar">
+                <div class="xp-label">
+                  <span>Focus Minutes</span><span class="xp-val">82 / 100 min</span>
+                </div>
+                <div class="xp-track">
+                  <div
+                    class="xp-fill"
+                    style="--xp: 82%; --bar-color: #e8a598"
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Feature 2 -->
+          <div class="feature-card reveal feature-card-alt feature-wide" id="feature-free">
+            <div class="feature-icon-wrap" style="--card-color: #c3b47a">
+              <div class="feature-pixel-icon">⚡</div>
+            </div>
+            <div class="feature-body">
+              <div class="feature-tag" style="color: #c3b47a">
+                Lightweight, Private &amp; Free
+              </div>
+              <h3>Zero Cost. Zero Compromise.</h3>
+              <p>
+                No download, no account, no catch. FocusVille opens instantly in
+                your browser, keeps every bit of your data on your own device,
+                and stays completely free — forever.
+              </p>
+              <div class="tech-pills">
+                <span class="tech-pill">HTML</span>
+                <span class="tech-pill">CSS</span>
+                <span class="tech-pill">JavaScript</span>
+                <span class="tech-pill">No Server</span>
+                <span class="tech-pill">No Account</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ STORY ═══════════════ -->
+    <section id="story" class="section-testimonials">
+      <div class="container">
+        <div class="section-tag reveal">Our Story</div>
+        <h2 class="section-title reveal">
+          Why We Built <span class="pixel-accent">FocusVille</span>
+        </h2>
+        <div class="story-card reveal">
+          <div class="quote-mark">"</div>
+          <p>
+            We're four high-school students who kept losing whole evenings to
+            distraction. Every study app we tried felt like a chore — or wanted
+            an account, a subscription, and a slice of our data.
+          </p>
+          <p>
+            So we built the study companion we wished we had: a calm focus timer
+            where every minute you concentrate helps grow a little pixel
+            village. No ads, no sign-ups, nothing leaving your device — just you,
+            your work, and a town that gets better every time you do.
+          </p>
+          <div class="story-sign">— The FocusVille Team</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ TEAM ═══════════════ -->
+    <section id="team" class="section-team">
+      <div class="container">
+        <div class="section-tag reveal">The Builders</div>
+        <h2 class="section-title reveal">
+          Meet the <span class="pixel-accent">Team</span>
+        </h2>
+        <p class="section-subtitle reveal">
+          Four students who refused to study without style.
+        </p>
+
+        <div class="team-grid">
+          <div class="team-card reveal" id="team-lam">
+            <div class="team-card-inner">
+              <div class="team-sprite-wrap">
+                <div class="team-sprite-pixel">🎯</div>
+                <div class="team-glow" style="--glow: #e8a598"></div>
+              </div>
+              <div class="team-info">
+                <h3 class="team-name">Phan Thi Ngoc Lam</h3>
+                <div class="team-role pixel-role" style="--role-color: #e8a598">
+                  Project Leader
+                </div>
+                <p class="team-school">Lop 10T1 · THPT Chuyen Hung Vuong</p>
+                <p class="team-bio">
+                  Keeps the team aligned and the project moving from first idea
+                  all the way to launch.
+                </p>
+                <div class="team-tags">
+                  <span>Planning</span><span>Coordination</span><span>Strategy</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="team-card reveal" id="team-ngoc">
+            <div class="team-card-inner">
+              <div class="team-sprite-wrap">
+                <div class="team-sprite-pixel">💻</div>
+                <div class="team-glow" style="--glow: #8bb8a4"></div>
+              </div>
+              <div class="team-info">
+                <h3 class="team-name">Huynh The Ngoc</h3>
+                <div class="team-role pixel-role" style="--role-color: #8bb8a4">
+                  Tech Leader
+                </div>
+                <p class="team-school">Lop 10T1 · THPT Chuyen Hung Vuong</p>
+                <p class="team-bio">
+                  Builds and connects the code that makes FocusVille run
+                  smoothly in the browser.
+                </p>
+                <div class="team-tags">
+                  <span>Frontend</span><span>Game Dev</span><span>Logic</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="team-card reveal" id="team-an">
+            <div class="team-card-inner">
+              <div class="team-sprite-wrap">
+                <div class="team-sprite-pixel">✍️</div>
+                <div class="team-glow" style="--glow: #9bc4d4"></div>
+              </div>
+              <div class="team-info">
+                <h3 class="team-name">Nguyen Huynh Nhu An</h3>
+                <div class="team-role pixel-role" style="--role-color: #9bc4d4">
+                  Content Leader
+                </div>
+                <p class="team-school">
+                  Lop 10 Van-LN2 · Truong Pho thong Nang khieu – DHQG TP.HCM
+                </p>
+                <p class="team-bio">
+                  Shapes the words and story so every screen feels clear,
+                  honest, and human.
+                </p>
+                <div class="team-tags">
+                  <span>Copywriting</span><span>Story</span><span>Content</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="team-card reveal" id="team-tuan">
+            <div class="team-card-inner">
+              <div class="team-sprite-wrap">
+                <div class="team-sprite-pixel">🎨</div>
+                <div class="team-glow" style="--glow: #c3b47a"></div>
+              </div>
+              <div class="team-info">
+                <h3 class="team-name">Le Nam Tuan</h3>
+                <div class="team-role pixel-role" style="--role-color: #c3b47a">
+                  Design Leader
+                </div>
+                <p class="team-school">
+                  Lop 10 Van-LN1 · Truong Pho thong Nang khieu – DHQG TP.HCM
+                </p>
+                <p class="team-bio">
+                  Crafts the pixel art and layout that give FocusVille its cozy,
+                  playful character.
+                </p>
+                <div class="team-tags">
+                  <span>Pixel Art</span><span>UI</span><span>Design</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ CTA ═══════════════ -->
+    <section id="cta" class="section-cta">
+      <div class="cta-pixel-bg"></div>
+      <div class="container">
+        <div class="cta-content reveal">
+          <div class="cta-pixel-crown">👑</div>
+          <h2 class="cta-title">
+            Ready to Build Your <span class="pixel-accent">Village?</span>
+          </h2>
+          <p class="cta-sub">
+            Open FocusVille and turn your next study session into your first
+            building. Free forever. No sign-up needed.
+          </p>
+          <div class="cta-actions">
+            <a
+              href="dashboard.html"
+              class="btn-primary pixel-btn large-btn"
+              id="cta-main-btn"
+            >
+              <span>Launch FocusVille</span>
+              <span class="btn-arrow">→</span>
+            </a>
+            <a
+              href="mailto:lamptn10@gmail.com"
+              class="btn-ghost"
+              id="cta-contact-btn"
+              >Get in Touch</a
+            >
+          </div>
+          <div class="cta-trust">
+            <span>⚡ Instant — no download needed</span>
+            <span>🔒 100% private</span>
+            <span>💰 Always free</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ FOOTER ═══════════════ -->
+    <footer id="footer">
+      <div class="footer-pixel-bar"></div>
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <div class="footer-logo">
+              <span class="pixel-logo small">FV</span>
+              <span>FocusVille</span>
+            </div>
+            <p>
+              A free, private study companion that turns your focus time into a
+              pixel village you build — right in your browser.
+            </p>
+          </div>
+
+          <div class="footer-col">
+            <h4>Explore</h4>
+            <ul>
+              <li><a href="#mission" id="footer-mission">Mission</a></li>
+              <li><a href="#features" id="footer-features">Features</a></li>
+              <li><a href="#team" id="footer-team">Team</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>Get Started</h4>
+            <ul>
+              <li><a href="dashboard.html" id="footer-start">Start Playing</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <p>
+            © 2026 FocusVille. Runs entirely in your browser —
+            <span class="pixel-accent">zero servers, zero cost</span>.
+          </p>
+          <p>Made with ❤️ and pixels by the FocusVille team.</p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="main.js"></script>
+
+    <!-- ═══════════════ SERVICE WORKER REGISTRATION (OFFLINE) ═══════════════ -->
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker
+            .register("service-worker.js")
+            .then((reg) => console.log("[FocusVille] Offline ready:", reg.scope))
+            .catch((err) => console.warn("[FocusVille] SW registration failed:", err));
+        });
+      }
+    </script>
+  </body>
+</html>

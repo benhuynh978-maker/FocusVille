@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges" width="256" height="256">
+  <!-- background (pastel sky) -->
+  <rect width="16" height="16" fill="#cfe6dd"/>
+  <rect y="11" width="16" height="5" fill="#bfe0cf"/>
+  <rect x="2" y="2" width="2" height="1" fill="#e7f3ee"/>
+  <rect x="12" y="3" width="2" height="1" fill="#e7f3ee"/>
+  <!-- hair back -->
+  <rect x="4" y="2" width="8" height="3" fill="#3a3550"/>
+  <rect x="3" y="3" width="1" height="5" fill="#3a3550"/>
+  <rect x="12" y="3" width="1" height="5" fill="#3a3550"/>
+  <!-- face -->
+  <rect x="4" y="4" width="8" height="6" fill="#f3d9b8"/>
+  <rect x="4" y="9" width="8" height="1" fill="#e9c79c"/>
+  <!-- hair fringe -->
+  <rect x="4" y="4" width="8" height="1" fill="#3a3550"/>
+  <rect x="5" y="5" width="2" height="1" fill="#3a3550"/>
+  <rect x="9" y="5" width="2" height="1" fill="#3a3550"/>
+  <!-- cheeks -->
+  <rect x="5" y="8" width="1" height="1" fill="#eaa9a0"/>
+  <rect x="10" y="8" width="1" height="1" fill="#eaa9a0"/>
+  <!-- eyes -->
+  <rect x="6" y="6" width="1" height="2" fill="#2a2f45"/>
+  <rect x="9" y="6" width="1" height="2" fill="#2a2f45"/>
+  <rect x="6" y="6" width="1" height="1" fill="#5a6078"/>
+  <rect x="9" y="6" width="1" height="1" fill="#5a6078"/>
+  <!-- smile -->
+  <rect x="7" y="9" width="2" height="1" fill="#b5746a"/>
+  <!-- neck -->
+  <rect x="7" y="10" width="2" height="1" fill="#e9c79c"/>
+  <!-- shirt -->
+  <rect x="3" y="11" width="10" height="5" fill="#8bb8a4"/>
+  <rect x="3" y="11" width="10" height="1" fill="#7aa692"/>
+  <rect x="7" y="11" width="2" height="2" fill="#f3d9b8"/>
+</svg>

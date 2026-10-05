@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Preview — Animation Đào Nền</title>
+<style>
+  body{background:#3a4a3a;color:#e8e0d0;font-family:sans-serif;text-align:center;padding:20px;}
+  canvas{image-rendering:pixelated;background:#cfe0c8;border:1px solid #2a3a2a;margin:4px;}
+  .row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:flex-end;}
+  .cell{display:flex;flex-direction:column;align-items:center;}
+  h2{margin:18px 0 6px;}
+  .big{margin-top:10px;}
+</style>
+</head>
+<body>
+<h1>Animation Đào Nền — 8 frame</h1>
+<p>So với 8 ảnh mẫu trong thư mục "animation đào đất". Frame phóng đại ×6.</p>
+
+<h2>Hướng phải (8 frame)</h2>
+<div class="row" id="rowR"></div>
+<h2>Hướng trái (8 frame)</h2>
+<div class="row" id="rowL"></div>
+
+<h2>Chạy animation (real-time)</h2>
+<div class="row">
+  <div class="cell"><canvas id="animR" width="48" height="46" class="big" style="width:240px;height:230px"></canvas><div>phải</div></div>
+  <div class="cell"><canvas id="animL" width="48" height="46" class="big" style="width:240px;height:230px"></canvas><div>trái</div></div>
+</div>
+
+<!-- load game sprite pipeline (just need config + sprites; but sprites need PAL from config) -->
+<script src="js/config.js"></script>
+<script src="js/sprites.js"></script>
+<script>
+// only bake player (enough for dig). bakePlayer calls bakeDig at the end.
+try { bakeTiles(); } catch(e){}   // PAL color in some places; Ignore if error
+bakePlayer();
+
+var SC=6;
+function showFrames(arr, rowId){
+  var row=document.getElementById(rowId);
+  for(var i=0;i<arr.length;i++){
+    var cell=document.createElement('div'); cell.className='cell';
+    var c=document.createElement('canvas'); c.width=48*SC; c.height=46*SC;
+    var x=c.getContext('2d'); x.imageSmoothingEnabled=false;
+    x.drawImage(arr[i],0,0,48*SC,46*SC);
+    var lbl=document.createElement('div'); lbl.textContent=(i+1);
+    cell.appendChild(c); cell.appendChild(lbl); row.appendChild(cell);
+  }
+}
+showFrames(SPR['player_dig_right'],'rowR');
+showFrames(SPR['player_dig_left'],'rowL');
+
+var aR=document.getElementById('animR').getContext('2d');
+var aL=document.getElementById('animL').getContext('2d');
+aR.imageSmoothingEnabled=false; aL.imageSmoothingEnabled=false;
+function loop(){
+  var f=Math.floor(performance.now()/110)%8;
+  aR.clearRect(0,0,48,46); aR.drawImage(SPR['player_dig_right'][f],0,0);
+  aL.clearRect(0,0,48,46); aL.drawImage(SPR['player_dig_left'][f],0,0);
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>

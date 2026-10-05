@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Preview — Animation Hoàn Thiện (vẫy tay khoe nhà)</title>
+<style>
+  body{background:#3a4a3a;color:#e8e0d0;font-family:sans-serif;text-align:center;padding:20px;}
+  canvas{image-rendering:pixelated;background:#cfe0c8;border:1px solid #2a3a2a;margin:4px;}
+  .row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:flex-end;}
+  .cell{display:flex;flex-direction:column;align-items:center;}
+  h2{margin:18px 0 6px;}
+  .note{opacity:0.85;font-size:13px;max-width:760px;margin:6px auto;}
+  .lab{font-size:12px;opacity:0.85;}
+</style>
+</head>
+<body>
+<h1>Animation Hoàn Thiện — 6 frame (vẫy tay khoe nhà)</h1>
+<p class="note">1 chuẩn bị (tay ngang vai) · 2 giơ cao, lòng bàn tay mở (<b>sparkle sáng nhất</b>) · 3 vẫy trái, đầu nghiêng trái · 4 vẫy phải, đầu nghiêng phải · 5 giữ đỉnh, nảy nhẹ · 6 hồi về → loop. Idle bounce + đầu nghiêng theo nhịp vẫy; tay kia chống hông; sparkle ✦ quanh đầu/phía nhà sáng 2-3, mờ 5-6. Frame ×6. Tốc độ ~8 fps (chu kỳ ~0.72s). Vạch xanh = mặt nền (đáy chân luôn đứng yên trên vạch → không lún).</p>
+
+<h2>Hướng phải (6 frame)</h2>
+<div class="row" id="rowR"></div>
+<h2>Hướng trái (6 frame)</h2>
+<div class="row" id="rowL"></div>
+
+<h2>Chạy real-time</h2>
+<div class="row">
+  <div class="cell"><canvas id="animR" width="48" height="46" style="width:240px;height:230px"></canvas><div class="lab">phải</div></div>
+  <div class="cell"><canvas id="animL" width="48" height="46" style="width:240px;height:230px"></canvas><div class="lab">trái</div></div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/sprites.js"></script>
+<script>
+try { bakeTiles(); } catch(e){}
+bakePlayer();   // always call ... + bakeRoof + bakeFinish at the end
+
+var SC=6;
+function showFrames(arr, rowId){
+  var row=document.getElementById(rowId);
+  for(var i=0;i<arr.length;i++){
+    var cell=document.createElement('div'); cell.className='cell';
+    var c=document.createElement('canvas'); c.width=48*SC; c.height=46*SC;
+    var x=c.getContext('2d'); x.imageSmoothingEnabled=false;
+    x.drawImage(arr[i],0,0,48*SC,46*SC);
+    // background line: GROUND 2× = 76 → render 38 → ×SC
+    x.fillStyle='rgba(122,154,106,0.9)'; x.fillRect(0,38*SC,48*SC,2);
+    var lbl=document.createElement('div'); lbl.className='lab'; lbl.textContent=(i+1);
+    cell.appendChild(c); cell.appendChild(lbl); row.appendChild(cell);
+  }
+}
+showFrames(SPR['player_finish_right'],'rowR');
+showFrames(SPR['player_finish_left'],'rowL');
+
+var aR=document.getElementById('animR').getContext('2d');
+var aL=document.getElementById('animL').getContext('2d');
+aR.imageSmoothingEnabled=false; aL.imageSmoothingEnabled=false;
+function loop(){
+  var f=Math.floor(performance.now()/120)%6;   // ~8 fps, cycle ~0.72s
+  aR.clearRect(0,0,48,46); aR.drawImage(SPR['player_finish_right'][f],0,0); aR.fillStyle='rgba(122,154,106,0.8)'; aR.fillRect(0,38,48,1);
+  aL.clearRect(0,0,48,46); aL.drawImage(SPR['player_finish_left'][f],0,0);  aL.fillStyle='rgba(122,154,106,0.8)'; aL.fillRect(0,38,48,1);
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>

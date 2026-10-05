@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Preview — Walk animation (Minecraft-style)</title>
+<style>
+  body{ margin:0; background:#cfe0d8; color:#3a4a40; font-family:'Segoe UI',sans-serif; padding:22px 26px 60px; }
+  h1{ font-size:19px; margin:0 0 4px; } p.sub{ margin:0 0 20px; color:#5f6f64; font-size:13px; }
+  h2{ font-size:14px; margin:22px 0 8px; border-bottom:2px solid #9bb7a8; padding-bottom:4px; }
+  .row{ display:flex; flex-wrap:wrap; gap:26px; align-items:flex-end; }
+  .item{ background:#dcebe2; border:1px solid #a9c4b6; border-radius:8px; padding:10px 14px 8px; text-align:center; }
+  canvas{ image-rendering:pixelated; display:block; background:#86a870; border-radius:4px; }
+  .lbl{ margin-top:6px; font-size:12px; color:#4a5a50; }
+  .frames canvas{ background:
+      linear-gradient(45deg,#c2d7cb 25%,transparent 25%,transparent 75%,#c2d7cb 75%),
+      linear-gradient(45deg,#c2d7cb 25%,#bcd2c5 25%,#bcd2c5 75%,#c2d7cb 75%);
+      background-size:10px 10px; background-position:0 0,5px 5px; }
+</style>
+</head>
+<body>
+  <h1>Walk animation — kiểu Minecraft (tay/chân ngược pha + thân nhấp nhô)</h1>
+  <p class="sub">Sprite 24×38, 4 frame/hướng, ×6. Hàng trên = đang đi (loop 4 frame ~0.13s); hàng dưới = 4 frame rời.</p>
+
+  <h2>🚶 Đang đi (4 hướng)</h2>
+  <div class="row" id="anim"></div>
+
+  <h2>🎞️ 4 frame rời từng hướng</h2>
+  <div class="row frames" id="frames"></div>
+
+<script src="js/config.js"></script>
+<script src="js/sprites.js"></script>
+<script>
+  bakePlayer();
+  var DIRS=['down','left','right','up'], LBL={down:'xuống',up:'lên',left:'trái',right:'phải'};
+  var SC=6;
+
+  // animation row: 1 canvas/direction, loop 4 frames
+  var animEls=[];
+  DIRS.forEach(function(d){
+    var wrap=document.createElement('div'); wrap.className='item';
+    var c=document.createElement('canvas'); c.width=24*SC; c.height=38*SC;
+    wrap.appendChild(c);
+    var l=document.createElement('div'); l.className='lbl'; l.textContent='đi '+LBL[d];
+    wrap.appendChild(l);
+    document.getElementById('anim').appendChild(wrap);
+    animEls.push({d:d, x:c.getContext('2d')});
+  });
+
+  // row of separate frames
+  DIRS.forEach(function(d){
+    var wrap=document.createElement('div'); wrap.className='item';
+    var rowc=document.createElement('canvas'); rowc.width=(24*4+12)*3; rowc.height=38*3;
+    var x=rowc.getContext('2d'); x.imageSmoothingEnabled=false;
+    SPR['player_'+d].forEach(function(spr,i){
+      x.drawImage(spr, i*(24+4)*3, 0, 24*3, 38*3);
+    });
+    wrap.appendChild(rowc);
+    var l=document.createElement('div'); l.className='lbl'; l.textContent=LBL[d]+'  (frame 0=đứng · 1=sải phải · 2=đứng · 3=sải trái)';
+    wrap.appendChild(l);
+    document.getElementById('frames').appendChild(wrap);
+  });
+
+  // loop animation: change frame every 0.13s (like in the game), cycle 0..3
+  var frame=0, acc=0, last=performance.now();
+  function tick(now){
+    var dt=(now-last)/1000; last=now; acc+=dt;
+    if(acc>0.13){ acc=0; frame=(frame+1)%4; }
+    animEls.forEach(function(a){
+      a.x.imageSmoothingEnabled=false;
+      a.x.clearRect(0,0,24*SC,38*SC);
+      a.x.fillStyle='#86a870'; a.x.fillRect(0,0,24*SC,38*SC);
+      a.x.drawImage(SPR['player_'+a.d][frame],0,0,24*SC,38*SC);
+    });
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+</script>
+</body>
+</html>
