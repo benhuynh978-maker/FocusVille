@@ -3263,7 +3263,8 @@ body[data-phase="night"] .home-village {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 20px 24px;
+  padding: 12px 16px;
+  text-align: left;
   font-family: var(--font-body);
   font-size: 0.95rem;
   line-height: 1.7;
@@ -3372,6 +3373,16 @@ body[data-phase="night"] .home-village {
   background: rgba(0, 0, 0, 0.06);
 }
 
+/* High-contrast state while a tool is pressed/toggled on, so it's
+   unmistakable which formatting is currently active. */
+.notes-fmt-btn:active,
+.notes-fmt-btn.active {
+  background: #1e1e2e;
+  color: #ffffff;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
 /* ═══════════════════════════════════════════════
    QUICK NOTES — fullscreen splash (first visit of the session)
    100% opaque — no transparency, no blur, nothing of the dashboard
@@ -3414,7 +3425,8 @@ body[data-phase="night"] .home-village {
 }
 
 .notes-splash-body .notes-editable {
-  padding: 40px max(24px, calc(50% - 340px));
+  padding: 24px 32px;
+  text-align: left;
   font-size: 1.05rem;
 }
 
