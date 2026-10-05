@@ -1674,3 +1674,139 @@ function applyDayPhase() {
 }
 applyDayPhase();
 setInterval(applyDayPhase, 60000);
+
+/* ═══════════════════════════════════════════════
+   SPOTIFY STUDY MUSIC — in-app widget (never navigates away)
+   · Drawer with 4 preset playlists + custom link loader
+   · Minimize → floating mini-player pill (music keeps playing in the background,
+     the iframe is only hidden via CSS, never removed from the DOM)
+═══════════════════════════════════════════════ */
+const SpotifyWidget = {
+  LAST_KEY: "fv_spotify_last",
+  els: {},
+
+  embedUrl(type, id) {
+    return `https://open.spotify.com/embed/${type}/${id}?utm_source=generator&theme=0`;
+  },
+
+  // Accepts open.spotify.com links (playlist/track/album/episode/show, with or
+  // without /embed/ or a locale prefix) and spotify:type:id URIs.
+  parseSpotifyLink(raw) {
+    const text = (raw || "").trim();
+    if (!text) return null;
+    let m = text.match(
+      /open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(?:embed\/)?(playlist|track|album|episode|show)\/([a-zA-Z0-9]+)/i,
+    );
+    if (m) return { type: m[1].toLowerCase(), id: m[2] };
+    m = text.match(/spotify:(playlist|track|album|episode|show):([a-zA-Z0-9]+)/i);
+    if (m) return { type: m[1].toLowerCase(), id: m[2] };
+    return null;
+  },
+
+  load(type, id) {
+    if (!this.els.frame) return;
+    this.els.frame.src = this.embedUrl(type, id);
+    try {
+      localStorage.setItem(this.LAST_KEY, JSON.stringify({ type, id }));
+    } catch {}
+  },
+
+  loadPreset(id, btn) {
+    this.load("playlist", id);
+    this.els.presets.forEach((b) => b.classList.toggle("active", b === btn));
+  },
+
+  loadCustom() {
+    const parsed = this.parseSpotifyLink(this.els.customInput.value);
+    if (!parsed) {
+      showToast("That doesn't look like a Spotify link");
+      return;
+    }
+    this.load(parsed.type, parsed.id);
+    this.els.presets.forEach((b) => b.classList.remove("active"));
+    this.els.customInput.value = "";
+    showToast("🎵 New track loaded");
+  },
+
+  open() {
+    this.els.overlay.classList.add("open");
+    this.els.overlay.removeAttribute("aria-hidden");
+    this.els.miniPill.hidden = true;
+  },
+  close() {
+    this.els.overlay.classList.remove("open");
+    this.els.overlay.setAttribute("aria-hidden", "true");
+    this.els.miniPill.hidden = true;
+  },
+  minimize() {
+    this.els.overlay.classList.remove("open");
+    this.els.overlay.setAttribute("aria-hidden", "true");
+    this.els.miniPill.hidden = false;
+  },
+  restore() {
+    this.open();
+  },
+
+  init() {
+    this.els.btn = document.getElementById("spotify-btn");
+    this.els.overlay = document.getElementById("spotify-overlay");
+    this.els.closeBtn = document.getElementById("spotify-close-btn");
+    this.els.minBtn = document.getElementById("spotify-min-btn");
+    this.els.frame = document.getElementById("spotify-player-frame");
+    const presetsWrap = document.getElementById("spotify-presets");
+    this.els.presets = presetsWrap
+      ? Array.from(presetsWrap.querySelectorAll(".spotify-preset-btn"))
+      : [];
+    this.els.customInput = document.getElementById("spotify-custom-input");
+    this.els.customBtn = document.getElementById("spotify-custom-btn");
+    this.els.miniPill = document.getElementById("spotify-mini-pill");
+
+    if (!this.els.btn || !this.els.overlay) return;
+
+    // Nav button is a <button> (never an <a>), and we still preventDefault
+    // defensively so this can never trigger a navigation or page switch.
+    this.els.btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      this.open();
+    });
+    this.els.closeBtn.addEventListener("click", () => this.close());
+    this.els.minBtn.addEventListener("click", () => this.minimize());
+    this.els.overlay.addEventListener("click", (e) => {
+      if (e.target === this.els.overlay) this.close();
+    });
+    this.els.miniPill.addEventListener("click", (e) => {
+      e.preventDefault();
+      this.restore();
+    });
+
+    this.els.presets.forEach((btn) => {
+      btn.addEventListener("click", () =>
+        this.loadPreset(btn.dataset.playlistId, btn),
+      );
+    });
+
+    this.els.customBtn.addEventListener("click", () => this.loadCustom());
+    this.els.customInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") this.loadCustom();
+      if (e.key === "Escape") this.close();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && this.els.overlay.classList.contains("open"))
+        this.close();
+    });
+
+    // Restore the last-played link across sessions.
+    try {
+      const saved = JSON.parse(localStorage.getItem(this.LAST_KEY) || "null");
+      if (saved && saved.type && saved.id) {
+        this.els.frame.src = this.embedUrl(saved.type, saved.id);
+        const match = this.els.presets.find(
+          (b) => b.dataset.playlistId === saved.id,
+        );
+        this.els.presets.forEach((b) => b.classList.toggle("active", b === match));
+      }
+    } catch {}
+  },
+};
+SpotifyWidget.init();

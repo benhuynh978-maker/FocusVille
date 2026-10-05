@@ -1,1066 +1,1061 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FocusVille – Dashboard</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Nunito:wght@400;600;700;800;900&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="../css/style.css?v=5" />
-    <link rel="stylesheet" href="../css/dashboard.css?v=5" />
-    <link rel="stylesheet" href="../../AI/buddy-widget.css?v=1" />
 
-    <!-- ═══════════════ PWA / OFFLINE ═══════════════ -->
-    <link rel="manifest" href="../../manifest.webmanifest" />
-    <meta name="theme-color" content="#0e1626" />
-    <link rel="apple-touch-icon" href="../../assets/icons/icon-192.png" />
-    <link rel="stylesheet" href="../css/offline-ready.css" />
-  </head>
-  <body class="app-body">
-    <!-- ═══════════════ PIXEL SPRITE LIBRARY (reused by all pages) ═══════════════ -->
-    <svg id="pixel-sprites" aria-hidden="true" width="0" height="0"
-         style="position:absolute;width:0;height:0;overflow:hidden" focusable="false">
-      <defs>
-        <!-- pine tree (multi-tone, shaded) -->
-        <g id="px-pine">
-          <rect x="9" y="26" width="4" height="9" fill="#7d6248"/>
-          <rect x="9" y="26" width="2" height="9" fill="#9b7e5c"/>
-          <rect x="12" y="26" width="1" height="9" fill="#5e4a36"/>
-          <rect x="2" y="18" width="16" height="9" fill="#4e7e44"/>
-          <rect x="2" y="18" width="3" height="9" fill="#5e8e4e"/>
-          <rect x="13" y="20" width="5" height="7" fill="#39612f"/>
-          <rect x="2" y="18" width="16" height="2" fill="#6aa15a"/>
-          <rect x="4" y="9" width="12" height="10" fill="#4e7e44"/>
-          <rect x="4" y="9" width="3" height="10" fill="#5e8e4e"/>
-          <rect x="12" y="11" width="4" height="8" fill="#39612f"/>
-          <rect x="4" y="9" width="12" height="2" fill="#6aa15a"/>
-          <rect x="6" y="2" width="8" height="8" fill="#4e7e44"/>
-          <rect x="11" y="4" width="3" height="6" fill="#39612f"/>
-          <rect x="6" y="2" width="8" height="2" fill="#8fc47a"/>
-          <rect x="6" y="2" width="2" height="4" fill="#a7d490"/>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FocusVille – Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Nunito:wght@400;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css?v=5" />
+  <link rel="stylesheet" href="../css/dashboard.css?v=5" />
+  <link rel="stylesheet" href="../../AI/buddy-widget.css?v=1" />
+
+  <!-- ═══════════════ PWA / OFFLINE ═══════════════ -->
+  <link rel="manifest" href="../../manifest.webmanifest" />
+  <meta name="theme-color" content="#0e1626" />
+  <link rel="apple-touch-icon" href="../../assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="../css/offline-ready.css" />
+</head>
+
+<body class="app-body">
+  <!-- ═══════════════ PIXEL SPRITE LIBRARY (reused by all pages) ═══════════════ -->
+  <svg id="pixel-sprites" aria-hidden="true" width="0" height="0"
+    style="position:absolute;width:0;height:0;overflow:hidden" focusable="false">
+    <defs>
+      <!-- pine tree (multi-tone, shaded) -->
+      <g id="px-pine">
+        <rect x="9" y="26" width="4" height="9" fill="#7d6248" />
+        <rect x="9" y="26" width="2" height="9" fill="#9b7e5c" />
+        <rect x="12" y="26" width="1" height="9" fill="#5e4a36" />
+        <rect x="2" y="18" width="16" height="9" fill="#4e7e44" />
+        <rect x="2" y="18" width="3" height="9" fill="#5e8e4e" />
+        <rect x="13" y="20" width="5" height="7" fill="#39612f" />
+        <rect x="2" y="18" width="16" height="2" fill="#6aa15a" />
+        <rect x="4" y="9" width="12" height="10" fill="#4e7e44" />
+        <rect x="4" y="9" width="3" height="10" fill="#5e8e4e" />
+        <rect x="12" y="11" width="4" height="8" fill="#39612f" />
+        <rect x="4" y="9" width="12" height="2" fill="#6aa15a" />
+        <rect x="6" y="2" width="8" height="8" fill="#4e7e44" />
+        <rect x="11" y="4" width="3" height="6" fill="#39612f" />
+        <rect x="6" y="2" width="8" height="2" fill="#8fc47a" />
+        <rect x="6" y="2" width="2" height="4" fill="#a7d490" />
+      </g>
+      <!-- round tree (multi-tone, shaded) -->
+      <g id="px-tree">
+        <rect x="11" y="20" width="4" height="10" fill="#7d6248" />
+        <rect x="11" y="20" width="2" height="10" fill="#9b7e5c" />
+        <rect x="14" y="20" width="1" height="10" fill="#5e4a36" />
+        <rect x="3" y="4" width="18" height="16" fill="#67a257" />
+        <rect x="1" y="8" width="22" height="9" fill="#67a257" />
+        <rect x="14" y="6" width="9" height="12" fill="#4e8348" />
+        <rect x="3" y="14" width="18" height="3" fill="#4e8348" />
+        <rect x="5" y="4" width="13" height="5" fill="#8fc47a" />
+        <rect x="6" y="5" width="6" height="2" fill="#b3dc9c" />
+        <rect x="4" y="8" width="3" height="4" fill="#7bb866" />
+        <rect x="9" y="10" width="2" height="2" fill="#a7d490" />
+        <rect x="15" y="12" width="2" height="2" fill="#3f6e3a" />
+      </g>
+      <!-- bush (shaded + berries) -->
+      <g id="px-bush">
+        <rect x="1" y="4" width="18" height="8" fill="#67a257" />
+        <rect x="1" y="9" width="18" height="3" fill="#4e8348" />
+        <rect x="3" y="2" width="14" height="4" fill="#8fc47a" />
+        <rect x="5" y="3" width="5" height="2" fill="#b3dc9c" />
+        <rect x="13" y="6" width="2" height="2" fill="#e8a7b0" />
+        <rect x="7" y="7" width="2" height="2" fill="#f2d27e" />
+      </g>
+      <!-- red-roof cottage (shaded) -->
+      <g id="px-cottage-red">
+        <rect x="6" y="20" width="40" height="24" fill="#f3ead6" />
+        <rect x="6" y="20" width="4" height="24" fill="#fbf4e6" />
+        <rect x="42" y="20" width="4" height="24" fill="#e3d6bd" />
+        <rect x="6" y="40" width="40" height="4" fill="#d8c9ad" />
+        <rect x="2" y="14" width="48" height="8" fill="#a85f4e" />
+        <rect x="6" y="8" width="40" height="8" fill="#c47e6d" />
+        <rect x="12" y="4" width="28" height="6" fill="#d39184" />
+        <rect x="12" y="4" width="28" height="2" fill="#e6a596" />
+        <rect x="2" y="20" width="48" height="2" fill="#8f4f42" />
+        <rect x="37" y="1" width="6" height="10" fill="#b3705f" />
+        <rect x="37" y="1" width="6" height="2" fill="#cf8b79" />
+        <rect x="22" y="29" width="8" height="15" fill="#8a6c4e" />
+        <rect x="22" y="29" width="8" height="2" fill="#6f5640" />
+        <rect x="23" y="31" width="6" height="13" fill="#9b7e5c" />
+        <rect x="27" y="36" width="1" height="2" fill="#e0c98a" />
+        <rect x="10" y="24" width="9" height="9" fill="#7d6248" />
+        <rect x="11" y="25" width="7" height="7" fill="#bcd9d2" />
+        <rect x="11" y="25" width="3" height="3" fill="#e0f0ea" />
+        <rect x="14" y="25" width="1" height="7" fill="#7d6248" />
+        <rect x="11" y="28" width="7" height="1" fill="#7d6248" />
+        <rect x="33" y="24" width="9" height="9" fill="#7d6248" />
+        <rect x="34" y="25" width="7" height="7" fill="#bcd9d2" />
+        <rect x="34" y="25" width="3" height="3" fill="#e0f0ea" />
+        <rect x="37" y="25" width="1" height="7" fill="#7d6248" />
+        <rect x="34" y="28" width="7" height="1" fill="#7d6248" />
+      </g>
+      <!-- teal-roof cottage (shaded) -->
+      <g id="px-cottage-teal">
+        <rect x="6" y="20" width="40" height="24" fill="#f3ead6" />
+        <rect x="6" y="20" width="4" height="24" fill="#fbf4e6" />
+        <rect x="42" y="20" width="4" height="24" fill="#e3d6bd" />
+        <rect x="6" y="40" width="40" height="4" fill="#d8c9ad" />
+        <rect x="2" y="14" width="48" height="8" fill="#5e8b7e" />
+        <rect x="6" y="8" width="40" height="8" fill="#7faa9c" />
+        <rect x="12" y="4" width="28" height="6" fill="#8fbcae" />
+        <rect x="12" y="4" width="28" height="2" fill="#a8cfc3" />
+        <rect x="2" y="20" width="48" height="2" fill="#4f7368" />
+        <rect x="37" y="1" width="6" height="10" fill="#5e8b7e" />
+        <rect x="37" y="1" width="6" height="2" fill="#7faa9c" />
+        <rect x="22" y="29" width="8" height="15" fill="#8a6c4e" />
+        <rect x="22" y="29" width="8" height="2" fill="#6f5640" />
+        <rect x="23" y="31" width="6" height="13" fill="#9b7e5c" />
+        <rect x="27" y="36" width="1" height="2" fill="#e0c98a" />
+        <rect x="10" y="24" width="9" height="9" fill="#7d6248" />
+        <rect x="11" y="25" width="7" height="7" fill="#bcd9d2" />
+        <rect x="11" y="25" width="3" height="3" fill="#e0f0ea" />
+        <rect x="14" y="25" width="1" height="7" fill="#7d6248" />
+        <rect x="11" y="28" width="7" height="1" fill="#7d6248" />
+        <rect x="33" y="24" width="9" height="9" fill="#7d6248" />
+        <rect x="34" y="25" width="7" height="7" fill="#bcd9d2" />
+        <rect x="34" y="25" width="3" height="3" fill="#e0f0ea" />
+        <rect x="37" y="25" width="1" height="7" fill="#7d6248" />
+        <rect x="34" y="28" width="7" height="1" fill="#7d6248" />
+      </g>
+      <!-- windmill (shaded) -->
+      <g id="px-windmill">
+        <rect x="11" y="22" width="18" height="40" fill="#efe7d6" />
+        <rect x="11" y="22" width="3" height="40" fill="#fbf5e7" />
+        <rect x="26" y="22" width="3" height="40" fill="#d8cdb6" />
+        <rect x="10" y="58" width="20" height="4" fill="#cabd9f" />
+        <rect x="17" y="51" width="6" height="11" fill="#8a6c4e" />
+        <rect x="17" y="51" width="6" height="2" fill="#6f5640" />
+        <rect x="16" y="30" width="6" height="6" fill="#bcd9d2" />
+        <rect x="16" y="30" width="3" height="3" fill="#e0f0ea" />
+        <rect x="6" y="14" width="28" height="9" fill="#a85f4e" />
+        <rect x="11" y="9" width="18" height="6" fill="#d39184" />
+        <rect x="11" y="9" width="18" height="2" fill="#e6a596" />
+        <g transform="rotate(32 20 16)">
+          <rect x="19" y="-3" width="2" height="38" fill="#9b7e5c" />
+          <rect x="1" y="15" width="38" height="2" fill="#9b7e5c" />
+          <rect x="16" y="-3" width="7" height="6" fill="#cdbf9f" />
+          <rect x="16" y="29" width="7" height="6" fill="#cdbf9f" />
+          <rect x="1" y="13" width="6" height="7" fill="#cdbf9f" />
+          <rect x="33" y="13" width="6" height="7" fill="#cdbf9f" />
         </g>
-        <!-- round tree (multi-tone, shaded) -->
-        <g id="px-tree">
-          <rect x="11" y="20" width="4" height="10" fill="#7d6248"/>
-          <rect x="11" y="20" width="2" height="10" fill="#9b7e5c"/>
-          <rect x="14" y="20" width="1" height="10" fill="#5e4a36"/>
-          <rect x="3" y="4" width="18" height="16" fill="#67a257"/>
-          <rect x="1" y="8" width="22" height="9" fill="#67a257"/>
-          <rect x="14" y="6" width="9" height="12" fill="#4e8348"/>
-          <rect x="3" y="14" width="18" height="3" fill="#4e8348"/>
-          <rect x="5" y="4" width="13" height="5" fill="#8fc47a"/>
-          <rect x="6" y="5" width="6" height="2" fill="#b3dc9c"/>
-          <rect x="4" y="8" width="3" height="4" fill="#7bb866"/>
-          <rect x="9" y="10" width="2" height="2" fill="#a7d490"/>
-          <rect x="15" y="12" width="2" height="2" fill="#3f6e3a"/>
-        </g>
-        <!-- bush (shaded + berries) -->
-        <g id="px-bush">
-          <rect x="1" y="4" width="18" height="8" fill="#67a257"/>
-          <rect x="1" y="9" width="18" height="3" fill="#4e8348"/>
-          <rect x="3" y="2" width="14" height="4" fill="#8fc47a"/>
-          <rect x="5" y="3" width="5" height="2" fill="#b3dc9c"/>
-          <rect x="13" y="6" width="2" height="2" fill="#e8a7b0"/>
-          <rect x="7" y="7" width="2" height="2" fill="#f2d27e"/>
-        </g>
-        <!-- red-roof cottage (shaded) -->
-        <g id="px-cottage-red">
-          <rect x="6" y="20" width="40" height="24" fill="#f3ead6"/>
-          <rect x="6" y="20" width="4" height="24" fill="#fbf4e6"/>
-          <rect x="42" y="20" width="4" height="24" fill="#e3d6bd"/>
-          <rect x="6" y="40" width="40" height="4" fill="#d8c9ad"/>
-          <rect x="2" y="14" width="48" height="8" fill="#a85f4e"/>
-          <rect x="6" y="8" width="40" height="8" fill="#c47e6d"/>
-          <rect x="12" y="4" width="28" height="6" fill="#d39184"/>
-          <rect x="12" y="4" width="28" height="2" fill="#e6a596"/>
-          <rect x="2" y="20" width="48" height="2" fill="#8f4f42"/>
-          <rect x="37" y="1" width="6" height="10" fill="#b3705f"/>
-          <rect x="37" y="1" width="6" height="2" fill="#cf8b79"/>
-          <rect x="22" y="29" width="8" height="15" fill="#8a6c4e"/>
-          <rect x="22" y="29" width="8" height="2" fill="#6f5640"/>
-          <rect x="23" y="31" width="6" height="13" fill="#9b7e5c"/>
-          <rect x="27" y="36" width="1" height="2" fill="#e0c98a"/>
-          <rect x="10" y="24" width="9" height="9" fill="#7d6248"/>
-          <rect x="11" y="25" width="7" height="7" fill="#bcd9d2"/>
-          <rect x="11" y="25" width="3" height="3" fill="#e0f0ea"/>
-          <rect x="14" y="25" width="1" height="7" fill="#7d6248"/>
-          <rect x="11" y="28" width="7" height="1" fill="#7d6248"/>
-          <rect x="33" y="24" width="9" height="9" fill="#7d6248"/>
-          <rect x="34" y="25" width="7" height="7" fill="#bcd9d2"/>
-          <rect x="34" y="25" width="3" height="3" fill="#e0f0ea"/>
-          <rect x="37" y="25" width="1" height="7" fill="#7d6248"/>
-          <rect x="34" y="28" width="7" height="1" fill="#7d6248"/>
-        </g>
-        <!-- teal-roof cottage (shaded) -->
-        <g id="px-cottage-teal">
-          <rect x="6" y="20" width="40" height="24" fill="#f3ead6"/>
-          <rect x="6" y="20" width="4" height="24" fill="#fbf4e6"/>
-          <rect x="42" y="20" width="4" height="24" fill="#e3d6bd"/>
-          <rect x="6" y="40" width="40" height="4" fill="#d8c9ad"/>
-          <rect x="2" y="14" width="48" height="8" fill="#5e8b7e"/>
-          <rect x="6" y="8" width="40" height="8" fill="#7faa9c"/>
-          <rect x="12" y="4" width="28" height="6" fill="#8fbcae"/>
-          <rect x="12" y="4" width="28" height="2" fill="#a8cfc3"/>
-          <rect x="2" y="20" width="48" height="2" fill="#4f7368"/>
-          <rect x="37" y="1" width="6" height="10" fill="#5e8b7e"/>
-          <rect x="37" y="1" width="6" height="2" fill="#7faa9c"/>
-          <rect x="22" y="29" width="8" height="15" fill="#8a6c4e"/>
-          <rect x="22" y="29" width="8" height="2" fill="#6f5640"/>
-          <rect x="23" y="31" width="6" height="13" fill="#9b7e5c"/>
-          <rect x="27" y="36" width="1" height="2" fill="#e0c98a"/>
-          <rect x="10" y="24" width="9" height="9" fill="#7d6248"/>
-          <rect x="11" y="25" width="7" height="7" fill="#bcd9d2"/>
-          <rect x="11" y="25" width="3" height="3" fill="#e0f0ea"/>
-          <rect x="14" y="25" width="1" height="7" fill="#7d6248"/>
-          <rect x="11" y="28" width="7" height="1" fill="#7d6248"/>
-          <rect x="33" y="24" width="9" height="9" fill="#7d6248"/>
-          <rect x="34" y="25" width="7" height="7" fill="#bcd9d2"/>
-          <rect x="34" y="25" width="3" height="3" fill="#e0f0ea"/>
-          <rect x="37" y="25" width="1" height="7" fill="#7d6248"/>
-          <rect x="34" y="28" width="7" height="1" fill="#7d6248"/>
-        </g>
-        <!-- windmill (shaded) -->
-        <g id="px-windmill">
-          <rect x="11" y="22" width="18" height="40" fill="#efe7d6"/>
-          <rect x="11" y="22" width="3" height="40" fill="#fbf5e7"/>
-          <rect x="26" y="22" width="3" height="40" fill="#d8cdb6"/>
-          <rect x="10" y="58" width="20" height="4" fill="#cabd9f"/>
-          <rect x="17" y="51" width="6" height="11" fill="#8a6c4e"/>
-          <rect x="17" y="51" width="6" height="2" fill="#6f5640"/>
-          <rect x="16" y="30" width="6" height="6" fill="#bcd9d2"/>
-          <rect x="16" y="30" width="3" height="3" fill="#e0f0ea"/>
-          <rect x="6" y="14" width="28" height="9" fill="#a85f4e"/>
-          <rect x="11" y="9" width="18" height="6" fill="#d39184"/>
-          <rect x="11" y="9" width="18" height="2" fill="#e6a596"/>
-          <g transform="rotate(32 20 16)">
-            <rect x="19" y="-3" width="2" height="38" fill="#9b7e5c"/>
-            <rect x="1" y="15" width="38" height="2" fill="#9b7e5c"/>
-            <rect x="16" y="-3" width="7" height="6" fill="#cdbf9f"/>
-            <rect x="16" y="29" width="7" height="6" fill="#cdbf9f"/>
-            <rect x="1" y="13" width="6" height="7" fill="#cdbf9f"/>
-            <rect x="33" y="13" width="6" height="7" fill="#cdbf9f"/>
-          </g>
-          <rect x="18" y="14" width="4" height="4" fill="#7d6248"/>
-        </g>
-        <!-- fence (40 wide tile) -->
-        <g id="px-fence">
-          <rect x="0" y="5" width="40" height="3" fill="#cbb38c"/>
-          <rect x="0" y="9" width="40" height="3" fill="#cbb38c"/>
-          <rect x="3" y="2" width="3" height="11" fill="#ab9670"/>
-          <rect x="18" y="2" width="3" height="11" fill="#ab9670"/>
-          <rect x="33" y="2" width="3" height="11" fill="#ab9670"/>
-        </g>
-        <!-- flowers -->
-        <g id="px-flower-p">
-          <rect x="3" y="4" width="2" height="6" fill="#67a257"/>
-          <rect x="1" y="1" width="6" height="4" fill="#e8a7b0"/>
-          <rect x="3" y="2" width="2" height="2" fill="#f7f3e6"/>
-        </g>
-        <g id="px-flower-y">
-          <rect x="3" y="4" width="2" height="6" fill="#67a257"/>
-          <rect x="1" y="1" width="6" height="4" fill="#f2d27e"/>
-          <rect x="3" y="2" width="2" height="2" fill="#e0b15c"/>
-        </g>
-        <!-- mushroom -->
-        <g id="px-mush">
-          <rect x="3" y="5" width="4" height="5" fill="#f3ead6"/>
-          <rect x="1" y="2" width="8" height="4" fill="#d39184"/>
-          <rect x="3" y="3" width="2" height="1" fill="#f7f3e6"/>
-        </g>
-        <!-- blocky cloud (tintable via CSS color → currentColor) -->
-        <g id="px-cloud">
-          <rect x="6" y="6" width="28" height="8" fill="currentColor"/>
-          <rect x="12" y="2" width="15" height="6" fill="currentColor"/>
-          <rect x="8" y="12" width="24" height="2" fill="currentColor" opacity="0.55"/>
-        </g>
-        <!-- ☀ celestial — NOON (bright sun) -->
-        <g id="px-cel-noon">
-          <rect x="11" y="0" width="4" height="4" fill="#f6cf5e"/>
-          <rect x="11" y="22" width="4" height="4" fill="#f6cf5e"/>
-          <rect x="0" y="11" width="4" height="4" fill="#f6cf5e"/>
-          <rect x="22" y="11" width="4" height="4" fill="#f6cf5e"/>
-          <rect x="3" y="3" width="3" height="3" fill="#f6cf5e"/>
-          <rect x="20" y="3" width="3" height="3" fill="#f6cf5e"/>
-          <rect x="3" y="20" width="3" height="3" fill="#f6cf5e"/>
-          <rect x="20" y="20" width="3" height="3" fill="#f6cf5e"/>
-          <rect x="6" y="6" width="14" height="14" fill="#f6cf5e"/>
-          <rect x="7" y="7" width="12" height="12" fill="#fbe08a"/>
-          <rect x="9" y="9" width="6" height="6" fill="#fef0bf"/>
-          <rect x="8" y="8" width="3" height="3" fill="#fff6da"/>
-        </g>
-        <!-- 🌅 celestial — MORNING (soft peach sun) -->
-        <g id="px-cel-morning">
-          <rect x="11" y="1" width="4" height="3" fill="#f7c98f"/>
-          <rect x="2" y="7" width="3" height="3" fill="#f7c98f"/>
-          <rect x="21" y="7" width="3" height="3" fill="#f7c98f"/>
-          <rect x="6" y="6" width="14" height="14" fill="#f0a866"/>
-          <rect x="7" y="7" width="12" height="12" fill="#f7c894"/>
-          <rect x="9" y="9" width="6" height="6" fill="#fce4c2"/>
-          <rect x="8" y="8" width="3" height="3" fill="#fff3e2"/>
-        </g>
-        <!-- 🌇 celestial — SUNSET (warm orange sun) -->
-        <g id="px-cel-sunset">
-          <rect x="0" y="12" width="4" height="3" fill="#ec8a4f"/>
-          <rect x="22" y="12" width="4" height="3" fill="#ec8a4f"/>
-          <rect x="2" y="6" width="3" height="2" fill="#ec8a4f"/>
-          <rect x="21" y="6" width="3" height="2" fill="#ec8a4f"/>
-          <rect x="6" y="6" width="14" height="14" fill="#e2702f"/>
-          <rect x="7" y="7" width="12" height="12" fill="#ef9355"/>
-          <rect x="9" y="9" width="6" height="6" fill="#f6bd82"/>
-          <rect x="8" y="8" width="3" height="3" fill="#fcdcb6"/>
-        </g>
-        <!-- 🌙 celestial — NIGHT (moon + stars) -->
-        <g id="px-cel-night">
-          <rect x="22" y="2" width="2" height="2" fill="#fef0bf"/>
-          <rect x="1" y="4" width="2" height="2" fill="#fef0bf"/>
-          <rect x="23" y="18" width="2" height="2" fill="#cdd8ec"/>
-          <rect x="3" y="20" width="2" height="2" fill="#cdd8ec"/>
-          <rect x="7" y="5" width="12" height="16" fill="#e7edfa"/>
-          <rect x="5" y="7" width="16" height="12" fill="#e7edfa"/>
-          <rect x="6" y="6" width="14" height="14" fill="#e7edfa"/>
-          <rect x="7" y="7" width="12" height="12" fill="#f6f9ff"/>
-          <rect x="9" y="9" width="3" height="3" fill="#d3ddef"/>
-          <rect x="13" y="13" width="2" height="2" fill="#d3ddef"/>
-          <rect x="10" y="15" width="2" height="2" fill="#d3ddef"/>
-        </g>
-      </defs>
-    </svg>
+        <rect x="18" y="14" width="4" height="4" fill="#7d6248" />
+      </g>
+      <!-- fence (40 wide tile) -->
+      <g id="px-fence">
+        <rect x="0" y="5" width="40" height="3" fill="#cbb38c" />
+        <rect x="0" y="9" width="40" height="3" fill="#cbb38c" />
+        <rect x="3" y="2" width="3" height="11" fill="#ab9670" />
+        <rect x="18" y="2" width="3" height="11" fill="#ab9670" />
+        <rect x="33" y="2" width="3" height="11" fill="#ab9670" />
+      </g>
+      <!-- flowers -->
+      <g id="px-flower-p">
+        <rect x="3" y="4" width="2" height="6" fill="#67a257" />
+        <rect x="1" y="1" width="6" height="4" fill="#e8a7b0" />
+        <rect x="3" y="2" width="2" height="2" fill="#f7f3e6" />
+      </g>
+      <g id="px-flower-y">
+        <rect x="3" y="4" width="2" height="6" fill="#67a257" />
+        <rect x="1" y="1" width="6" height="4" fill="#f2d27e" />
+        <rect x="3" y="2" width="2" height="2" fill="#e0b15c" />
+      </g>
+      <!-- mushroom -->
+      <g id="px-mush">
+        <rect x="3" y="5" width="4" height="5" fill="#f3ead6" />
+        <rect x="1" y="2" width="8" height="4" fill="#d39184" />
+        <rect x="3" y="3" width="2" height="1" fill="#f7f3e6" />
+      </g>
+      <!-- blocky cloud (tintable via CSS color → currentColor) -->
+      <g id="px-cloud">
+        <rect x="6" y="6" width="28" height="8" fill="currentColor" />
+        <rect x="12" y="2" width="15" height="6" fill="currentColor" />
+        <rect x="8" y="12" width="24" height="2" fill="currentColor" opacity="0.55" />
+      </g>
+      <!-- ☀ celestial — NOON (bright sun) -->
+      <g id="px-cel-noon">
+        <rect x="11" y="0" width="4" height="4" fill="#f6cf5e" />
+        <rect x="11" y="22" width="4" height="4" fill="#f6cf5e" />
+        <rect x="0" y="11" width="4" height="4" fill="#f6cf5e" />
+        <rect x="22" y="11" width="4" height="4" fill="#f6cf5e" />
+        <rect x="3" y="3" width="3" height="3" fill="#f6cf5e" />
+        <rect x="20" y="3" width="3" height="3" fill="#f6cf5e" />
+        <rect x="3" y="20" width="3" height="3" fill="#f6cf5e" />
+        <rect x="20" y="20" width="3" height="3" fill="#f6cf5e" />
+        <rect x="6" y="6" width="14" height="14" fill="#f6cf5e" />
+        <rect x="7" y="7" width="12" height="12" fill="#fbe08a" />
+        <rect x="9" y="9" width="6" height="6" fill="#fef0bf" />
+        <rect x="8" y="8" width="3" height="3" fill="#fff6da" />
+      </g>
+      <!-- 🌅 celestial — MORNING (soft peach sun) -->
+      <g id="px-cel-morning">
+        <rect x="11" y="1" width="4" height="3" fill="#f7c98f" />
+        <rect x="2" y="7" width="3" height="3" fill="#f7c98f" />
+        <rect x="21" y="7" width="3" height="3" fill="#f7c98f" />
+        <rect x="6" y="6" width="14" height="14" fill="#f0a866" />
+        <rect x="7" y="7" width="12" height="12" fill="#f7c894" />
+        <rect x="9" y="9" width="6" height="6" fill="#fce4c2" />
+        <rect x="8" y="8" width="3" height="3" fill="#fff3e2" />
+      </g>
+      <!-- 🌇 celestial — SUNSET (warm orange sun) -->
+      <g id="px-cel-sunset">
+        <rect x="0" y="12" width="4" height="3" fill="#ec8a4f" />
+        <rect x="22" y="12" width="4" height="3" fill="#ec8a4f" />
+        <rect x="2" y="6" width="3" height="2" fill="#ec8a4f" />
+        <rect x="21" y="6" width="3" height="2" fill="#ec8a4f" />
+        <rect x="6" y="6" width="14" height="14" fill="#e2702f" />
+        <rect x="7" y="7" width="12" height="12" fill="#ef9355" />
+        <rect x="9" y="9" width="6" height="6" fill="#f6bd82" />
+        <rect x="8" y="8" width="3" height="3" fill="#fcdcb6" />
+      </g>
+      <!-- 🌙 celestial — NIGHT (moon + stars) -->
+      <g id="px-cel-night">
+        <rect x="22" y="2" width="2" height="2" fill="#fef0bf" />
+        <rect x="1" y="4" width="2" height="2" fill="#fef0bf" />
+        <rect x="23" y="18" width="2" height="2" fill="#cdd8ec" />
+        <rect x="3" y="20" width="2" height="2" fill="#cdd8ec" />
+        <rect x="7" y="5" width="12" height="16" fill="#e7edfa" />
+        <rect x="5" y="7" width="16" height="12" fill="#e7edfa" />
+        <rect x="6" y="6" width="14" height="14" fill="#e7edfa" />
+        <rect x="7" y="7" width="12" height="12" fill="#f6f9ff" />
+        <rect x="9" y="9" width="3" height="3" fill="#d3ddef" />
+        <rect x="13" y="13" width="2" height="2" fill="#d3ddef" />
+        <rect x="10" y="15" width="2" height="2" fill="#d3ddef" />
+      </g>
+    </defs>
+  </svg>
 
-    <!-- ═══════════════ PAGES WRAPPER ═══════════════ -->
-    <main class="app-main">
-      <!-- ══════ PAGE: DASHBOARD ══════ -->
-      <div class="page active" id="page-dashboard">
-        <div class="dashboard-grid">
-          <!-- ── QUICK STATS ── -->
-          <section class="dash-card quick-stats-card" id="quick-stats-section">
-            <div class="card-header">
-              <h2 class="card-title">Today</h2>
-            </div>
-            <div class="quick-stats-grid">
-              <div class="q-stat">
-                <span class="q-stat-icon">⏱️</span>
-                <div>
-                  <span class="q-stat-value" id="qs-focus-time">0m</span>
-                  <span class="q-stat-label">Focus Time</span>
-                </div>
-              </div>
-              <div class="q-stat">
-                <span class="q-stat-icon">🍅</span>
-                <div>
-                  <span class="q-stat-value" id="qs-pomodoros">0</span>
-                  <span class="q-stat-label">Pomodoros</span>
-                </div>
-              </div>
-              <div class="q-stat">
-                <span class="q-stat-icon">✅</span>
-                <div>
-                  <span class="q-stat-value" id="qs-tasks">0</span>
-                  <span class="q-stat-label">Tasks Done</span>
-                </div>
-              </div>
-              <div class="q-stat">
-                <span class="q-stat-icon">🔥</span>
-                <div>
-                  <span class="q-stat-value" id="qs-streak">0</span>
-                  <span class="q-stat-label">Day Streak</span>
-                </div>
-              </div>
-            </div>
-            <!-- [Req7] Pixel village at the foot of the Today tab — as rich as farm/analytics, changing by phase -->
-            <svg class="deco-band-chart home-village" viewBox="0 0 480 64"
-                 preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" aria-hidden="true">
-              <rect x="0" y="42" width="480" height="22" fill="#8bbf75"/>
-              <rect x="0" y="42" width="480" height="5" fill="#a7cf8e"/>
-              <rect x="0" y="60" width="480" height="4" fill="#6fa45c"/>
-              <use href="#px-pine" x="14" y="8"/>
-              <use href="#px-tree" x="48" y="12"/>
-              <use href="#px-bush" x="92" y="30"/>
-              <use href="#px-tree" x="150" y="12"/>
-              <use href="#px-pine" x="196" y="8"/>
-              <use href="#px-bush" x="240" y="30"/>
-              <use href="#px-tree" x="286" y="12"/>
-              <use href="#px-pine" x="340" y="8"/>
-              <use href="#px-tree" x="392" y="12"/>
-              <use href="#px-bush" x="440" y="30"/>
-              <use href="#px-fence" x="116" y="30"/><use href="#px-fence" x="320" y="30"/>
-              <use href="#px-flower-p" x="74" y="34"/><use href="#px-flower-y" x="178" y="34"/>
-              <use href="#px-flower-p" x="268" y="34"/><use href="#px-mush" x="424" y="34"/>
-            </svg>
-          </section>
-
-          <!-- ── POMODORO TIMER ── -->
-          <section class="dash-card timer-card" id="timer-section">
-            <!-- [Req7] Home sky block — zoom in & add clouds for clarity, change by phase -->
-            <div class="deco-sky-mini" aria-hidden="true">
-              <svg class="deco-celestial" viewBox="0 0 26 26"><use href="#px-cel-noon"/></svg>
-              <svg class="mini-cloud a" viewBox="0 0 40 16"><use href="#px-cloud"/></svg>
-              <svg class="mini-cloud b" viewBox="0 0 40 16"><use href="#px-cloud"/></svg>
-              <svg class="mini-cloud c" viewBox="0 0 40 16"><use href="#px-cloud"/></svg>
-            </div>
-            <div class="card-header">
-              <span class="pixel-logo small">FV</span>
-              <h2 class="card-title">Focus Timer</h2>
-            </div>
-
-            <!-- Mode selector — segmented pixel tabs -->
-            <div class="mode-selector mode-seg-wrap" id="mode-selector" role="tablist">
-              <button class="mode-option mode-seg active" data-mode="pomodoro" role="tab">
-                <span class="mode-seg-ic">🍅</span>
-                <span class="mode-seg-label">Pomodoro</span>
-              </button>
-              <button class="mode-option mode-seg" data-mode="short" role="tab">
-                <span class="mode-seg-ic">☕</span>
-                <span class="mode-seg-label">Short</span>
-              </button>
-              <button class="mode-option mode-seg" data-mode="long" role="tab">
-                <span class="mode-seg-ic">🌿</span>
-                <span class="mode-seg-label">Long</span>
-              </button>
-            </div>
-
-            <!-- Progress ring -->
-            <div class="timer-ring-wrap">
-              <svg class="timer-ring" viewBox="0 0 220 220" id="timer-svg">
-                <circle class="ring-bg" cx="110" cy="110" r="96" />
-                <circle
-                  class="ring-progress"
-                  cx="110"
-                  cy="110"
-                  r="96"
-                  id="ring-progress"
-                />
-              </svg>
-              <div class="timer-display">
-                <div class="timer-digits" id="timer-display">25:00</div>
-                <div class="timer-session-label" id="session-label">
-                  Session 1
-                </div>
-              </div>
-            </div>
-
-            <!-- Active task -->
-            <div class="active-task-wrap" id="active-task-wrap">
-              <span class="active-task-label">Working on:</span>
-              <span class="active-task-name" id="active-task-name"
-                >— No task selected —</span
-              >
-            </div>
-
-            <!-- Timer controls -->
-            <div class="timer-controls">
-              <button class="timer-btn reset-btn" id="reset-btn" title="Reset">
-                ↺
-              </button>
-              <button class="timer-btn start-btn pixel-btn" id="start-btn">
-                <span id="start-btn-label">Start</span>
-              </button>
-              <button class="timer-btn skip-btn" id="skip-btn" title="Skip">
-                ⏭
-              </button>
-            </div>
-
-            <!-- Session dots -->
-            <div class="session-dots" id="session-dots">
-              <span class="s-dot filled" id="dot-0"></span>
-              <span class="s-dot" id="dot-1"></span>
-              <span class="s-dot" id="dot-2"></span>
-              <span class="s-dot" id="dot-3"></span>
-            </div>
-
-            <!-- Time-crystal reward -->
-            <div class="timer-crystal" id="timer-crystal" title="Each minute of focus gives +1 crystal for the farm">
-              ⏳ <b id="timer-crystal-count">0</b>
-              <span class="timer-crystal-label">time crystals</span>
-            </div>
-
-            <!-- pixel meadow (decorative) -->
-            <svg class="deco-band" viewBox="0 0 320 56" preserveAspectRatio="xMidYMax slice"
-                 shape-rendering="crispEdges" aria-hidden="true">
-              <rect x="0" y="38" width="320" height="18" fill="#8bbf75"/>
-              <rect x="0" y="38" width="320" height="4" fill="#a7cf8e"/>
-              <rect x="0" y="52" width="320" height="4" fill="#6fa45c"/>
-              <use href="#px-pine" x="10" y="4"/>
-              <use href="#px-tree" x="42" y="8"/>
-              <use href="#px-bush" x="92" y="26"/>
-              <use href="#px-flower-y" x="128" y="28"/>
-              <use href="#px-flower-p" x="146" y="28"/>
-              <use href="#px-flower-y" x="206" y="28"/>
-              <use href="#px-bush" x="238" y="26"/>
-              <use href="#px-tree" x="276" y="8"/>
-              <use href="#px-flower-p" x="306" y="28"/>
-            </svg>
-          </section>
-
-          <!-- ── TASK LIST ── -->
-          <section class="dash-card tasks-card" id="tasks-section">
-            <div class="card-header">
-              <h2 class="card-title">Task List</h2>
-              <span class="task-count-badge" id="task-count">0 tasks</span>
-            </div>
-
-            <ul class="task-list" id="task-list">
-              <!-- Tasks injected by JS -->
-            </ul>
-
-            <button class="add-task-btn" id="add-task-btn">
-              <span class="add-icon">＋</span>
-              <span>Add Task</span>
-            </button>
-
-            <!-- pixel garden (decorative) -->
-            <svg class="deco-band" viewBox="0 0 320 52" preserveAspectRatio="xMidYMax slice"
-                 shape-rendering="crispEdges" aria-hidden="true">
-              <rect x="0" y="34" width="320" height="18" fill="#8bbf75"/>
-              <rect x="0" y="34" width="320" height="4" fill="#a7cf8e"/>
-              <rect x="0" y="48" width="320" height="4" fill="#6fa45c"/>
-              <use href="#px-bush" x="16" y="22"/>
-              <use href="#px-flower-p" x="52" y="24"/>
-              <use href="#px-flower-y" x="70" y="24"/>
-              <use href="#px-mush" x="120" y="25"/>
-              <use href="#px-flower-y" x="160" y="24"/>
-              <use href="#px-tree" x="196" y="4"/>
-              <use href="#px-flower-p" x="240" y="24"/>
-              <use href="#px-bush" x="274" y="22"/>
-              <use href="#px-flower-y" x="306" y="24"/>
-            </svg>
-          </section>
-
-          <!-- ── YOUR VILLAGE (watch while studying) ── -->
-          <section class="dash-card farm-live-card" id="farm-live-section">
-            <div class="card-header">
-              <h2 class="card-title">Your Village</h2>
-              <span class="farm-live-crystal">⏳ <b id="home-crystal-count">0</b></span>
-              <a href="#" class="farm-live-open" data-page="farm" id="home-open-farm"
-                >Open farm →</a
-              >
-            </div>
-            <div class="farm-live-holder" id="farm-live-holder">
-              <div class="farm-live-placeholder" id="farm-live-placeholder">
-                <span class="farm-live-emoji">🌱</span>
-                <p>Study and watch your character chop trees and build houses.</p>
-                <button class="farm-live-toggle pixel-btn" id="farm-live-toggle">
-                  👀 Watch character work
-                </button>
-              </div>
-            </div>
-            <p class="farm-live-hint" id="farm-live-hint">
-              Each minute of focus gives you ⏳ so your character keeps working.
-            </p>
-          </section>
-
-        </div>
-      </div>
-
-      <!-- ══════ PAGE: FARM ══════ -->
-      <div class="page" id="page-farm">
-        <!-- Cover / landing -->
-        <div class="farm-cover" id="farm-cover">
-          <!-- pixel village scene (decorative) -->
-          <div class="deco-clouds" aria-hidden="true">
-            <span class="deco-cloud c1"></span>
-            <span class="deco-cloud c2"></span>
-            <span class="deco-cloud c3"></span>
+  <!-- ═══════════════ PAGES WRAPPER ═══════════════ -->
+  <main class="app-main">
+    <!-- ══════ PAGE: DASHBOARD ══════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="dashboard-grid">
+        <!-- ── QUICK STATS ── -->
+        <section class="dash-card quick-stats-card" id="quick-stats-section">
+          <div class="card-header">
+            <h2 class="card-title">Today</h2>
           </div>
-          <svg class="deco-celestial lobby-cel" viewBox="0 0 26 26" aria-hidden="true"><use href="#px-cel-noon"/></svg>
-          <svg class="deco-village" viewBox="0 0 480 150"
-               preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" aria-hidden="true">
-            <!-- ground -->
-            <rect x="0" y="112" width="480" height="38" fill="#8bbf75"/>
-            <rect x="0" y="112" width="480" height="5" fill="#a7cf8e"/>
-            <rect x="0" y="142" width="480" height="8" fill="#6fa45c"/>
-            <!-- buildings & trees -->
-            <use href="#px-pine" x="8" y="78"/>
-            <use href="#px-tree" x="34" y="82"/>
-            <use href="#px-cottage-red" x="66" y="68"/>
-            <use href="#px-bush" x="126" y="100"/>
-            <use href="#px-windmill" x="156" y="50"/>
-            <use href="#px-tree" x="214" y="82"/>
-            <use href="#px-cottage-teal" x="248" y="68"/>
-            <use href="#px-pine" x="312" y="78"/>
-            <use href="#px-cottage-red" x="344" y="68"/>
-            <use href="#px-tree" x="404" y="82"/>
-            <use href="#px-pine" x="440" y="78"/>
-            <use href="#px-bush" x="430" y="100"/>
-            <!-- fence -->
-            <use href="#px-fence" x="0" y="100"/><use href="#px-fence" x="40" y="100"/>
-            <use href="#px-fence" x="80" y="100"/><use href="#px-fence" x="280" y="100"/>
-            <use href="#px-fence" x="320" y="100"/><use href="#px-fence" x="360" y="100"/>
-            <!-- flowers -->
-            <use href="#px-flower-p" x="22" y="104"/><use href="#px-flower-y" x="116" y="104"/>
-            <use href="#px-flower-p" x="200" y="104"/><use href="#px-flower-y" x="300" y="104"/>
-            <use href="#px-mush" x="390" y="104"/><use href="#px-flower-p" x="462" y="104"/>
+          <div class="quick-stats-grid">
+            <div class="q-stat">
+              <span class="q-stat-icon">⏱️</span>
+              <div>
+                <span class="q-stat-value" id="qs-focus-time">0m</span>
+                <span class="q-stat-label">Focus Time</span>
+              </div>
+            </div>
+            <div class="q-stat">
+              <span class="q-stat-icon">🍅</span>
+              <div>
+                <span class="q-stat-value" id="qs-pomodoros">0</span>
+                <span class="q-stat-label">Pomodoros</span>
+              </div>
+            </div>
+            <div class="q-stat">
+              <span class="q-stat-icon">✅</span>
+              <div>
+                <span class="q-stat-value" id="qs-tasks">0</span>
+                <span class="q-stat-label">Tasks Done</span>
+              </div>
+            </div>
+            <div class="q-stat">
+              <span class="q-stat-icon">🔥</span>
+              <div>
+                <span class="q-stat-value" id="qs-streak">0</span>
+                <span class="q-stat-label">Day Streak</span>
+              </div>
+            </div>
+          </div>
+          <!-- [Req7] Pixel village at the foot of the Today tab — as rich as farm/analytics, changing by phase -->
+          <svg class="deco-band-chart home-village" viewBox="0 0 480 64" preserveAspectRatio="xMidYMax slice"
+            shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="0" y="42" width="480" height="22" fill="#8bbf75" />
+            <rect x="0" y="42" width="480" height="5" fill="#a7cf8e" />
+            <rect x="0" y="60" width="480" height="4" fill="#6fa45c" />
+            <use href="#px-pine" x="14" y="8" />
+            <use href="#px-tree" x="48" y="12" />
+            <use href="#px-bush" x="92" y="30" />
+            <use href="#px-tree" x="150" y="12" />
+            <use href="#px-pine" x="196" y="8" />
+            <use href="#px-bush" x="240" y="30" />
+            <use href="#px-tree" x="286" y="12" />
+            <use href="#px-pine" x="340" y="8" />
+            <use href="#px-tree" x="392" y="12" />
+            <use href="#px-bush" x="440" y="30" />
+            <use href="#px-fence" x="116" y="30" />
+            <use href="#px-fence" x="320" y="30" />
+            <use href="#px-flower-p" x="74" y="34" />
+            <use href="#px-flower-y" x="178" y="34" />
+            <use href="#px-flower-p" x="268" y="34" />
+            <use href="#px-mush" x="424" y="34" />
           </svg>
+        </section>
 
-          <div class="farm-cover-panel">
-            <div class="farm-cover-badge">🌾 Pixel Farm</div>
-            <h2 class="farm-cover-title pixel-text">Pastel Valley</h2>
-            <p class="farm-cover-sub">
-              Use <b>⏳ Time crystals</b> earned by studying to chop trees
-              and build your own village.
-            </p>
-            <div class="farm-cover-crystal">
-              <span class="fcc-ic">⏳</span>
-              <b id="farm-crystal-count">0</b>
-              <span class="fcc-label">time crystals</span>
-            </div>
-            <button class="farm-play-btn" id="farm-play-btn">▶ Play</button>
-            <p class="farm-lock-note" id="farm-lock-note"></p>
-          </div>
-        </div>
-      </div>
-
-      <!-- ══════ PAGE: ANALYTICS ══════ -->
-      <div class="page" id="page-analytics">
-        <div class="analytics-wrap">
-          <div class="page-header">
-            <div class="section-tag">Insights</div>
-            <h2 class="section-title">
-              Your <span class="pixel-accent">Analytics</span>
-            </h2>
-          </div>
-
-          <!-- Summary cards -->
-          <div class="analytics-summary">
-            <div class="a-stat-card">
-              <div class="a-stat-icon">⏱️</div>
-              <div class="a-stat-value" id="a-focus-time">0m</div>
-              <div class="a-stat-label">Total Focus Today</div>
-            </div>
-            <div class="a-stat-card">
-              <div class="a-stat-icon">🍅</div>
-              <div class="a-stat-value" id="a-pomodoros">0</div>
-              <div class="a-stat-label">Pomodoros Done</div>
-            </div>
-            <div class="a-stat-card">
-              <div class="a-stat-icon">🔥</div>
-              <div class="a-stat-value" id="a-streak">0</div>
-              <div class="a-stat-label">Day Streak</div>
-            </div>
-            <div class="a-stat-card">
-              <div class="a-stat-icon">✅</div>
-              <div class="a-stat-value" id="a-tasks-done">0</div>
-              <div class="a-stat-label">Tasks Completed</div>
-            </div>
-          </div>
-
-          <!-- Hour activity chart -->
-          <div class="dash-card chart-card">
-            <div class="card-header">
-              <h3 class="card-title">Activity by Hour</h3>
-              <span class="chart-subtitle">Today's focus distribution</span>
-            </div>
-            <div class="deco-sky" aria-hidden="true">
-              <svg class="ds-sun deco-celestial" viewBox="0 0 26 26"><use href="#px-cel-noon"/></svg>
-              <svg class="ds-cloud a" viewBox="0 0 40 16"><use href="#px-cloud"/></svg>
-              <svg class="ds-cloud b" viewBox="0 0 40 16"><use href="#px-cloud"/></svg>
-            </div>
-            <div class="chart-plot">
-              <div class="chart-yaxis" id="hour-yaxis" aria-hidden="true"></div>
-              <div class="hour-chart" id="hour-chart">
-                <!-- 24 bars injected by JS -->
-              </div>
-            </div>
-            <div class="hour-labels chart-xlabels">
-              <span>12am</span><span>6am</span><span>12pm</span><span>6pm</span
-              ><span>11pm</span>
-            </div>
-            <svg class="deco-band-chart" viewBox="0 0 320 22"
-                 preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
-              <rect x="0" y="6" width="320" height="16" fill="#8bbf75"/>
-              <rect x="0" y="6" width="320" height="3" fill="#a7cf8e"/>
-              <rect x="0" y="18" width="320" height="4" fill="#6fa45c"/>
+        <!-- ── POMODORO TIMER ── -->
+        <section class="dash-card timer-card" id="timer-section">
+          <!-- [Req7] Home sky block — zoom in & add clouds for clarity, change by phase -->
+          <div class="deco-sky-mini" aria-hidden="true">
+            <svg class="deco-celestial" viewBox="0 0 26 26">
+              <use href="#px-cel-noon" />
+            </svg>
+            <svg class="mini-cloud a" viewBox="0 0 40 16">
+              <use href="#px-cloud" />
+            </svg>
+            <svg class="mini-cloud b" viewBox="0 0 40 16">
+              <use href="#px-cloud" />
+            </svg>
+            <svg class="mini-cloud c" viewBox="0 0 40 16">
+              <use href="#px-cloud" />
             </svg>
           </div>
+          <div class="card-header">
+            <span class="pixel-logo small">FV</span>
+            <h2 class="card-title">Focus Timer</h2>
+          </div>
 
-          <!-- Weekly chart -->
-          <div class="dash-card chart-card">
-            <div class="card-header">
-              <h3 class="card-title">Overview</h3>
-              <div class="chart-toggle">
-                <button class="chart-toggle-btn active" id="toggle-daily">
-                  Daily
-                </button>
-                <button class="chart-toggle-btn" id="toggle-weekly">
-                  Weekly
-                </button>
-              </div>
-            </div>
-            <div class="deco-sky" aria-hidden="true">
-              <svg class="ds-sun deco-celestial" viewBox="0 0 26 26"><use href="#px-cel-noon"/></svg>
-              <svg class="ds-cloud a" viewBox="0 0 40 16"><use href="#px-cloud"/></svg>
-              <svg class="ds-cloud b" viewBox="0 0 40 16"><use href="#px-cloud"/></svg>
-            </div>
-            <div class="chart-plot">
-              <div class="chart-yaxis" id="week-yaxis" aria-hidden="true"></div>
-              <div class="week-chart" id="week-chart">
-                <!-- 7 bars injected by JS -->
-              </div>
-            </div>
-            <div class="week-labels chart-xlabels" id="week-labels"></div>
-            <svg class="deco-band-chart" viewBox="0 0 320 22"
-                 preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
-              <rect x="0" y="6" width="320" height="16" fill="#8bbf75"/>
-              <rect x="0" y="6" width="320" height="3" fill="#a7cf8e"/>
-              <rect x="0" y="18" width="320" height="4" fill="#6fa45c"/>
+          <!-- Mode selector — segmented pixel tabs -->
+          <div class="mode-selector mode-seg-wrap" id="mode-selector" role="tablist">
+            <button class="mode-option mode-seg active" data-mode="pomodoro" role="tab">
+              <span class="mode-seg-ic">🍅</span>
+              <span class="mode-seg-label">Pomodoro</span>
+            </button>
+            <button class="mode-option mode-seg" data-mode="short" role="tab">
+              <span class="mode-seg-ic">☕</span>
+              <span class="mode-seg-label">Short</span>
+            </button>
+            <button class="mode-option mode-seg" data-mode="long" role="tab">
+              <span class="mode-seg-ic">🌿</span>
+              <span class="mode-seg-label">Long</span>
+            </button>
+          </div>
+
+          <!-- Progress ring -->
+          <div class="timer-ring-wrap">
+            <svg class="timer-ring" viewBox="0 0 220 220" id="timer-svg">
+              <circle class="ring-bg" cx="110" cy="110" r="96" />
+              <circle class="ring-progress" cx="110" cy="110" r="96" id="ring-progress" />
             </svg>
-          </div>
-        </div>
-      </div>
-
-      <!-- ══════ PAGE: PROFILE ══════ -->
-      <div class="page" id="page-profile">
-        <div class="profile-wrap">
-          <div class="page-header">
-            <div class="section-tag">Account</div>
-            <h2 class="section-title">
-              Your <span class="pixel-accent">Profile</span>
-            </h2>
+            <div class="timer-display">
+              <div class="timer-digits" id="timer-display">25:00</div>
+              <div class="timer-session-label" id="session-label">
+                Session 1
+              </div>
+            </div>
           </div>
 
-          <div class="profile-card dash-card">
-            <!-- [Req6] Pixel skyscape at 4 times of day (synchronized farm/analytics/home) -->
-            <div class="profile-scene" aria-hidden="true">
-              <svg class="scene-cloud sc1" viewBox="0 0 40 16"><use href="#px-cloud"/></svg>
-              <svg class="scene-cloud sc2" viewBox="0 0 40 16"><use href="#px-cloud"/></svg>
-              <svg class="scene-cloud sc3" viewBox="0 0 40 16"><use href="#px-cloud"/></svg>
-              <svg class="deco-celestial profile-cel" viewBox="0 0 26 26"><use href="#px-cel-noon"/></svg>
-              <svg class="deco-village profile-village" viewBox="0 0 480 120"
-                   preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges">
-                <rect x="0" y="92" width="480" height="28" fill="#8bbf75"/>
-                <rect x="0" y="92" width="480" height="5" fill="#a7cf8e"/>
-                <rect x="0" y="114" width="480" height="6" fill="#6fa45c"/>
-                <use href="#px-pine" x="16" y="58"/>
-                <use href="#px-tree" x="50" y="62"/>
-                <use href="#px-cottage-teal" x="88" y="48"/>
-                <use href="#px-bush" x="152" y="80"/>
-                <use href="#px-windmill" x="190" y="30"/>
-                <use href="#px-tree" x="254" y="62"/>
-                <use href="#px-cottage-red" x="290" y="48"/>
-                <use href="#px-pine" x="354" y="58"/>
-                <use href="#px-tree" x="420" y="62"/>
-                <use href="#px-bush" x="456" y="80"/>
-                <use href="#px-fence" x="0" y="80"/><use href="#px-fence" x="40" y="80"/>
-                <use href="#px-fence" x="324" y="80"/><use href="#px-fence" x="392" y="80"/>
-                <use href="#px-flower-p" x="32" y="84"/><use href="#px-flower-y" x="172" y="84"/>
-                <use href="#px-flower-p" x="244" y="84"/><use href="#px-mush" x="408" y="84"/>
-              </svg>
-            </div>
-            <div class="profile-avatar-wrap">
-              <div class="profile-avatar" id="profile-avatar">
-                <img
-                  id="avatar-img"
-                  src="../../assets/images/avatar-default.svg"
-                  alt="Profile picture"
-                  draggable="false"
-                />
-              </div>
-              <div class="profile-glow"></div>
-              <button
-                class="avatar-upload-btn"
-                id="avatar-upload-btn"
-                type="button"
-              >
-                📷 Change Photo
-              </button>
-              <input
-                type="file"
-                id="avatar-file-input"
-                accept="image/*"
-                style="display: none"
-                aria-label="Upload profile picture"
-              />
-            </div>
-            <div class="profile-fields">
-              <div class="profile-field-group">
-                <label class="field-label" for="p-name"
-                  >Full Name <span class="field-required">*</span></label
-                >
-                <input
-                  type="text"
-                  class="field-input"
-                  id="p-name"
-                  placeholder="Your full name"
-                  autocomplete="name"
-                />
-                <span
-                  class="field-error"
-                  id="err-name"
-                  style="display: none"
-                ></span>
-              </div>
-              <div class="profile-field-group">
-                <label class="field-label" for="p-dob">Date of Birth</label>
-                <input type="date" class="field-input" id="p-dob" />
-              </div>
-              <div class="profile-field-group">
-                <label class="field-label" for="p-bio">Bio</label>
-                <textarea
-                  class="field-input field-textarea"
-                  id="p-bio"
-                  placeholder="Tell us about yourself..."
-                ></textarea>
-              </div>
-              <button
-                class="btn-primary pixel-btn profile-save-btn"
-                id="profile-save-btn"
-              >
-                <span>Save Changes</span>
-                <span class="btn-arrow">→</span>
+          <!-- Active task -->
+          <div class="active-task-wrap" id="active-task-wrap">
+            <span class="active-task-label">Working on:</span>
+            <span class="active-task-name" id="active-task-name">— No task selected —</span>
+          </div>
+
+          <!-- Timer controls -->
+          <div class="timer-controls">
+            <button class="timer-btn reset-btn" id="reset-btn" title="Reset">
+              ↺
+            </button>
+            <button class="timer-btn start-btn pixel-btn" id="start-btn">
+              <span id="start-btn-label">Start</span>
+            </button>
+            <button class="timer-btn skip-btn" id="skip-btn" title="Skip">
+              ⏭
+            </button>
+          </div>
+
+          <!-- Session dots -->
+          <div class="session-dots" id="session-dots">
+            <span class="s-dot filled" id="dot-0"></span>
+            <span class="s-dot" id="dot-1"></span>
+            <span class="s-dot" id="dot-2"></span>
+            <span class="s-dot" id="dot-3"></span>
+          </div>
+
+          <!-- Time-crystal reward -->
+          <div class="timer-crystal" id="timer-crystal" title="Each minute of focus gives +1 crystal for the farm">
+            ⏳ <b id="timer-crystal-count">0</b>
+            <span class="timer-crystal-label">time crystals</span>
+          </div>
+
+          <!-- pixel meadow (decorative) -->
+          <svg class="deco-band" viewBox="0 0 320 56" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges"
+            aria-hidden="true">
+            <rect x="0" y="38" width="320" height="18" fill="#8bbf75" />
+            <rect x="0" y="38" width="320" height="4" fill="#a7cf8e" />
+            <rect x="0" y="52" width="320" height="4" fill="#6fa45c" />
+            <use href="#px-pine" x="10" y="4" />
+            <use href="#px-tree" x="42" y="8" />
+            <use href="#px-bush" x="92" y="26" />
+            <use href="#px-flower-y" x="128" y="28" />
+            <use href="#px-flower-p" x="146" y="28" />
+            <use href="#px-flower-y" x="206" y="28" />
+            <use href="#px-bush" x="238" y="26" />
+            <use href="#px-tree" x="276" y="8" />
+            <use href="#px-flower-p" x="306" y="28" />
+          </svg>
+        </section>
+
+        <!-- ── TASK LIST ── -->
+        <section class="dash-card tasks-card" id="tasks-section">
+          <div class="card-header">
+            <h2 class="card-title">Task List</h2>
+            <span class="task-count-badge" id="task-count">0 tasks</span>
+          </div>
+
+          <ul class="task-list" id="task-list">
+            <!-- Tasks injected by JS -->
+          </ul>
+
+          <button class="add-task-btn" id="add-task-btn">
+            <span class="add-icon">＋</span>
+            <span>Add Task</span>
+          </button>
+
+          <!-- pixel garden (decorative) -->
+          <svg class="deco-band" viewBox="0 0 320 52" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges"
+            aria-hidden="true">
+            <rect x="0" y="34" width="320" height="18" fill="#8bbf75" />
+            <rect x="0" y="34" width="320" height="4" fill="#a7cf8e" />
+            <rect x="0" y="48" width="320" height="4" fill="#6fa45c" />
+            <use href="#px-bush" x="16" y="22" />
+            <use href="#px-flower-p" x="52" y="24" />
+            <use href="#px-flower-y" x="70" y="24" />
+            <use href="#px-mush" x="120" y="25" />
+            <use href="#px-flower-y" x="160" y="24" />
+            <use href="#px-tree" x="196" y="4" />
+            <use href="#px-flower-p" x="240" y="24" />
+            <use href="#px-bush" x="274" y="22" />
+            <use href="#px-flower-y" x="306" y="24" />
+          </svg>
+        </section>
+
+        <!-- ── YOUR VILLAGE (watch while studying) ── -->
+        <section class="dash-card farm-live-card" id="farm-live-section">
+          <div class="card-header">
+            <h2 class="card-title">Your Village</h2>
+            <span class="farm-live-crystal">⏳ <b id="home-crystal-count">0</b></span>
+            <a href="#" class="farm-live-open" data-page="farm" id="home-open-farm">Open farm →</a>
+          </div>
+          <div class="farm-live-holder" id="farm-live-holder">
+            <div class="farm-live-placeholder" id="farm-live-placeholder">
+              <span class="farm-live-emoji">🌱</span>
+              <p>Study and watch your character chop trees and build houses.</p>
+              <button class="farm-live-toggle pixel-btn" id="farm-live-toggle">
+                👀 Watch character work
               </button>
             </div>
+          </div>
+          <p class="farm-live-hint" id="farm-live-hint">
+            Each minute of focus gives you ⏳ so your character keeps working.
+          </p>
+        </section>
 
-            <!-- pixel garden (decorative) -->
-            <svg class="deco-band" viewBox="0 0 360 56" preserveAspectRatio="xMidYMax slice"
-                 shape-rendering="crispEdges" aria-hidden="true">
-              <rect x="0" y="38" width="360" height="18" fill="#8bbf75"/>
-              <rect x="0" y="38" width="360" height="4" fill="#a7cf8e"/>
-              <rect x="0" y="52" width="360" height="4" fill="#6fa45c"/>
-              <use href="#px-tree" x="14" y="8"/>
-              <use href="#px-fence" x="52" y="25"/>
-              <use href="#px-flower-p" x="100" y="28"/>
-              <use href="#px-bush" x="124" y="26"/>
-              <use href="#px-flower-y" x="164" y="28"/>
-              <use href="#px-mush" x="202" y="27"/>
-              <use href="#px-flower-p" x="232" y="28"/>
-              <use href="#px-tree" x="262" y="8"/>
-              <use href="#px-bush" x="306" y="26"/>
-              <use href="#px-flower-y" x="342" y="28"/>
+      </div>
+    </div>
+
+    <!-- ══════ PAGE: FARM ══════ -->
+    <div class="page" id="page-farm">
+      <!-- Cover / landing -->
+      <div class="farm-cover" id="farm-cover">
+        <!-- pixel village scene (decorative) -->
+        <div class="deco-clouds" aria-hidden="true">
+          <span class="deco-cloud c1"></span>
+          <span class="deco-cloud c2"></span>
+          <span class="deco-cloud c3"></span>
+        </div>
+        <svg class="deco-celestial lobby-cel" viewBox="0 0 26 26" aria-hidden="true">
+          <use href="#px-cel-noon" />
+        </svg>
+        <svg class="deco-village" viewBox="0 0 480 150" preserveAspectRatio="xMidYMax slice"
+          shape-rendering="crispEdges" aria-hidden="true">
+          <!-- ground -->
+          <rect x="0" y="112" width="480" height="38" fill="#8bbf75" />
+          <rect x="0" y="112" width="480" height="5" fill="#a7cf8e" />
+          <rect x="0" y="142" width="480" height="8" fill="#6fa45c" />
+          <!-- buildings & trees -->
+          <use href="#px-pine" x="8" y="78" />
+          <use href="#px-tree" x="34" y="82" />
+          <use href="#px-cottage-red" x="66" y="68" />
+          <use href="#px-bush" x="126" y="100" />
+          <use href="#px-windmill" x="156" y="50" />
+          <use href="#px-tree" x="214" y="82" />
+          <use href="#px-cottage-teal" x="248" y="68" />
+          <use href="#px-pine" x="312" y="78" />
+          <use href="#px-cottage-red" x="344" y="68" />
+          <use href="#px-tree" x="404" y="82" />
+          <use href="#px-pine" x="440" y="78" />
+          <use href="#px-bush" x="430" y="100" />
+          <!-- fence -->
+          <use href="#px-fence" x="0" y="100" />
+          <use href="#px-fence" x="40" y="100" />
+          <use href="#px-fence" x="80" y="100" />
+          <use href="#px-fence" x="280" y="100" />
+          <use href="#px-fence" x="320" y="100" />
+          <use href="#px-fence" x="360" y="100" />
+          <!-- flowers -->
+          <use href="#px-flower-p" x="22" y="104" />
+          <use href="#px-flower-y" x="116" y="104" />
+          <use href="#px-flower-p" x="200" y="104" />
+          <use href="#px-flower-y" x="300" y="104" />
+          <use href="#px-mush" x="390" y="104" />
+          <use href="#px-flower-p" x="462" y="104" />
+        </svg>
+
+        <div class="farm-cover-panel">
+          <div class="farm-cover-badge">🌾 Pixel Farm</div>
+          <h2 class="farm-cover-title pixel-text">Pastel Valley</h2>
+          <p class="farm-cover-sub">
+            Use <b>⏳ Time crystals</b> earned by studying to chop trees
+            and build your own village.
+          </p>
+          <div class="farm-cover-crystal">
+            <span class="fcc-ic">⏳</span>
+            <b id="farm-crystal-count">0</b>
+            <span class="fcc-label">time crystals</span>
+          </div>
+          <button class="farm-play-btn" id="farm-play-btn">▶ Play</button>
+          <p class="farm-lock-note" id="farm-lock-note"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ PAGE: ANALYTICS ══════ -->
+    <div class="page" id="page-analytics">
+      <div class="analytics-wrap">
+        <div class="page-header">
+          <div class="section-tag">Insights</div>
+          <h2 class="section-title">
+            Your <span class="pixel-accent">Analytics</span>
+          </h2>
+        </div>
+
+        <!-- Summary cards -->
+        <div class="analytics-summary">
+          <div class="a-stat-card">
+            <div class="a-stat-icon">⏱️</div>
+            <div class="a-stat-value" id="a-focus-time">0m</div>
+            <div class="a-stat-label">Total Focus Today</div>
+          </div>
+          <div class="a-stat-card">
+            <div class="a-stat-icon">🍅</div>
+            <div class="a-stat-value" id="a-pomodoros">0</div>
+            <div class="a-stat-label">Pomodoros Done</div>
+          </div>
+          <div class="a-stat-card">
+            <div class="a-stat-icon">🔥</div>
+            <div class="a-stat-value" id="a-streak">0</div>
+            <div class="a-stat-label">Day Streak</div>
+          </div>
+          <div class="a-stat-card">
+            <div class="a-stat-icon">✅</div>
+            <div class="a-stat-value" id="a-tasks-done">0</div>
+            <div class="a-stat-label">Tasks Completed</div>
+          </div>
+        </div>
+
+        <!-- Hour activity chart -->
+        <div class="dash-card chart-card">
+          <div class="card-header">
+            <h3 class="card-title">Activity by Hour</h3>
+            <span class="chart-subtitle">Today's focus distribution</span>
+          </div>
+          <div class="deco-sky" aria-hidden="true">
+            <svg class="ds-sun deco-celestial" viewBox="0 0 26 26">
+              <use href="#px-cel-noon" />
+            </svg>
+            <svg class="ds-cloud a" viewBox="0 0 40 16">
+              <use href="#px-cloud" />
+            </svg>
+            <svg class="ds-cloud b" viewBox="0 0 40 16">
+              <use href="#px-cloud" />
             </svg>
           </div>
+          <div class="chart-plot">
+            <div class="chart-yaxis" id="hour-yaxis" aria-hidden="true"></div>
+            <div class="hour-chart" id="hour-chart">
+              <!-- 24 bars injected by JS -->
+            </div>
+          </div>
+          <div class="hour-labels chart-xlabels">
+            <span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>11pm</span>
+          </div>
+          <svg class="deco-band-chart" viewBox="0 0 320 22" preserveAspectRatio="none" shape-rendering="crispEdges"
+            aria-hidden="true">
+            <rect x="0" y="6" width="320" height="16" fill="#8bbf75" />
+            <rect x="0" y="6" width="320" height="3" fill="#a7cf8e" />
+            <rect x="0" y="18" width="320" height="4" fill="#6fa45c" />
+          </svg>
+        </div>
+
+        <!-- Weekly chart -->
+        <div class="dash-card chart-card">
+          <div class="card-header">
+            <h3 class="card-title">Overview</h3>
+            <div class="chart-toggle">
+              <button class="chart-toggle-btn active" id="toggle-daily">
+                Daily
+              </button>
+              <button class="chart-toggle-btn" id="toggle-weekly">
+                Weekly
+              </button>
+            </div>
+          </div>
+          <div class="deco-sky" aria-hidden="true">
+            <svg class="ds-sun deco-celestial" viewBox="0 0 26 26">
+              <use href="#px-cel-noon" />
+            </svg>
+            <svg class="ds-cloud a" viewBox="0 0 40 16">
+              <use href="#px-cloud" />
+            </svg>
+            <svg class="ds-cloud b" viewBox="0 0 40 16">
+              <use href="#px-cloud" />
+            </svg>
+          </div>
+          <div class="chart-plot">
+            <div class="chart-yaxis" id="week-yaxis" aria-hidden="true"></div>
+            <div class="week-chart" id="week-chart">
+              <!-- 7 bars injected by JS -->
+            </div>
+          </div>
+          <div class="week-labels chart-xlabels" id="week-labels"></div>
+          <svg class="deco-band-chart" viewBox="0 0 320 22" preserveAspectRatio="none" shape-rendering="crispEdges"
+            aria-hidden="true">
+            <rect x="0" y="6" width="320" height="16" fill="#8bbf75" />
+            <rect x="0" y="6" width="320" height="3" fill="#a7cf8e" />
+            <rect x="0" y="18" width="320" height="4" fill="#6fa45c" />
+          </svg>
         </div>
       </div>
+    </div>
 
-      <!-- ══════ PAGE: SETTINGS ══════ -->
-      <div class="page" id="page-settings">
-        <div class="settings-wrap">
-          <div class="page-header">
-            <div class="section-tag">Preferences</div>
-            <h2 class="section-title">
-              App <span class="pixel-accent">Settings</span>
-            </h2>
+    <!-- ══════ PAGE: PROFILE ══════ -->
+    <div class="page" id="page-profile">
+      <div class="profile-wrap">
+        <div class="page-header">
+          <div class="section-tag">Account</div>
+          <h2 class="section-title">
+            Your <span class="pixel-accent">Profile</span>
+          </h2>
+        </div>
+
+        <div class="profile-card dash-card">
+          <!-- [Req6] Pixel skyscape at 4 times of day (synchronized farm/analytics/home) -->
+          <div class="profile-scene" aria-hidden="true">
+            <svg class="scene-cloud sc1" viewBox="0 0 40 16">
+              <use href="#px-cloud" />
+            </svg>
+            <svg class="scene-cloud sc2" viewBox="0 0 40 16">
+              <use href="#px-cloud" />
+            </svg>
+            <svg class="scene-cloud sc3" viewBox="0 0 40 16">
+              <use href="#px-cloud" />
+            </svg>
+            <svg class="deco-celestial profile-cel" viewBox="0 0 26 26">
+              <use href="#px-cel-noon" />
+            </svg>
+            <svg class="deco-village profile-village" viewBox="0 0 480 120" preserveAspectRatio="xMidYMax slice"
+              shape-rendering="crispEdges">
+              <rect x="0" y="92" width="480" height="28" fill="#8bbf75" />
+              <rect x="0" y="92" width="480" height="5" fill="#a7cf8e" />
+              <rect x="0" y="114" width="480" height="6" fill="#6fa45c" />
+              <use href="#px-pine" x="16" y="58" />
+              <use href="#px-tree" x="50" y="62" />
+              <use href="#px-cottage-teal" x="88" y="48" />
+              <use href="#px-bush" x="152" y="80" />
+              <use href="#px-windmill" x="190" y="30" />
+              <use href="#px-tree" x="254" y="62" />
+              <use href="#px-cottage-red" x="290" y="48" />
+              <use href="#px-pine" x="354" y="58" />
+              <use href="#px-tree" x="420" y="62" />
+              <use href="#px-bush" x="456" y="80" />
+              <use href="#px-fence" x="0" y="80" />
+              <use href="#px-fence" x="40" y="80" />
+              <use href="#px-fence" x="324" y="80" />
+              <use href="#px-fence" x="392" y="80" />
+              <use href="#px-flower-p" x="32" y="84" />
+              <use href="#px-flower-y" x="172" y="84" />
+              <use href="#px-flower-p" x="244" y="84" />
+              <use href="#px-mush" x="408" y="84" />
+            </svg>
+          </div>
+          <div class="profile-avatar-wrap">
+            <div class="profile-avatar" id="profile-avatar">
+              <img id="avatar-img" src="../../assets/images/avatar-default.svg" alt="Profile picture"
+                draggable="false" />
+            </div>
+            <div class="profile-glow"></div>
+            <button class="avatar-upload-btn" id="avatar-upload-btn" type="button">
+              📷 Change Photo
+            </button>
+            <input type="file" id="avatar-file-input" accept="image/*" style="display: none"
+              aria-label="Upload profile picture" />
+          </div>
+          <div class="profile-fields">
+            <div class="profile-field-group">
+              <label class="field-label" for="p-name">Full Name <span class="field-required">*</span></label>
+              <input type="text" class="field-input" id="p-name" placeholder="Your full name" autocomplete="name" />
+              <span class="field-error" id="err-name" style="display: none"></span>
+            </div>
+            <div class="profile-field-group">
+              <label class="field-label" for="p-dob">Date of Birth</label>
+              <input type="date" class="field-input" id="p-dob" />
+            </div>
+            <div class="profile-field-group">
+              <label class="field-label" for="p-bio">Bio</label>
+              <textarea class="field-input field-textarea" id="p-bio"
+                placeholder="Tell us about yourself..."></textarea>
+            </div>
+            <button class="btn-primary pixel-btn profile-save-btn" id="profile-save-btn">
+              <span>Save Changes</span>
+              <span class="btn-arrow">→</span>
+            </button>
           </div>
 
-          <div class="settings-list">
-            <!-- Timer -->
-            <div class="settings-group dash-card">
-              <div class="settings-group-header">
-                <span class="settings-icon">⏱️</span>
-                <h3>Timer</h3>
+          <!-- pixel garden (decorative) -->
+          <svg class="deco-band" viewBox="0 0 360 56" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges"
+            aria-hidden="true">
+            <rect x="0" y="38" width="360" height="18" fill="#8bbf75" />
+            <rect x="0" y="38" width="360" height="4" fill="#a7cf8e" />
+            <rect x="0" y="52" width="360" height="4" fill="#6fa45c" />
+            <use href="#px-tree" x="14" y="8" />
+            <use href="#px-fence" x="52" y="25" />
+            <use href="#px-flower-p" x="100" y="28" />
+            <use href="#px-bush" x="124" y="26" />
+            <use href="#px-flower-y" x="164" y="28" />
+            <use href="#px-mush" x="202" y="27" />
+            <use href="#px-flower-p" x="232" y="28" />
+            <use href="#px-tree" x="262" y="8" />
+            <use href="#px-bush" x="306" y="26" />
+            <use href="#px-flower-y" x="342" y="28" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ PAGE: SETTINGS ══════ -->
+    <div class="page" id="page-settings">
+      <div class="settings-wrap">
+        <div class="page-header">
+          <div class="section-tag">Preferences</div>
+          <h2 class="section-title">
+            App <span class="pixel-accent">Settings</span>
+          </h2>
+        </div>
+
+        <div class="settings-list">
+          <!-- Timer -->
+          <div class="settings-group dash-card">
+            <div class="settings-group-header">
+              <span class="settings-icon">⏱️</span>
+              <h3>Timer</h3>
+            </div>
+            <div class="settings-body">
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <span class="settings-row-label">Pomodoro Duration</span>
+                  <span class="settings-row-sub">Minutes per work session</span>
+                </div>
+                <div class="settings-num-wrap">
+                  <input type="number" class="settings-num-input" id="s-pomodoro-dur" min="1" max="90" value="25" />
+                  <span class="settings-unit">min</span>
+                </div>
               </div>
-              <div class="settings-body">
-                <div class="settings-row">
-                  <div class="settings-row-info">
-                    <span class="settings-row-label">Pomodoro Duration</span>
-                    <span class="settings-row-sub"
-                      >Minutes per work session</span
-                    >
-                  </div>
-                  <div class="settings-num-wrap">
-                    <input
-                      type="number"
-                      class="settings-num-input"
-                      id="s-pomodoro-dur"
-                      min="1"
-                      max="90"
-                      value="25"
-                    />
-                    <span class="settings-unit">min</span>
-                  </div>
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <span class="settings-row-label">Short Break</span>
+                  <span class="settings-row-sub">Break after each pomodoro</span>
                 </div>
-                <div class="settings-row">
-                  <div class="settings-row-info">
-                    <span class="settings-row-label">Short Break</span>
-                    <span class="settings-row-sub"
-                      >Break after each pomodoro</span
-                    >
-                  </div>
-                  <div class="settings-num-wrap">
-                    <input
-                      type="number"
-                      class="settings-num-input"
-                      id="s-short-dur"
-                      min="1"
-                      max="30"
-                      value="5"
-                    />
-                    <span class="settings-unit">min</span>
-                  </div>
+                <div class="settings-num-wrap">
+                  <input type="number" class="settings-num-input" id="s-short-dur" min="1" max="30" value="5" />
+                  <span class="settings-unit">min</span>
                 </div>
-                <div class="settings-row">
-                  <div class="settings-row-info">
-                    <span class="settings-row-label">Long Break</span>
-                    <span class="settings-row-sub"
-                      >Extended break every N sessions</span
-                    >
-                  </div>
-                  <div class="settings-num-wrap">
-                    <input
-                      type="number"
-                      class="settings-num-input"
-                      id="s-long-dur"
-                      min="1"
-                      max="60"
-                      value="15"
-                    />
-                    <span class="settings-unit">min</span>
-                  </div>
+              </div>
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <span class="settings-row-label">Long Break</span>
+                  <span class="settings-row-sub">Extended break every N sessions</span>
                 </div>
-                <div class="settings-row">
-                  <div class="settings-row-info">
-                    <span class="settings-row-label">Long Break Interval</span>
-                    <span class="settings-row-sub"
-                      >Pomodoros before a long break</span
-                    >
-                  </div>
-                  <div class="settings-num-wrap">
-                    <input
-                      type="number"
-                      class="settings-num-input"
-                      id="s-long-interval"
-                      min="1"
-                      max="8"
-                      value="4"
-                    />
-                    <span class="settings-unit">sessions</span>
-                  </div>
+                <div class="settings-num-wrap">
+                  <input type="number" class="settings-num-input" id="s-long-dur" min="1" max="60" value="15" />
+                  <span class="settings-unit">min</span>
                 </div>
-                <div class="settings-divider"></div>
-                <div class="settings-row">
-                  <div class="settings-row-info">
-                    <span class="settings-row-label">Auto-start Breaks</span>
-                    <span class="settings-row-sub"
-                      >Begin break automatically when pomodoro ends</span
-                    >
-                  </div>
-                  <label class="toggle-switch">
-                    <input type="checkbox" id="s-auto-break" />
-                    <span class="toggle-slider"></span>
-                  </label>
+              </div>
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <span class="settings-row-label">Long Break Interval</span>
+                  <span class="settings-row-sub">Pomodoros before a long break</span>
                 </div>
-                <div class="settings-row">
-                  <div class="settings-row-info">
-                    <span class="settings-row-label">Auto-start Pomodoros</span>
-                    <span class="settings-row-sub"
-                      >Begin next session automatically after break</span
-                    >
-                  </div>
-                  <label class="toggle-switch">
-                    <input type="checkbox" id="s-auto-pomodoro" />
-                    <span class="toggle-slider"></span>
-                  </label>
+                <div class="settings-num-wrap">
+                  <input type="number" class="settings-num-input" id="s-long-interval" min="1" max="8" value="4" />
+                  <span class="settings-unit">sessions</span>
                 </div>
+              </div>
+              <div class="settings-divider"></div>
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <span class="settings-row-label">Auto-start Breaks</span>
+                  <span class="settings-row-sub">Begin break automatically when pomodoro ends</span>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="s-auto-break" />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <span class="settings-row-label">Auto-start Pomodoros</span>
+                  <span class="settings-row-sub">Begin next session automatically after break</span>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="s-auto-pomodoro" />
+                  <span class="toggle-slider"></span>
+                </label>
               </div>
             </div>
+          </div>
 
-            <!-- Sound -->
-            <div class="settings-group dash-card">
-              <div class="settings-group-header">
-                <span class="settings-icon">🔊</span>
-                <h3>Sound</h3>
+          <!-- Sound -->
+          <div class="settings-group dash-card">
+            <div class="settings-group-header">
+              <span class="settings-icon">🔊</span>
+              <h3>Sound</h3>
+            </div>
+            <div class="settings-body">
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <span class="settings-row-label">Enable Sound</span>
+                  <span class="settings-row-sub">Play audio alert when sessions end</span>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="s-sound-toggle" />
+                  <span class="toggle-slider"></span>
+                </label>
               </div>
-              <div class="settings-body">
-                <div class="settings-row">
-                  <div class="settings-row-info">
-                    <span class="settings-row-label">Enable Sound</span>
-                    <span class="settings-row-sub"
-                      >Play audio alert when sessions end</span
-                    >
-                  </div>
-                  <label class="toggle-switch">
-                    <input type="checkbox" id="s-sound-toggle" />
-                    <span class="toggle-slider"></span>
-                  </label>
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <span class="settings-row-label">Volume</span>
+                  <span class="settings-row-sub" id="s-volume-label">70%</span>
                 </div>
-                <div class="settings-row">
-                  <div class="settings-row-info">
-                    <span class="settings-row-label">Volume</span>
-                    <span class="settings-row-sub" id="s-volume-label"
-                      >70%</span
-                    >
-                  </div>
-                  <input
-                    type="range"
-                    class="volume-slider"
-                    id="s-volume"
-                    min="0"
-                    max="100"
-                    value="70"
-                  />
-                </div>
+                <input type="range" class="volume-slider" id="s-volume" min="0" max="100" value="70" />
               </div>
             </div>
+          </div>
 
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ═══════════════ NAV (top on desktop · bottom on mobile) ═══════════════ -->
+  <nav id="app-nav">
+    <div class="app-nav-inner">
+      <a href="../../index.html" class="nav-logo">
+        <span class="pixel-logo">FV</span>
+        <span class="logo-text d-hide-sm">FocusVille</span>
+      </a>
+
+      <ul class="app-nav-links" id="app-nav-links">
+        <li>
+          <a href="#" class="app-nav-item active" data-page="dashboard" id="nav-home">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-label">Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="app-nav-item" data-page="farm" id="nav-farm">
+            <span class="nav-icon">🌾</span>
+            <span class="nav-label">Farm</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="app-nav-item" data-page="analytics" id="nav-analytics">
+            <span class="nav-icon">📊</span>
+            <span class="nav-label">Analytics</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="app-nav-item" data-page="profile" id="nav-profile">
+            <span class="nav-icon">👤</span>
+            <span class="nav-label">Profile</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="app-nav-actions">
+        <button class="icon-btn" id="sound-btn" aria-label="Toggle sound" title="Toggle Sound">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <button class="icon-btn" id="settings-btn" aria-label="Settings" title="Settings" data-page="settings">
+          <span>⚙️</span>
+        </button>
+        <button class="icon-btn" id="spotify-btn" aria-label="Spotify study music" title="Spotify" type="button">
+          <span>🎵</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══════════════ ADD TASK MODAL ═══════════════ -->
+  <div class="modal-overlay" id="task-modal" aria-hidden="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title pixel-text" id="modal-title">New Task</h3>
+        <button class="modal-close" id="modal-close" aria-label="Close">
+          ✕
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="field-label" for="task-name-input">Task Name</label>
+          <input type="text" class="field-input" id="task-name-input" placeholder="What are you working on?"
+            maxlength="80" />
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="task-pomodoros-input">Estimated Pomodoros</label>
+          <div class="pomodoro-picker" id="pomodoro-picker">
+            <button class="pomo-pick-btn" data-val="1">1</button>
+            <button class="pomo-pick-btn" data-val="2">2</button>
+            <button class="pomo-pick-btn" data-val="3">3</button>
+            <button class="pomo-pick-btn active" data-val="4">4</button>
+            <button class="pomo-pick-btn" data-val="5">5</button>
+            <button class="pomo-pick-btn" data-val="6">6</button>
+            <button class="pomo-pick-btn" data-val="8">8</button>
+            <button class="pomo-pick-btn" data-val="10">10</button>
           </div>
         </div>
       </div>
-    </main>
-
-    <!-- ═══════════════ NAV (top on desktop · bottom on mobile) ═══════════════ -->
-    <nav id="app-nav">
-      <div class="app-nav-inner">
-        <a href="../../index.html" class="nav-logo">
-          <span class="pixel-logo">FV</span>
-          <span class="logo-text d-hide-sm">FocusVille</span>
-        </a>
-
-        <ul class="app-nav-links" id="app-nav-links">
-          <li>
-            <a href="#" class="app-nav-item active" data-page="dashboard" id="nav-home">
-              <span class="nav-icon">🏠</span>
-              <span class="nav-label">Home</span>
-            </a>
-          </li>
-          <li>
-            <a href="#" class="app-nav-item" data-page="farm" id="nav-farm">
-              <span class="nav-icon">🌾</span>
-              <span class="nav-label">Farm</span>
-            </a>
-          </li>
-          <li>
-            <a href="#" class="app-nav-item" data-page="analytics" id="nav-analytics">
-              <span class="nav-icon">📊</span>
-              <span class="nav-label">Analytics</span>
-            </a>
-          </li>
-          <li>
-            <a href="#" class="app-nav-item" data-page="profile" id="nav-profile">
-              <span class="nav-icon">👤</span>
-              <span class="nav-label">Profile</span>
-            </a>
-          </li>
-        </ul>
-
-        <div class="app-nav-actions">
-          <button class="icon-btn" id="sound-btn" aria-label="Toggle sound" title="Toggle Sound">
-            <span id="sound-icon">🔊</span>
-          </button>
-          <button class="icon-btn" id="settings-btn" aria-label="Settings" title="Settings" data-page="settings">
-            <span>⚙️</span>
-          </button>
-        </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" id="modal-cancel">Cancel</button>
+        <button class="btn-primary pixel-btn" id="modal-save">
+          <span id="modal-save-label">Add Task</span>
+          <span class="btn-arrow">→</span>
+        </button>
       </div>
-    </nav>
+    </div>
+  </div>
 
-    <!-- ═══════════════ ADD TASK MODAL ═══════════════ -->
-    <div class="modal-overlay" id="task-modal" aria-hidden="true">
-      <div class="modal-box">
-        <div class="modal-header">
-          <h3 class="modal-title pixel-text" id="modal-title">New Task</h3>
-          <button class="modal-close" id="modal-close" aria-label="Close">
+  <!-- ═══════════════ TASK OPTION MENU ═══════════════ -->
+  <div class="context-menu" id="context-menu" aria-hidden="true">
+    <button class="ctx-item" id="ctx-set-active">
+      <span>▶</span> Set as Active Task
+    </button>
+    <button class="ctx-item" id="ctx-edit"><span>✎</span> Edit Task</button>
+    <button class="ctx-item ctx-danger" id="ctx-delete">
+      <span>🗑</span> Delete Task
+    </button>
+  </div>
+
+  <!-- ═══════════════ TOAST ═══════════════ -->
+  <div class="toast" id="toast" aria-live="polite"></div>
+
+  <!-- ═══════════════ FULL-SCREEN GAME OVERLAY ═══════════════ -->
+  <div class="farm-overlay" id="farm-overlay" hidden>
+    <div class="farm-overlay-bar">
+      <span class="farm-game-title">🌾 Pastel Valley</span>
+      <span class="farm-game-crystal">⏳ <b id="farm-game-crystal-count">0</b></span>
+      <button class="farm-exit-btn" id="farm-overlay-exit" type="button">✕ Thoát</button>
+    </div>
+    <div class="farm-frame-holder" id="farm-frame-holder"></div>
+  </div>
+
+  <!-- ═══════════════ AVATAR CROPPER ═══════════════ -->
+  <div class="cropper-overlay" id="cropper-overlay" hidden>
+    <div class="cropper-modal">
+      <h3 class="cropper-title">Chỉnh ảnh đại diện</h3>
+      <div class="cropper-stage" id="cropper-stage">
+        <img id="cropper-img" alt="" draggable="false" />
+        <div class="cropper-ring"></div>
+      </div>
+      <div class="cropper-controls">
+        <span class="cropper-zoom-ic">🔍</span>
+        <input type="range" id="cropper-zoom" min="1" max="3" step="0.01" value="1" aria-label="Zoom" />
+      </div>
+      <p class="cropper-hint">Kéo ảnh để di chuyển · kéo thanh để phóng to</p>
+      <div class="cropper-actions">
+        <button class="cropper-btn cancel" id="cropper-cancel" type="button">
+          Huỷ
+        </button>
+        <button class="cropper-btn confirm" id="cropper-confirm" type="button">
+          Xác nhận
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SPOTIFY STUDY MUSIC ═══════════════ -->
+  <div class="spotify-overlay" id="spotify-overlay" aria-hidden="true">
+    <div class="spotify-box">
+      <div class="spotify-header">
+        <div class="spotify-header-title">
+          <span class="spotify-header-ic">🎵</span>
+          <span>Study Music</span>
+        </div>
+        <div class="spotify-header-actions">
+          <button class="spotify-icon-btn" id="spotify-min-btn" aria-label="Minimize" title="Minimize">
+            🗕
+          </button>
+          <button class="spotify-icon-btn" id="spotify-close-btn" aria-label="Close" title="Close">
             ✕
           </button>
         </div>
-        <div class="modal-body">
-          <div class="form-group">
-            <label class="field-label" for="task-name-input">Task Name</label>
-            <input
-              type="text"
-              class="field-input"
-              id="task-name-input"
-              placeholder="What are you working on?"
-              maxlength="80"
-            />
-          </div>
-          <div class="form-group">
-            <label class="field-label" for="task-pomodoros-input"
-              >Estimated Pomodoros</label
-            >
-            <div class="pomodoro-picker" id="pomodoro-picker">
-              <button class="pomo-pick-btn" data-val="1">1</button>
-              <button class="pomo-pick-btn" data-val="2">2</button>
-              <button class="pomo-pick-btn" data-val="3">3</button>
-              <button class="pomo-pick-btn active" data-val="4">4</button>
-              <button class="pomo-pick-btn" data-val="5">5</button>
-              <button class="pomo-pick-btn" data-val="6">6</button>
-              <button class="pomo-pick-btn" data-val="8">8</button>
-              <button class="pomo-pick-btn" data-val="10">10</button>
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button class="btn-ghost" id="modal-cancel">Cancel</button>
-          <button class="btn-primary pixel-btn" id="modal-save">
-            <span id="modal-save-label">Add Task</span>
-            <span class="btn-arrow">→</span>
-          </button>
-        </div>
+      </div>
+
+      <div class="spotify-presets" id="spotify-presets">
+        <button class="spotify-preset-btn active" data-playlist-id="37i9dQZF1DX8Ueb2CMppR1">
+          <span>🎧</span> Lofi Beats
+        </button>
+        <button class="spotify-preset-btn" data-playlist-id="37i9dQZF1DWZeKCadgRdKQ">
+          <span>☕</span> Deep Focus
+        </button>
+        <button class="spotify-preset-btn" data-playlist-id="37i9dQZF1DX8NTLI29BXZa">
+          <span>🌧️</span> Chill Beats
+        </button>
+        <button class="spotify-preset-btn" data-playlist-id="37i9dQZF1DXbITWG1ZJKYt">
+          <span>🎷</span> Jazz Vibes
+        </button>
+      </div>
+
+      <div class="spotify-player-wrap">
+        <iframe id="spotify-player-frame" class="spotify-player-frame" title="Spotify player"
+          src="https://open.spotify.com/embed/playlist/37i9dQZF1DX8Ueb2CMppR1?utm_source=generator&amp;theme=0"
+          width="100%" height="152" frameborder="0" allowfullscreen
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+      </div>
+
+      <div class="spotify-custom-row">
+        <input type="text" class="spotify-custom-input" id="spotify-custom-input"
+          placeholder="Paste a Spotify playlist or track link…" />
+        <button class="spotify-custom-btn" id="spotify-custom-btn" type="button">Load</button>
       </div>
     </div>
+  </div>
 
-    <!-- ═══════════════ TASK OPTION MENU ═══════════════ -->
-    <div class="context-menu" id="context-menu" aria-hidden="true">
-      <button class="ctx-item" id="ctx-set-active">
-        <span>▶</span> Set as Active Task
-      </button>
-      <button class="ctx-item" id="ctx-edit"><span>✎</span> Edit Task</button>
-      <button class="ctx-item ctx-danger" id="ctx-delete">
-        <span>🗑</span> Delete Task
-      </button>
-    </div>
+  <!-- ═══════════════ SPOTIFY MINI PLAYER (floating pill) ═══════════════ -->
+  <button class="spotify-mini-pill" id="spotify-mini-pill" type="button" hidden>
+    <span class="spotify-mini-ic">🎵</span>
+    <span class="spotify-mini-label">Spotify Playing</span>
+    <span class="spotify-mini-open">Mở</span>
+  </button>
 
-    <!-- ═══════════════ TOAST ═══════════════ -->
-    <div class="toast" id="toast" aria-live="polite"></div>
+  <script src="../js/dashboard.js?v=6"></script>
+  <script src="../../AI/buddy-widget.js?v=2"></script>
 
-    <!-- ═══════════════ FULL-SCREEN GAME OVERLAY ═══════════════ -->
-    <div class="farm-overlay" id="farm-overlay" hidden>
-      <div class="farm-overlay-bar">
-        <span class="farm-game-title">🌾 Pastel Valley</span>
-        <span class="farm-game-crystal">⏳ <b id="farm-game-crystal-count">0</b></span>
-        <button class="farm-exit-btn" id="farm-overlay-exit" type="button">✕ Thoát</button>
-      </div>
-      <div class="farm-frame-holder" id="farm-frame-holder"></div>
-    </div>
+  <!-- ═══════════════ SERVICE WORKER REGISTRATION (OFFLINE) ═══════════════ -->
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker
+          .register("../../service-worker.js", { scope: "../../" })
+          .then((reg) => console.log("[FocusVille] Offline ready:", reg.scope))
+          .catch((err) => console.warn("[FocusVille] SW registration failed:", err));
+      });
+    }
+  </script>
+  <script src="../js/offline-ready.js"></script>
+</body>
 
-    <!-- ═══════════════ AVATAR CROPPER ═══════════════ -->
-    <div class="cropper-overlay" id="cropper-overlay" hidden>
-      <div class="cropper-modal">
-        <h3 class="cropper-title">Chỉnh ảnh đại diện</h3>
-        <div class="cropper-stage" id="cropper-stage">
-          <img id="cropper-img" alt="" draggable="false" />
-          <div class="cropper-ring"></div>
-        </div>
-        <div class="cropper-controls">
-          <span class="cropper-zoom-ic">🔍</span>
-          <input
-            type="range"
-            id="cropper-zoom"
-            min="1"
-            max="3"
-            step="0.01"
-            value="1"
-            aria-label="Zoom"
-          />
-        </div>
-        <p class="cropper-hint">Kéo ảnh để di chuyển · kéo thanh để phóng to</p>
-        <div class="cropper-actions">
-          <button class="cropper-btn cancel" id="cropper-cancel" type="button">
-            Huỷ
-          </button>
-          <button class="cropper-btn confirm" id="cropper-confirm" type="button">
-            Xác nhận
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <script src="../js/dashboard.js?v=6"></script>
-    <script src="../../AI/buddy-widget.js?v=2"></script>
-
-    <!-- ═══════════════ SERVICE WORKER REGISTRATION (OFFLINE) ═══════════════ -->
-    <script>
-      if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => {
-          navigator.serviceWorker
-            .register("../../service-worker.js", { scope: "../../" })
-            .then((reg) => console.log("[FocusVille] Offline ready:", reg.scope))
-            .catch((err) => console.warn("[FocusVille] SW registration failed:", err));
-        });
-      }
-    </script>
-    <script src="../js/offline-ready.js"></script>
-  </body>
 </html>
