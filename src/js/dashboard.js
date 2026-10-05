@@ -2114,6 +2114,23 @@ const NotesWidget = {
       document.execCommand(cmd, false, null);
     } catch {}
     this.scheduleSave();
+    this.updateToolbarState();
+  },
+  // Reflects what's actually true at the caret right now — e.g. the B
+  // button lights up on its own the moment the cursor sits inside bold
+  // text, so you always know what's active without guessing.
+  updateToolbarState() {
+    if (document.activeElement !== this.els.editable) {
+      this.els.fmtBtns.forEach((b) => b.classList.remove("active"));
+      return;
+    }
+    this.els.fmtBtns.forEach((btn) => {
+      let active = false;
+      try {
+        active = document.queryCommandState(btn.dataset.cmd);
+      } catch {}
+      btn.classList.toggle("active", active);
+    });
   },
   insertChecklistItem() {
     this.els.editable.focus();
@@ -2318,6 +2335,7 @@ const NotesWidget = {
     this.els.editable.addEventListener("input", () => {
       this.updateCount();
       this.scheduleSave();
+      this.updateToolbarState();
     });
     // Toggle a checklist item's "done" state (strikethrough) on checkbox click.
     this.els.editable.addEventListener("click", (e) => {
@@ -2327,6 +2345,13 @@ const NotesWidget = {
       if (item) item.classList.toggle("done", box.checked);
       this.scheduleSave();
     });
+    // Keep the toolbar's highlighted button in sync with wherever the
+    // caret actually is — clicking around, arrow-key navigation, etc.
+    this.els.editable.addEventListener("click", () => this.updateToolbarState());
+    this.els.editable.addEventListener("keyup", () => this.updateToolbarState());
+    this.els.editable.addEventListener("focus", () => this.updateToolbarState());
+    this.els.editable.addEventListener("blur", () => this.updateToolbarState());
+    document.addEventListener("selectionchange", () => this.updateToolbarState());
 
     // "+" always behaves like Clear in this single-note widget (with the
     // same are-you-sure guard) — there's no multi-note list to switch to.
