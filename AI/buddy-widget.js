@@ -8,7 +8,7 @@
   "use strict";
 
   // Đường dẫn tới lõi (cùng workspace, trong thư mục AI/)
-  var CORE_SRC = "AI/buddy.js?v=4";
+  var CORE_SRC = "/AI/buddy.js?v=4";
 
   // Avatar pixel của Buddy — quả BƠ blocky có mặt cười dễ thương
   var AVATAR_SVG =
