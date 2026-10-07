@@ -4,7 +4,7 @@
    Bump CACHE_VERSION whenever you update files to force a refresh.
    ============================================================ */
 
-const CACHE_VERSION = "focusville-v8";
+const CACHE_VERSION = "focusville-v27";
 const CACHE_NAME = `${CACHE_VERSION}`;
 
 /* App shell: files REQUIRED for the site to run offline.
@@ -41,6 +41,8 @@ const NETWORK_ONLY_HOSTS = [
   "api.openai.com",
   "esm.run",
   "huggingface.co", // Bỏ qua bộ đệm SW khi tải model weights để tránh đầy RAM
+  // Piper TTS is fully self-hosted under /assets/vendor/ and /assets/voices/
+  // (same-origin — cached via the normal cache-first rule below), no CDN.
 ];
 
 /* ---------- INSTALL: preload the app shell ---------- */
