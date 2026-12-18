@@ -937,7 +937,10 @@
             <span class="nav-label">Profile</span>
           </a>
         </li>
-        <li>
+        <!-- AI Chat is parked: Gemini is called straight from the browser, so it
+             must go behind a Netlify Function before it is shown. Remove the
+             `hidden` attribute below to bring the nav entry back. -->
+        <li hidden>
           <a href="#" class="app-nav-item" data-page="chat" id="nav-chat">
             <span class="nav-icon">💬</span>
             <span class="nav-label">AI Chat</span>
