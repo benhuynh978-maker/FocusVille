@@ -49,13 +49,30 @@ Then open `index.html`.
 
 ## Tests
 
-The scripts in `tests/` are standalone Node checks against the game logic in `Game chính - Copy/js/`:
+Run everything with:
 
 ```
-node tests/test-walk.js
-node tests/test-buildings.js
-# etc.
+npm test
 ```
+
+`tests/test-*.js` are standalone Node scripts (each can also be run alone, e.g. `node tests/test-walk.js`). Most check the game logic in `Game chính - Copy/js/`; `test-chat-proxy.js` checks the Groq proxy (`netlify/functions/chat.js`) against a mocked `fetch` — it never calls Groq.
+
+## AI Buddy proxy & deployment (Netlify)
+
+The AI Buddy widget (`AI/`) calls `POST /api/chat` → `netlify/functions/chat.js` → Groq. The key never reaches the browser.
+
+| Env var (Netlify → Site settings → Environment variables) | Required | Purpose |
+|---|---|---|
+| `GROQ_API_KEY` | yes | Groq API key used by the proxy |
+| `ALLOWED_ORIGIN` | no | Extra allowed origins, comma-separated. The production site and its deploy previews (`poetic-jelly-3924ef.netlify.app`) are allowed by default |
+
+The proxy rejects requests with a missing/foreign `Origin`, oversized or malformed `messages`, and more than 20 requests/minute per IP. That rate limit is **best-effort only** (per warm function instance). For a hard limit use Netlify's built-in rate limiting (declared in a function's exported `config`; requires the function's v2 API).
+
+On `localhost` / `127.0.0.1` / `file:` the widget skips the proxy and calls Groq directly with `BuddyConfig.cloudKey` in `AI/buddy.js` (a placeholder in git — do not commit a real key there).
+
+### Not shipped yet: Gemini AI Chat page + voice calls
+
+The "AI Chat" page, text chat and voice-call code (`src/js/gemini-chat.js`) call Gemini **directly from the browser** with a key from the gitignored `src/js/gemini-key.local.js`. That file is not deployed, so the feature does nothing on the live site, and it must not be exposed publicly as is: before enabling it, route Gemini through a Netlify Function the same way as Groq. The self-hosted Piper voice files (`assets/vendor/`, `assets/voices/`) are gitignored for the same "not published yet" reason.
 
 ## Notes
 

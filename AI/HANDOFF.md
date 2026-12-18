@@ -1,5 +1,7 @@
 # HANDOFF — AI Buddy (đọc kỹ trước khi làm)
 
+> ⚠️ **CẬP NHẬT (bản gốc bên dưới đã cũ):** Cloud không còn dùng OpenAI — proxy `netlify/functions/chat.js` hiện gọi **Groq** (`openai/gpt-oss-120b`, key `GROQ_API_KEY`). Proxy đã có origin-check, giới hạn kích thước/role và rate-limit best-effort; file `AI/chat.js` (bản OpenAI cũ) đã bị xóa. Cách cấu hình và deploy hiện hành xem `README.md` mục "AI Buddy proxy & deployment". Phần dưới giữ lại làm bối cảnh lịch sử; đừng làm theo các bước OpenAI trong đó.
+
 Đây là bản bàn giao cho Claude Code. Đọc hết phần này, rồi **hỏi người dùng những câu ở mục "CẦN HỎI"**, sau đó làm theo "VIỆC CẦN LÀM". Người viết bản này (Claude trên web) **không có mạng và không có trình duyệt WebGPU** để chạy thử, nên mọi thứ cần được **verify trên trình duyệt thật** và **search lại tên/giá model hiện tại** trước khi chốt.
 
 ---
