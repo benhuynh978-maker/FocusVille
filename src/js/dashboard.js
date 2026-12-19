@@ -1346,7 +1346,12 @@ document.addEventListener("keydown", (e) => {
       (active.closest && active.closest('[contenteditable="true"]')));
   if (isTyping) return; // Completely ignore shortcuts when typing anywhere.
 
-  if (e.code === "Space") {
+  // Space activates a focused button/tab natively; hijacking it here started
+  // the timer instead of pressing the focused control (e.g. "Add Task").
+  const onControl =
+    active && active.closest && active.closest("button, select, summary, [role='button'], [role='tab']");
+
+  if (e.code === "Space" && !onControl) {
     e.preventDefault();
     if (timerState.running) stopTimer();
     else startTimer();
