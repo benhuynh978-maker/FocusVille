@@ -1371,6 +1371,12 @@
 ═══════════════════════════════════════════════ */
 @media (max-width: 600px) {
 
+  /* Room to scroll the page bottom past the floating AI Buddy button,
+     so it never permanently covers the last controls on a page. */
+  .page.active {
+    padding-bottom: 84px;
+  }
+
   /* ── Bottom nav ── */
   #app-nav {
     top: auto;

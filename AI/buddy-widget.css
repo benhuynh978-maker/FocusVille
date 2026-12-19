@@ -539,8 +539,11 @@
     height: calc(100vh - 80px);
   }
   .buddy-fab {
-    right: 16px;
-    bottom: 76px;
+    right: 12px;
+    bottom: 72px;
+    width: 48px;
+    height: 48px;
+    font-size: 22px;
   }
 }
 
