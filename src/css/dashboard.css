@@ -956,6 +956,10 @@
 /* Faded horizontal grid lines after columns → easier to estimate values */
 .hour-chart,
 .week-chart {
+  /* Fill the space beside the fixed-width Y axis; without this the chart
+     shrinks to its content inside the flex .chart-plot row. */
+  flex: 1;
+  min-width: 0;
   background-image: repeating-linear-gradient(to top,
       transparent,
       transparent calc(25% - 1px),
