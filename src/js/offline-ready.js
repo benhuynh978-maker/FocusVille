@@ -92,10 +92,14 @@
     // slide-in effect
     requestAnimationFrame(() => cardEl.classList.add("fv-oc-show"));
 
-    // auto-hide after 12s nếu không có nút install
+    // Always auto-hide: 12s for the plain notice, 20s when it carries an
+    // install button (it used to stay on screen forever and covered content).
     setTimeout(() => {
       if (cardEl && !cardEl.dataset.installable) removeCard();
     }, 12000);
+    setTimeout(() => {
+      if (cardEl) removeCard();
+    }, 20000);
   }
 
   function addInstallButton() {

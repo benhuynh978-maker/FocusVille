@@ -513,6 +513,7 @@ function timerComplete() {
     }
 
     showToast(UI_MESSAGES.POMO_DONE);
+    if (timerState.secondsLeft <= 0) celebrateSession(); // only for a session that really ran out
     const interval = settings.timer.longBreakInterval || 4;
     setMode(timerState.sessionCount % interval === 0 ? "long" : "short");
     if (settings.autoStartBreaks) setTimeout(startTimer, 800);
@@ -520,6 +521,38 @@ function timerComplete() {
     showToast(UI_MESSAGES.BREAK_DONE);
     setMode("pomodoro");
     if (settings.autoStartPomodoros) setTimeout(startTimer, 800);
+  }
+}
+
+/* ─── SESSION-COMPLETE CELEBRATION ───────────────
+   A finished focus session pays out time crystals: a short burst of
+   pixel gems from the ring. Purely visual (aria-hidden), ~1.2s, skipped
+   for reduced-motion users; the toast + beep already announce completion. */
+const PV_GEM_SVG =
+  '<svg viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true">' +
+  '<path fill="#2f6f86" d="M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM7 3h1v1h-1zM1 4h1v1h-1zM6 4h1v1h-1zM2 5h1v1h-1zM5 5h1v1h-1zM3 6h2v1h-2z"/>' +
+  '<path fill="#e3f6f1" d="M2 1h2v1h-2zM1 2h2v1h-2z"/>' +
+  '<path fill="#7fc4c4" d="M4 1h2v1h-2zM3 2h4v1h-4zM1 3h4v1h-4zM2 4h2v1h-2z"/>' +
+  '<path fill="#4a9aa0" d="M5 3h2v1h-2zM4 4h2v1h-2zM3 5h2v1h-2z"/></svg>';
+
+function celebrateSession() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const wrap = document.querySelector("#timer-section .timer-ring-wrap");
+  if (!wrap) return;
+  const COUNT = 9;
+  for (let i = 0; i < COUNT; i++) {
+    const gem = document.createElement("span");
+    gem.className = "pv-gem";
+    gem.setAttribute("aria-hidden", "true");
+    gem.innerHTML = PV_GEM_SVG;
+    // fan upward, uneven on purpose so it feels tossed, not stamped
+    const angle = (-90 + (i - (COUNT - 1) / 2) * 17 + (Math.random() * 10 - 5)) * (Math.PI / 180);
+    const dist = 90 + Math.random() * 70;
+    gem.style.setProperty("--dx", Math.round(Math.cos(angle) * dist) + "px");
+    gem.style.setProperty("--dy", Math.round(Math.sin(angle) * dist) + "px");
+    gem.style.animationDelay = Math.round(i * 45 + Math.random() * 40) + "ms";
+    gem.addEventListener("animationend", () => gem.remove());
+    wrap.appendChild(gem);
   }
 }
 
@@ -840,13 +873,15 @@ function renderHourChart() {
       const pct = Math.round((val / max) * 100);
       const time =
         i === 0 ? "12am" : i < 12 ? `${i}am` : i === 12 ? "12pm" : `${i - 12}pm`;
-      return `<div class="hour-bar ${val > 0 ? "has-data" : ""}" style="height:${Math.max(2, pct)}%">
-              <span class="bar-tooltip">${time}: ${fmtDur(val)}</span>
+      return `<div class="hour-bar ${val > 0 ? "has-data" : ""}" style="height:${Math.max(2, pct)}%" role="img" aria-label="${time}: ${fmtDur(val)}">
+              <span class="bar-tooltip" aria-hidden="true">${time}: ${fmtDur(val)}</span>
             </div>`;
     })
     .join("");
   const yax = document.getElementById("hour-yaxis");
   if (yax) yax.innerHTML = buildYAxis(max);
+  const empty = document.getElementById("hour-empty");
+  if (empty) empty.hidden = data.some((v) => v > 0);
 }
 
 let chartView = "daily";
@@ -954,8 +989,8 @@ function renderWeekChart() {
     container.innerHTML = weeks
       .map(
         (w) => `<div class="week-bar-wrap">
-              <div class="week-bar ${w.current ? "today" : ""}" style="height:${Math.max(2, Math.round((w.val / max) * 100))}%">
-                <span class="bar-tooltip">Week ${w.label}: ${fmtDur(w.val)}</span>
+              <div class="week-bar ${w.current ? "today" : ""} ${w.val > 0 ? "has-data" : ""}" style="height:${Math.max(2, Math.round((w.val / max) * 100))}%" role="img" aria-label="Week ${w.label}: ${fmtDur(w.val)}">
+                <span class="bar-tooltip" aria-hidden="true">Week ${w.label}: ${fmtDur(w.val)}</span>
               </div></div>`,
       )
       .join("");
@@ -966,6 +1001,7 @@ function renderWeekChart() {
       )
       .join("");
     if (yax) yax.innerHTML = buildYAxis(max);
+    setWeekEmpty(weeks.some((w) => w.val > 0));
     return;
   }
 
@@ -980,8 +1016,8 @@ function renderWeekChart() {
     .map((val, i) => {
       const pct = Math.round((val / max) * 100);
       return `<div class="week-bar-wrap">
-              <div class="week-bar ${i === todayIdx ? "today" : ""}" style="height:${Math.max(2, pct)}%">
-                <span class="bar-tooltip">${days[i]}: ${fmtDur(val)}</span>
+              <div class="week-bar ${i === todayIdx ? "today" : ""} ${val > 0 ? "has-data" : ""}" style="height:${Math.max(2, pct)}%" role="img" aria-label="${days[i]}: ${fmtDur(val)}">
+                <span class="bar-tooltip" aria-hidden="true">${days[i]}: ${fmtDur(val)}</span>
               </div></div>`;
     })
     .join("");
@@ -992,18 +1028,33 @@ function renderWeekChart() {
     )
     .join("");
   if (yax) yax.innerHTML = buildYAxis(max);
+  setWeekEmpty(data.some((v) => v > 0));
+}
+
+function setWeekEmpty(hasData) {
+  const empty = document.getElementById("week-empty");
+  if (empty) empty.hidden = hasData;
+}
+
+function syncChartToggle() {
+  const d = document.getElementById("toggle-daily");
+  const w = document.getElementById("toggle-weekly");
+  d.setAttribute("aria-pressed", String(chartView === "daily"));
+  w.setAttribute("aria-pressed", String(chartView === "weekly"));
 }
 
 document.getElementById("toggle-daily").addEventListener("click", function () {
   chartView = "daily";
   this.classList.add("active");
   document.getElementById("toggle-weekly").classList.remove("active");
+  syncChartToggle();
   renderWeekChart();
 });
 document.getElementById("toggle-weekly").addEventListener("click", function () {
   chartView = "weekly";
   this.classList.add("active");
   document.getElementById("toggle-daily").classList.remove("active");
+  syncChartToggle();
   renderWeekChart();
 });
 
@@ -1022,7 +1073,10 @@ function showFieldError(errId, msg) {
   el.textContent = msg || "";
   el.style.display = msg ? "block" : "none";
   const input = document.getElementById(errId.replace("err-", "p-"));
-  if (input) input.classList.toggle("invalid", !!msg);
+  if (input) {
+    input.classList.toggle("invalid", !!msg);
+    input.setAttribute("aria-invalid", msg ? "true" : "false");
+  }
 }
 
 profileFields.forEach(({ input, errId, validate }) => {
@@ -1259,6 +1313,7 @@ function renderSettingsUI() {
   setChecked("s-sound-toggle", s.sound);
   setChecked("s-auto-break", s.autoStartBreaks);
   setChecked("s-auto-pomodoro", s.autoStartPomodoros);
+  syncPresetChips();
 }
 
 function applyTimerSettings() {
@@ -1272,17 +1327,41 @@ function applyTimerSettings() {
   }
 }
 
+function settingsPresets() {
+  return {
+    sprint: { pomodoro: 15, shortBreak: 3, longBreak: 10, longBreakInterval: 4 },
+    classic: { pomodoro: 25, shortBreak: 5, longBreak: 15, longBreakInterval: 4 },
+    deep: { pomodoro: 50, shortBreak: 10, longBreak: 30, longBreakInterval: 4 },
+  };
+}
+
+function syncPresetChips() {
+  const presets = settingsPresets();
+  document.querySelectorAll(".settings-chip[data-preset]").forEach((chip) => {
+    const p = presets[chip.dataset.preset];
+    const on = p && Object.keys(p).every((k) => settings.timer[k] === p[k]);
+    chip.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+
 function bindSettingsInputs() {
   const onNum = (id, min, max, key, sub) => {
     const el = document.getElementById(id);
     if (!el) return;
     el.addEventListener("change", () => {
-      const val = Math.min(max, Math.max(min, parseInt(el.value) || min));
+      const raw = parseInt(el.value);
+      const val = Math.min(max, Math.max(min, raw || min));
       el.value = val;
       if (sub) settings.timer[sub] = val;
       else settings[key] = val;
       StorageService.saveSettings(settings);
       if (sub) applyTimerSettings();
+      syncPresetChips();
+      showToast(
+        raw === val
+          ? "Settings saved"
+          : "Adjusted to " + val + " (allowed " + min + "–" + max + ")",
+      );
     });
   };
 
@@ -1303,7 +1382,11 @@ function bindSettingsInputs() {
       StorageService.saveSettings(settings);
     };
     volSlider.addEventListener("input", onVol);
-    volSlider.addEventListener("change", onVol);
+    volSlider.addEventListener("change", () => {
+      onVol();
+      playBeep(); // let the user hear the level they just picked
+      showToast("Settings saved");
+    });
   }
 
   const onToggle = (id, key, sub) => {
@@ -1316,12 +1399,57 @@ function bindSettingsInputs() {
       if (key === "sound")
         soundIcon.textContent = !masterMuted && el.checked ? "🔊" : "🔇";
       StorageService.saveSettings(settings);
+      if (key === "sound" && el.checked) playBeep();
+      showToast("Settings saved");
     });
   };
 
   onToggle("s-sound-toggle", "sound", null);
   onToggle("s-auto-break", "autoStartBreaks", "autoStartBreaks");
   onToggle("s-auto-pomodoro", "autoStartPomodoros", "autoStartPomodoros");
+
+  // Quick presets for the timer lengths
+  document.querySelectorAll(".settings-chip[data-preset]").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const p = settingsPresets()[chip.dataset.preset];
+      if (!p) return;
+      Object.assign(settings.timer, p);
+      StorageService.saveSettings(settings);
+      renderSettingsUI();
+      applyTimerSettings();
+      showToast("Preset applied: " + chip.textContent.trim());
+    });
+  });
+
+  // Reset to defaults: two taps (arm, then confirm) so it cannot happen by accident
+  const resetDefaultsBtn = document.getElementById("s-reset-defaults");
+  const resetLabel = document.getElementById("s-reset-label");
+  if (resetDefaultsBtn && resetLabel) {
+    let armTimer = null;
+    const disarm = () => {
+      clearTimeout(armTimer);
+      armTimer = null;
+      resetDefaultsBtn.removeAttribute("data-armed");
+      resetLabel.textContent = "Reset to defaults";
+    };
+    resetDefaultsBtn.addEventListener("click", () => {
+      if (!armTimer) {
+        resetDefaultsBtn.setAttribute("data-armed", "true");
+        resetLabel.textContent = "Tap again to confirm";
+        armTimer = setTimeout(disarm, 4000);
+        return;
+      }
+      disarm();
+      try {
+        localStorage.removeItem(StorageService.KEYS.SETTINGS);
+      } catch (_) {}
+      settings = StorageService.getSettings();
+      renderSettingsUI();
+      applyTimerSettings();
+      soundIcon.textContent = !masterMuted && settings.sound ? "🔊" : "🔇";
+      showToast("Settings reset to defaults");
+    });
+  }
 }
 
 /* ─── TOAST ──────────────────────────────────── */
@@ -1346,7 +1474,12 @@ document.addEventListener("keydown", (e) => {
       (active.closest && active.closest('[contenteditable="true"]')));
   if (isTyping) return; // Completely ignore shortcuts when typing anywhere.
 
-  if (e.code === "Space") {
+  // Space activates a focused button/tab natively; hijacking it here started
+  // the timer instead of pressing the focused control (e.g. "Add Task").
+  const onControl =
+    active && active.closest && active.closest("button, select, summary, [role='button'], [role='tab']");
+
+  if (e.code === "Space" && !onControl) {
     e.preventDefault();
     if (timerState.running) stopTimer();
     else startTimer();
@@ -1563,9 +1696,9 @@ const FarmBridge = {
     const playBtn = document.getElementById("farm-play-btn");
     const note = document.getElementById("farm-lock-note");
     if (playBtn) {
-      if (ph === "focus") playBtn.textContent = "👀 Watch the village (studying)";
-      else if (ph === "break") playBtn.textContent = "▶ Play (free break time)";
-      else playBtn.textContent = "▶ Play";
+      if (ph === "focus") playBtn.textContent = "Watch the village (studying)";
+      else if (ph === "break") playBtn.textContent = "Play (free break time)";
+      else playBtn.textContent = "Play";
     }
     if (note) {
       // [GP-1] no more "turns" — unified crystal-economy explanation
@@ -1580,8 +1713,8 @@ const FarmBridge = {
     const tog = document.getElementById("farm-live-toggle");
     if (tog)
       tog.textContent = this.liveActive
-        ? "⏸ Hide the observe panel"
-        : "👀 Watch the character work";
+        ? "Hide the observe panel"
+        : "Watch the character work";
   },
 
   /* ---- receive messages from the game ---- */
@@ -1694,6 +1827,41 @@ function applyDayPhase() {
 }
 applyDayPhase();
 setInterval(applyDayPhase, 60000);
+
+/* Home time of day: 6 moods on #page-dashboard[data-tod] (see DESIGN.md). ?tod=night previews one. */
+const HOME_TODS = ["dawn", "morning", "afternoon", "sunset", "evening", "night"];
+function currentHomeTod() {
+  const forced = new URLSearchParams(location.search).get("tod");
+  if (HOME_TODS.includes(forced)) return forced;
+  const d = new Date();
+  const h = d.getHours() + d.getMinutes() / 60;
+  if (h >= 5 && h < 7) return "dawn";
+  if (h >= 7 && h < 12) return "morning";
+  if (h >= 12 && h < 17) return "afternoon";
+  if (h >= 17 && h < 19) return "sunset";
+  if (h >= 19 && h < 22) return "evening";
+  return "night";
+}
+function applyHomeTod() {
+  ["page-dashboard", "page-analytics", "page-settings", "page-profile", "page-farm"].forEach(applyTodTo);
+}
+function applyTodTo(pageId) {
+  const page = document.getElementById(pageId);
+  const tod = currentHomeTod();
+  if (!page || page.dataset.tod === tod) return;
+  const banner = page.querySelector(".pv-banner");
+  if (banner && page.dataset.tod) {
+    // cross-fade: keep the old banner on top and fade it out over the new one
+    const prev = getComputedStyle(page).getPropertyValue("--pv-banner-img").trim();
+    banner.style.setProperty("--pv-banner-prev", prev);
+    banner.classList.remove("pv-xfade");
+    void banner.offsetWidth;
+    banner.classList.add("pv-xfade");
+  }
+  page.dataset.tod = tod;
+}
+applyHomeTod();
+setInterval(applyHomeTod, 60000);
 
 /* ═══════════════════════════════════════════════
    SPOTIFY STUDY MUSIC — in-app widget (never navigates away)

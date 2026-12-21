@@ -4,7 +4,7 @@
    Bump CACHE_VERSION whenever you update files to force a refresh.
    ============================================================ */
 
-const CACHE_VERSION = "focusville-v28";
+const CACHE_VERSION = "focusville-v48";
 const CACHE_NAME = `${CACHE_VERSION}`;
 
 /* App shell: files REQUIRED for the site to run offline.
@@ -25,6 +25,45 @@ const PRECACHE_URLS = [
   "./src/css/offline-ready.css",
   "./manifest.webmanifest",
   "./assets/images/Hero.png",
+  "./assets/pixel/home-banner.webp",
+  "./assets/pixel/home-banner-dawn.webp",
+  "./assets/pixel/home-banner-afternoon.webp",
+  "./assets/pixel/home-banner-sunset.webp",
+  "./assets/pixel/home-banner-evening.webp",
+  "./assets/pixel/home-banner-night.webp",
+  "./assets/pixel/an-backdrop.webp",
+  "./assets/pixel/an-foot.webp",
+  "./assets/pixel/an-field-tile.webp",
+  "./assets/pixel/an-banner-morning.webp",
+  "./assets/pixel/an-banner-dawn.webp",
+  "./assets/pixel/an-banner-afternoon.webp",
+  "./assets/pixel/an-banner-sunset.webp",
+  "./assets/pixel/an-banner-evening.webp",
+  "./assets/pixel/an-banner-night.webp",
+  "./assets/pixel/st-backdrop.webp",
+  "./assets/pixel/st-banner-morning.webp",
+  "./assets/pixel/st-banner-dawn.webp",
+  "./assets/pixel/st-banner-afternoon.webp",
+  "./assets/pixel/st-banner-sunset.webp",
+  "./assets/pixel/st-banner-evening.webp",
+  "./assets/pixel/st-banner-night.webp",
+  "./assets/pixel/pr-backdrop.webp",
+  "./assets/pixel/pr-banner-morning.webp",
+  "./assets/pixel/pr-banner-dawn.webp",
+  "./assets/pixel/pr-banner-afternoon.webp",
+  "./assets/pixel/pr-banner-sunset.webp",
+  "./assets/pixel/pr-banner-evening.webp",
+  "./assets/pixel/pr-banner-night.webp",
+  "./assets/pixel/fm-backdrop.webp",
+  "./assets/pixel/fm-banner-morning.webp",
+  "./assets/pixel/fm-banner-dawn.webp",
+  "./assets/pixel/fm-banner-afternoon.webp",
+  "./assets/pixel/fm-banner-sunset.webp",
+  "./assets/pixel/fm-banner-evening.webp",
+  "./assets/pixel/fm-banner-night.webp",
+  "./assets/pixel/home-backdrop.webp",
+  "./assets/pixel/home-grass.webp",
+  "./assets/pixel/home-foot.webp",
   "./assets/images/2building.png",
   "./assets/images/avatar-default.svg",
 ];

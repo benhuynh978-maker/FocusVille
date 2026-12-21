@@ -10,11 +10,11 @@
   gap: 12px;
   width: min(340px, calc(100vw - 32px));
   padding: 14px 16px 14px 14px;
-  background: #16223a;
-  color: #eaf1fb;
-  border: 2px solid #7cc47a;
-  border-radius: 14px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  background: #fffaf0;
+  color: #3f362d;
+  border: 3px solid #7a6450;
+  border-radius: 6px;
+  box-shadow: 0 4px 0 #4d3f33, 0 12px 24px rgba(63, 54, 45, 0.28);
   font-family: "Nunito", system-ui, sans-serif;
   /* initial hidden state */
   transform: translateX(120%);
@@ -41,14 +41,14 @@
 .fv-oc-title {
   font-weight: 800;
   font-size: 14px;
-  color: #9ad98c;
+  color: #386d58;
   margin-bottom: 2px;
 }
 
 .fv-oc-text {
   font-size: 13px;
   line-height: 1.45;
-  color: #c5d2e6;
+  color: #5f5346;
 }
 
 .fv-oc-actions {
@@ -65,11 +65,12 @@
   font-family: "Press Start 2P", "Nunito", sans-serif;
   font-size: 10px;
   letter-spacing: 0.3px;
-  color: #0e1626;
-  background: #7cc47a;
+  color: #fffaf0;
+  background: #386d58;
   border: none;
-  border-radius: 8px;
-  padding: 9px 12px;
+  border-bottom: 3px solid #234a3b;
+  border-radius: 4px;
+  padding: 9px 12px 7px;
   cursor: pointer;
   transition: filter 0.15s ease, transform 0.1s ease;
 }
@@ -79,7 +80,8 @@
 }
 
 .fv-oc-install:active {
-  transform: translateY(1px);
+  transform: translateY(2px);
+  border-bottom-width: 1px;
 }
 
 .fv-oc-close {
@@ -92,7 +94,7 @@
   place-items: center;
   font-size: 20px;
   line-height: 1;
-  color: #8aa0bf;
+  color: #7a6450;
   background: transparent;
   border: none;
   border-radius: 6px;
@@ -101,8 +103,8 @@
 }
 
 .fv-oc-close:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.08);
+  color: #3f362d;
+  background: rgba(122, 100, 80, 0.14);
 }
 
 /* mobile: card spans nearly full width, still at the top */
