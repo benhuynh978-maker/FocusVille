@@ -317,7 +317,9 @@ soundBtn.addEventListener("click", () => {
   masterMuted = !masterMuted;
   saveMasterMuted();
   soundIcon.textContent = masterMuted ? "🔇" : "🔊";
-  if (typeof SpotifyWidget !== "undefined") SpotifyWidget.setMuted(masterMuted);
+  // MusicHub decides which source (village tunes / Spotify) reacts to the mute.
+  if (typeof MusicHub !== "undefined") MusicHub.applyMute();
+  else if (typeof SpotifyWidget !== "undefined") SpotifyWidget.setMuted(masterMuted);
   showToast(masterMuted ? "🔇 All sound muted" : "🔊 Sound restored");
 });
 
@@ -628,7 +630,7 @@ function renderTasks() {
           <div class="task-progress-bar"><div class="task-progress-fill" style="width:${progress}%"></div></div>
         </div>
       </div>
-      <button class="task-options-btn" data-action="options" title="Options">⋯</button>
+      <button class="task-options-btn" data-action="options" title="Options" aria-label="Task options: ${escHtml(task.name)}">⋯</button>
     </li>`;
     })
     .join("");
@@ -658,6 +660,9 @@ taskList.addEventListener("click", (e) => {
   }
 
   if (e.target.closest('[data-action="options"]')) {
+    // Stop the click here, or the document-level "click outside" handler
+    // closes the menu in the same event.
+    e.stopPropagation();
     openContextMenu(e, id);
     return;
   }
@@ -779,8 +784,13 @@ let ctxTargetId = null;
 
 function openContextMenu(e, id) {
   ctxTargetId = id;
-  const x = Math.min(e.clientX, window.innerWidth - 220);
-  const y = Math.min(e.clientY, window.innerHeight - 160);
+  // Keyboard "clicks" report clientX/Y = 0, so anchor to the button instead.
+  const btn = e.target.closest && e.target.closest(".task-options-btn");
+  const r = btn && e.detail === 0 ? btn.getBoundingClientRect() : null;
+  const cx = r ? r.left : e.clientX;
+  const cy = r ? r.bottom : e.clientY;
+  const x = Math.max(8, Math.min(cx, window.innerWidth - 220));
+  const y = Math.max(8, Math.min(cy, window.innerHeight - 160));
   contextMenu.style.left = x + "px";
   contextMenu.style.top = y + "px";
   contextMenu.classList.add("open");
@@ -1750,6 +1760,10 @@ const FarmBridge = {
   /* ---- button ---- */
   openFarm() {
     this.farmOpen = true;
+    // The game plays its own background music: park the dashboard music.
+    try {
+      MusicHub.suspendForGame();
+    } catch {}
     this.destroyFrame(); // Remove the viewing frame to keep an instance
     const overlay = document.getElementById("farm-overlay");
     if (overlay) overlay.hidden = false;
@@ -1763,6 +1777,9 @@ const FarmBridge = {
     const overlay = document.getElementById("farm-overlay");
     if (overlay) overlay.hidden = true;
     document.body.classList.remove("farm-playing");
+    try {
+      MusicHub.resumeAfterGame();
+    } catch {}
     const active = document.querySelector(".page.active");
     const page = active ? active.id.replace("page-", "") : "dashboard";
     this.ensureFrames(page);
@@ -1942,6 +1959,9 @@ const SpotifyWidget = {
         (EmbedController) => {
           this.controller = EmbedController;
           if (this.muted) this.controller.pause();
+          try {
+            MusicHub.bindSpotify(EmbedController);
+          } catch {}
         },
       );
     });
@@ -1992,6 +2012,9 @@ const SpotifyWidget = {
     this.saveActiveId();
     this.loadUri(pl.type, pl.spotifyId);
     this.render();
+    try {
+      MusicHub.refresh();
+    } catch {}
   },
 
   // Called by the navbar master-mute toggle (#sound-btn). This is a real
@@ -2216,6 +2239,286 @@ const SpotifyWidget = {
   },
 };
 SpotifyWidget.init();
+
+/* ═══════════════════════════════════════════════
+   MUSIC HUB — one switch on Home for the study music
+   · "Village tunes" = the game's own background tracks (a plain <audio>)
+   · "Spotify"       = the existing SpotifyWidget embed controller
+   Only one source plays at a time; choosing a source starts it (a click is
+   the user gesture browsers require, so nothing ever autoplays on load).
+   The choice, volume and track are remembered in localStorage.
+═══════════════════════════════════════════════ */
+const MusicHub = {
+  SOURCE_KEY: "fv_music_source",
+  VOLUME_KEY: "fv_music_volume",
+  TRACK_KEY: "fv_music_track",
+  TRACKS: [
+    { file: "Yellow Wheat.mp3", label: "Yellow Wheat" },
+    { file: "Sunlit Parcel Street.mp3", label: "Sunlit Parcel Street" },
+    { file: "Sunlit Parcel Street (1).mp3", label: "Sunlit Parcel St. 2" },
+    { file: "Early.mp3", label: "Early" },
+    { file: "New Wheat Season.mp3", label: "New Wheat Season" },
+    { file: "Noon.mp3", label: "Noon" },
+  ],
+  BASE: "../../Game chính - Copy/Music/",
+
+  els: {},
+  audio: null,
+  source: "off", // "off" | "village" | "spotify"
+  trackIdx: 0,
+  volume: 40,
+  spotifyPlaying: false,
+  _spotifyBound: false,
+  _pausedByMute: false,
+  _resumeAfterGame: null,
+
+  /* ---- persistence ---- */
+  read(key, fallback) {
+    try {
+      const v = localStorage.getItem(key);
+      return v === null ? fallback : v;
+    } catch {
+      return fallback;
+    }
+  },
+  write(key, value) {
+    try {
+      localStorage.setItem(key, String(value));
+    } catch {}
+  },
+
+  /* ---- state ---- */
+  get playing() {
+    if (this.source === "village") return !!this.audio && !this.audio.paused;
+    if (this.source === "spotify") return this.spotifyPlaying;
+    return false;
+  },
+
+  /* ---- village tunes (HTML audio) ---- */
+  trackSrc() {
+    return encodeURI(this.BASE + this.TRACKS[this.trackIdx].file);
+  },
+  loadTrack(idx) {
+    const n = this.TRACKS.length;
+    this.trackIdx = ((idx % n) + n) % n;
+    this.write(this.TRACK_KEY, this.trackIdx);
+    this.audio.src = this.trackSrc();
+  },
+  playVillage() {
+    if (!this.audio.src || !this.audio.src.includes("Music")) this.loadTrack(this.trackIdx);
+    this.audio.volume = this.volume / 100;
+    this.audio.play().catch(() => {
+      showToast("Couldn't play the village tunes (offline?)");
+      this.refresh();
+    });
+  },
+
+  /* ---- Spotify bridge ---- */
+  bindSpotify(controller) {
+    if (this._spotifyBound || !controller) return;
+    this._spotifyBound = true;
+    controller.addListener("playback_update", (e) => {
+      const playing = !!(e && e.data && !e.data.isPaused);
+      this.spotifyPlaying = playing;
+      // Pressing play inside the Spotify drawer means "I want Spotify now".
+      if (playing && this.source !== "spotify") {
+        this.pauseVillage();
+        this.source = "spotify";
+        this.write(this.SOURCE_KEY, this.source);
+      }
+      this.refresh();
+    });
+    this.refresh();
+  },
+  pauseVillage() {
+    if (this.audio) this.audio.pause();
+  },
+  pauseSpotify() {
+    this.spotifyPlaying = false;
+    if (SpotifyWidget.controller) SpotifyWidget.controller.pause();
+  },
+
+  /* ---- actions ---- */
+  setSource(next) {
+    if (next === this.source && next !== "off") return;
+    if (next !== "off" && masterMuted) {
+      showToast("All sound is muted. Use the speaker button in the top bar.");
+      return;
+    }
+    if (next === "spotify" && !SpotifyWidget.controller) {
+      showToast("Spotify is still loading, or you are offline.");
+      return;
+    }
+    // Stop whatever was playing, then start the new source.
+    if (next !== "village") this.pauseVillage();
+    if (next !== "spotify") {
+      SpotifyWidget.muted = true; // so a later loadUri() stays paused
+      this.pauseSpotify();
+    }
+    this.source = next;
+    this.write(this.SOURCE_KEY, next);
+    if (next === "village") this.playVillage();
+    if (next === "spotify") {
+      SpotifyWidget.muted = false;
+      SpotifyWidget.controller.resume();
+    }
+    this.refresh();
+  },
+  toggle() {
+    if (this.source === "off") return;
+    if (masterMuted) {
+      showToast("All sound is muted. Use the speaker button in the top bar.");
+      return;
+    }
+    if (this.source === "village") {
+      if (this.audio.paused) this.playVillage();
+      else this.audio.pause();
+    } else if (SpotifyWidget.controller) {
+      SpotifyWidget.muted = false;
+      SpotifyWidget.controller.togglePlay();
+    }
+    this.refresh();
+  },
+  step(dir) {
+    if (this.source !== "village") return;
+    const wasPlaying = !this.audio.paused;
+    this.loadTrack(this.trackIdx + dir);
+    if (wasPlaying || !masterMuted) this.playVillage();
+    this.refresh();
+  },
+
+  // Navbar master mute: pauses the active source, resumes it on un-mute.
+  applyMute() {
+    if (masterMuted) {
+      if (this.source === "village" && !this.audio.paused) {
+        this._pausedByMute = true;
+        this.audio.pause();
+      } else if (this.source === "spotify" && this.spotifyPlaying) {
+        this._pausedByMute = true;
+        SpotifyWidget.setMuted(true);
+      }
+    } else if (this._pausedByMute) {
+      this._pausedByMute = false;
+      if (this.source === "village") this.playVillage();
+      else if (this.source === "spotify") SpotifyWidget.setMuted(false);
+    }
+    if (this.source !== "spotify") SpotifyWidget.muted = true;
+    this.refresh();
+  },
+
+  // The farm game plays its own tracks: park ours while it is open.
+  suspendForGame() {
+    this._resumeAfterGame = this.playing ? this.source : null;
+    this.pauseVillage();
+    if (this.source === "spotify" && this.spotifyPlaying) {
+      SpotifyWidget.setMuted(true);
+    }
+    this.refresh();
+  },
+  resumeAfterGame() {
+    const was = this._resumeAfterGame;
+    this._resumeAfterGame = null;
+    if (!was || masterMuted) return;
+    if (was === "village") this.playVillage();
+    else if (was === "spotify") SpotifyWidget.setMuted(false);
+    this.refresh();
+  },
+
+  /* ---- view ---- */
+  refresh() {
+    const el = this.els;
+    if (!el.section) return;
+    const src = this.source;
+    const playing = this.playing;
+    el.section.dataset.source = src;
+    el.section.classList.toggle("is-playing", playing);
+    el.sources.forEach((b) => {
+      const on = b.dataset.source === src;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-checked", on ? "true" : "false");
+    });
+
+    let title = "Music is off";
+    let sub = "Pick a source to start";
+    if (src === "village") {
+      title = this.TRACKS[this.trackIdx].label;
+      sub = playing ? "Village tunes · playing" : "Village tunes · paused";
+    } else if (src === "spotify") {
+      const pl = SpotifyWidget.playlists.find((p) => p.id === SpotifyWidget.activeId);
+      title = pl ? pl.title : "No playlist chosen";
+      sub = playing ? "Spotify · playing" : "Spotify · press play";
+    }
+    el.title.textContent = title;
+    el.sub.textContent = sub;
+
+    el.toggle.disabled = src === "off";
+    el.toggle.setAttribute("aria-label", playing ? "Pause" : "Play");
+    el.toggle.classList.toggle("is-playing", playing);
+    el.prev.disabled = el.next.disabled = src !== "village";
+  },
+
+  init() {
+    const section = document.getElementById("music-section");
+    if (!section) return;
+    this.els = {
+      section,
+      sources: Array.from(section.querySelectorAll(".music-src")),
+      title: document.getElementById("music-now-title"),
+      sub: document.getElementById("music-now-sub"),
+      toggle: document.getElementById("music-toggle"),
+      prev: document.getElementById("music-prev"),
+      next: document.getElementById("music-next"),
+      volume: document.getElementById("music-volume"),
+      pick: document.getElementById("music-pick"),
+    };
+
+    this.audio = document.createElement("audio");
+    this.audio.preload = "none";
+    this.audio.addEventListener("ended", () => this.step(1));
+    this.audio.addEventListener("play", () => this.refresh());
+    this.audio.addEventListener("pause", () => this.refresh());
+    this.audio.addEventListener("error", () => {
+      if (this.source !== "village" || !this.audio.src) return;
+      showToast("Couldn't load that track (offline?)");
+      this.refresh();
+    });
+
+    const savedSource = this.read(this.SOURCE_KEY, "off");
+    this.source = ["village", "spotify"].includes(savedSource) ? savedSource : "off";
+    const savedTrack = parseInt(this.read(this.TRACK_KEY, "0"), 10);
+    this.trackIdx = savedTrack >= 0 && savedTrack < this.TRACKS.length ? savedTrack : 0;
+    const savedVol = parseInt(this.read(this.VOLUME_KEY, "40"), 10);
+    this.volume = savedVol >= 0 && savedVol <= 100 ? savedVol : 40;
+    this.els.volume.value = this.volume;
+    this.audio.volume = this.volume / 100;
+    // Nothing autoplays: a restored "spotify" source only becomes audible after play.
+    if (this.source !== "spotify") SpotifyWidget.muted = true;
+
+    this.els.sources.forEach((b) =>
+      b.addEventListener("click", () => this.setSource(b.dataset.source)),
+    );
+    this.els.toggle.addEventListener("click", () => this.toggle());
+    this.els.prev.addEventListener("click", () => this.step(-1));
+    this.els.next.addEventListener("click", () => this.step(1));
+    this.els.pick.addEventListener("click", () => SpotifyWidget.open());
+    this.els.volume.addEventListener("input", () => {
+      this.volume = parseInt(this.els.volume.value, 10);
+      this.audio.volume = this.volume / 100;
+      this.write(this.VOLUME_KEY, this.volume);
+    });
+
+    // Lock-screen / media-key controls for the village tunes.
+    if ("mediaSession" in navigator) {
+      try {
+        navigator.mediaSession.setActionHandler("previoustrack", () => this.step(-1));
+        navigator.mediaSession.setActionHandler("nexttrack", () => this.step(1));
+      } catch {}
+    }
+    this.bindSpotify(SpotifyWidget.controller);
+    this.refresh();
+  },
+};
+MusicHub.init();
 
 /* ═══════════════════════════════════════════════
    QUICK NOTES — fullscreen splash (first visit of the browser session)

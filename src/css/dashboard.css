@@ -4460,10 +4460,11 @@ body:has(#page-farm.active) .app-main {
 /* ═════════ Layout: the cards rest on the grass, overlapping the banner ═════════ */
 #page-dashboard .dashboard-grid {
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  grid-template-rows: 1fr auto auto;
+  grid-template-rows: 1fr auto auto auto;
   grid-template-areas:
     "timer tasks"
     "timer stats"
+    "music music"
     "village village";
   gap: 64px 48px;
   align-items: stretch;
@@ -5254,6 +5255,7 @@ body:has(#page-farm.active) .app-main {
       "timer"
       "tasks"
       "stats"
+      "music"
       "village";
     gap: 64px;
     margin-top: -44px;
@@ -7160,3 +7162,406 @@ body:has(#page-farm.active) .app-main {
 
 /* 44px touch target for the photo button */
 #page-profile .avatar-upload-btn { min-height: 44px; font-size: 12px; }
+
+/* ═════════ TASK OPTIONS: always reachable (also for done tasks) + wooden menu ═════════ */
+#page-dashboard .task-options-btn {
+  opacity: 1;
+  width: 40px;
+  height: 36px;
+  margin-left: auto;
+  border-radius: 0;
+  background: var(--panel-2);
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow:
+    0 -2px 0 0 #d9ccab,
+    -2px 0 0 0 #d9ccab,
+    2px 0 0 0 #d9ccab,
+    0 2px 0 0 #d9ccab;
+}
+
+#page-dashboard .task-options-btn:hover,
+#page-dashboard .task-options-btn:focus-visible {
+  background: #fffdf6;
+  color: var(--sage-deep);
+}
+
+#page-dashboard .task-options-btn:active {
+  transform: translateY(2px);
+}
+
+#page-dashboard .task-item.is-active .task-active-badge {
+  margin-left: auto;
+}
+
+#page-dashboard .task-item.is-active .task-options-btn {
+  margin-left: 0;
+}
+
+.context-menu {
+  background: var(--paper, #fdf8ea);
+  border: 0;
+  border-radius: 0;
+  box-shadow:
+    0 -3px 0 0 var(--wood-dark, #7a6450),
+    0 3px 0 0 var(--wood-dark, #7a6450),
+    -3px 0 0 0 var(--wood-dark, #7a6450),
+    3px 0 0 0 var(--wood-dark, #7a6450),
+    0 8px 0 0 rgba(63, 54, 45, 0.25);
+}
+
+.context-menu .ctx-item {
+  min-height: 44px;
+  font-family: var(--font-body, "Nunito", sans-serif);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--ink, #3f362d);
+  border-radius: 0;
+}
+
+.context-menu .ctx-item:hover,
+.context-menu .ctx-item:focus-visible {
+  background: #e6f0d8;
+}
+
+.context-menu .ctx-item.ctx-danger {
+  color: #a4443b;
+}
+
+.context-menu .ctx-item.ctx-danger:hover,
+.context-menu .ctx-item.ctx-danger:focus-visible {
+  background: #f6dcd6;
+}
+
+/* ═════════ MUSIC: one switch for village tunes / Spotify (Home) ═════════ */
+#page-dashboard .music-card {
+  grid-area: music;
+  padding: 40px 28px 22px;
+}
+
+#page-dashboard .music-card .card-header {
+  margin-bottom: 0;
+  min-height: 0;
+}
+
+#page-dashboard .music-body {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+}
+
+/* source switch: three wooden plates, the chosen one is lit */
+#page-dashboard .music-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+#page-dashboard .music-src {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  background: var(--panel-2);
+  border: 0;
+  border-radius: 0;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow:
+    0 -2px 0 0 var(--edge),
+    -2px 0 0 0 var(--edge),
+    2px 0 0 0 var(--edge),
+    0 4px 0 0 var(--edge);
+  transition: background-color 0.15s ease, color 0.15s ease,
+    transform 0.16s var(--ease-out), box-shadow 0.16s var(--ease-out);
+}
+
+#page-dashboard .music-src svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+#page-dashboard .music-src.active {
+  background: var(--sage-deep);
+  color: #fff;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+  box-shadow:
+    0 -2px 0 0 #27503f,
+    -2px 0 0 0 #27503f,
+    2px 0 0 0 #27503f,
+    0 4px 0 0 #27503f,
+    inset 0 2px 0 0 rgba(255, 255, 255, 0.28);
+}
+
+#page-dashboard .music-src:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 -2px 0 0 var(--edge),
+    -2px 0 0 0 var(--edge),
+    2px 0 0 0 var(--edge),
+    0 2px 0 0 var(--edge);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #page-dashboard .music-src:not(.active):hover {
+    background: var(--paper);
+  }
+}
+
+#page-dashboard .music-src:focus-visible,
+#page-dashboard .music-btn:focus-visible,
+#page-dashboard .music-pick:focus-visible {
+  outline: 3px solid var(--sage-deep);
+  outline-offset: 3px;
+}
+
+/* now playing: a paper slip with a four-bar equaliser */
+#page-dashboard .music-now {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 8px 14px;
+  background: var(--paper);
+  box-shadow:
+    0 -2px 0 0 #d9ccab,
+    -2px 0 0 0 #d9ccab,
+    2px 0 0 0 #d9ccab,
+    0 3px 0 0 #d9ccab;
+}
+
+#page-dashboard .music-now-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+#page-dashboard .music-now-title {
+  font-size: 0.9375rem;
+  font-weight: 800;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#page-dashboard .music-now-sub {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+#page-dashboard .music-eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  width: 24px;
+  height: 20px;
+  flex: none;
+}
+
+#page-dashboard .music-eq i {
+  display: block;
+  width: 4px;
+  height: 4px;
+  background: var(--wood);
+  transition: background-color 0.2s ease;
+}
+
+#page-dashboard .music-card.is-playing .music-eq i {
+  background: var(--sage-deep);
+  animation: music-eq 0.9s steps(5, end) infinite;
+}
+
+#page-dashboard .music-card.is-playing .music-eq i:nth-child(2) { animation-delay: -0.3s; animation-duration: 0.7s; }
+#page-dashboard .music-card.is-playing .music-eq i:nth-child(3) { animation-delay: -0.6s; animation-duration: 1.1s; }
+#page-dashboard .music-card.is-playing .music-eq i:nth-child(4) { animation-delay: -0.15s; animation-duration: 0.8s; }
+
+@keyframes music-eq {
+  0%, 100% { height: 4px; }
+  50% { height: 20px; }
+}
+
+/* transport: prev / play-pause / next */
+#page-dashboard .music-transport {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#page-dashboard .music-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--panel-2);
+  color: var(--ink);
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  box-shadow:
+    0 -2px 0 0 var(--edge),
+    -2px 0 0 0 var(--edge),
+    2px 0 0 0 var(--edge),
+    0 4px 0 0 var(--edge);
+  transition: transform 0.16s var(--ease-out), box-shadow 0.16s var(--ease-out),
+    background-color 0.15s ease;
+}
+
+#page-dashboard .music-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+#page-dashboard .music-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    0 -2px 0 0 var(--edge),
+    -2px 0 0 0 var(--edge),
+    2px 0 0 0 var(--edge),
+    0 2px 0 0 var(--edge);
+}
+
+#page-dashboard .music-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+#page-dashboard .music-btn-main {
+  width: 52px;
+  background: var(--sage-deep);
+  color: #fff;
+  box-shadow:
+    0 -2px 0 0 #27503f,
+    -2px 0 0 0 #27503f,
+    2px 0 0 0 #27503f,
+    0 4px 0 0 #27503f,
+    inset 0 2px 0 0 rgba(255, 255, 255, 0.28);
+}
+
+#page-dashboard .music-btn-main:disabled {
+  background: var(--panel-2);
+  color: var(--ink-soft);
+}
+
+#page-dashboard .music-btn-main .music-ic-pause { display: none; }
+#page-dashboard .music-btn-main.is-playing .music-ic-pause { display: block; }
+#page-dashboard .music-btn-main.is-playing .music-ic-play { display: none; }
+
+/* volume (village tunes only) */
+#page-dashboard .music-vol {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 170px;
+  color: var(--ink);
+}
+
+#page-dashboard .music-vol svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+#page-dashboard .music-vol .volume-slider {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 44px;
+  background: transparent;
+  box-shadow: none;
+}
+
+#page-dashboard .music-vol .volume-slider::-webkit-slider-runnable-track {
+  height: 10px;
+  background: var(--panel-2);
+  box-shadow:
+    inset 0 3px 0 0 rgba(77, 63, 51, 0.28),
+    0 -3px 0 0 var(--wood),
+    0 3px 0 0 var(--wood),
+    -3px 0 0 0 var(--wood),
+    3px 0 0 0 var(--wood);
+}
+
+#page-dashboard .music-vol .volume-slider::-moz-range-track {
+  height: 10px;
+  background: var(--panel-2);
+  box-shadow:
+    inset 0 3px 0 0 rgba(77, 63, 51, 0.28),
+    0 -3px 0 0 var(--wood),
+    0 3px 0 0 var(--wood),
+    -3px 0 0 0 var(--wood),
+    3px 0 0 0 var(--wood);
+}
+
+#page-dashboard .music-vol .volume-slider::-webkit-slider-thumb {
+  margin-top: -6px;
+}
+
+#page-dashboard .music-vol .volume-slider:focus-visible {
+  outline: 3px solid var(--sage-deep);
+  outline-offset: 2px;
+}
+
+/* Spotify: its own player holds the volume and track controls */
+#page-dashboard .music-pick {
+  display: none;
+  min-height: 44px;
+  padding: 8px 16px;
+  background: var(--panel-2);
+  color: var(--ink);
+  border: 0;
+  border-radius: 0;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow:
+    0 -2px 0 0 var(--edge),
+    -2px 0 0 0 var(--edge),
+    2px 0 0 0 var(--edge),
+    0 4px 0 0 var(--edge);
+}
+
+#page-dashboard .music-card[data-source="spotify"] .music-pick { display: inline-flex; align-items: center; }
+#page-dashboard .music-card[data-source="spotify"] .music-vol,
+#page-dashboard .music-card[data-source="spotify"] #music-prev,
+#page-dashboard .music-card[data-source="spotify"] #music-next,
+#page-dashboard .music-card[data-source="off"] .music-vol,
+#page-dashboard .music-card[data-source="off"] #music-prev,
+#page-dashboard .music-card[data-source="off"] #music-next { display: none; }
+
+#page-dashboard .music-hint {
+  margin: 14px 0 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 900px) {
+  #page-dashboard .music-body { gap: 16px; }
+  #page-dashboard .music-now { flex-basis: 100%; order: 3; }
+  #page-dashboard .music-sources { width: 100%; }
+}
+
+@media (max-width: 600px) {
+  #page-dashboard .music-card { padding: 44px 18px 20px; }
+  #page-dashboard .music-src { flex: 1 1 auto; justify-content: center; }
+  #page-dashboard .music-vol { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #page-dashboard .music-card.is-playing .music-eq i { animation: none; height: 12px; }
+}

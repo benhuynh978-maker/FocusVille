@@ -4,7 +4,7 @@
    Bump CACHE_VERSION whenever you update files to force a refresh.
    ============================================================ */
 
-const CACHE_VERSION = "focusville-v48";
+const CACHE_VERSION = "focusville-v50";
 const CACHE_NAME = `${CACHE_VERSION}`;
 
 /* App shell: files REQUIRED for the site to run offline.
