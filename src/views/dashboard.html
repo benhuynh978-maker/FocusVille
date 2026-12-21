@@ -235,113 +235,56 @@
   <main class="app-main">
     <!-- ══════ PAGE: DASHBOARD ══════ -->
     <div class="page active" id="page-dashboard">
+      <h1 class="pv-sr-only">FocusVille – Home</h1>
+      <!-- Pixel Valley banner: decorative scene, drifts slowly (see DESIGN.md) -->
+      <div class="pv-banner" aria-hidden="true">
+        <span class="pv-cloud pv-cloud-1"><svg viewBox="0 0 24 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fbf9f2" d="M8 0h4v1h-4zM6 1h8v1h-8zM5 2h10v1h-10zM17 2h4v1h-4zM2 3h21v1h-21zM1 4h23v1h-23zM0 5h24v1h-24z"/><path fill="#d6e2e6" d="M1 6h22v1h-22z"/></svg></span>
+        <span class="pv-cloud pv-cloud-2"><svg viewBox="0 0 24 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fbf9f2" d="M8 0h4v1h-4zM6 1h8v1h-8zM5 2h10v1h-10zM17 2h4v1h-4zM2 3h21v1h-21zM1 4h23v1h-23zM0 5h24v1h-24z"/><path fill="#d6e2e6" d="M1 6h22v1h-22z"/></svg></span>
+      </div>
+      <!-- Butterflies over the meadow margins (ambient, hidden on narrow screens / reduced motion) -->
+      <div class="pv-flutter" aria-hidden="true">
+        <span class="pv-bfly pv-bfly-1" style="color:#e8b84a"><svg viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1H0zM5 0h2v1H5zM0 1h3v1H0zM4 1h3v1H4zM1 2h2v1H1zM4 2h2v1H4zM2 3h1v1H2zM4 3h1v1H4z"/><path fill="#6b5648" d="M3 0h1v4H3z"/></svg></span>
+        <span class="pv-bfly pv-bfly-2" style="color:#e59ab4"><svg viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1H0zM5 0h2v1H5zM0 1h3v1H0zM4 1h3v1H4zM1 2h2v1H1zM4 2h2v1H4zM2 3h1v1H2zM4 3h1v1H4z"/><path fill="#6b5648" d="M3 0h1v4H3z"/></svg></span>
+        <span class="pv-bfly pv-bfly-3" style="color:#86aedc"><svg viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1H0zM5 0h2v1H5zM0 1h3v1H0zM4 1h3v1H4zM1 2h2v1H1zM4 2h2v1H4zM2 3h1v1H2zM4 3h1v1H4z"/><path fill="#6b5648" d="M3 0h1v4H3z"/></svg></span>
+        <span class="pv-ffly pv-ffly-1" style="left:4%;top:calc(var(--pv-banner-h) + 300px);animation-delay:0s,0s"></span>
+        <span class="pv-ffly pv-ffly-2" style="left:93%;top:calc(var(--pv-banner-h) + 360px);animation-delay:-2.3s,-0.7s"></span>
+        <span class="pv-ffly pv-ffly-3" style="left:6%;top:calc(var(--pv-banner-h) + 520px);animation-delay:-4.6s,-1.4s"></span>
+        <span class="pv-ffly pv-ffly-1" style="left:96%;top:calc(var(--pv-banner-h) + 650px);animation-delay:-6.9s,-2.1s"></span>
+        <span class="pv-ffly pv-ffly-2" style="left:3%;top:calc(var(--pv-banner-h) + 840px);animation-delay:-9.2s,-2.8s"></span>
+        <span class="pv-ffly pv-ffly-3" style="left:94%;top:calc(var(--pv-banner-h) + 900px);animation-delay:-11.5s,-3.5s"></span>
+        <span class="pv-ffly pv-ffly-2" style="left:7%;top:calc(var(--pv-banner-h) + 1020px);animation-delay:-13.8s,-4.2s"></span>
+        <span class="pv-ffly pv-ffly-1" style="left:95%;top:calc(var(--pv-banner-h) + 1130px);animation-delay:-16.1s,-4.9s"></span>
+      </div>
+      <!-- Bridge lanterns glow after dark (positions follow the scene image, see CSS) -->
+      <div class="pv-lamps" aria-hidden="true"><span class="pv-lamp" style="--lx:48;--ly:770"></span><span class="pv-lamp" style="--lx:144;--ly:770"></span></div>
       <div class="dashboard-grid">
-        <!-- ── QUICK STATS ── -->
-        <section class="dash-card quick-stats-card" id="quick-stats-section">
-          <div class="card-header">
-            <h2 class="card-title">Today</h2>
-          </div>
-          <div class="quick-stats-grid">
-            <div class="q-stat">
-              <span class="q-stat-icon">⏱️</span>
-              <div>
-                <span class="q-stat-value" id="qs-focus-time">0m</span>
-                <span class="q-stat-label">Focus Time</span>
-              </div>
-            </div>
-            <div class="q-stat">
-              <span class="q-stat-icon">🍅</span>
-              <div>
-                <span class="q-stat-value" id="qs-pomodoros">0</span>
-                <span class="q-stat-label">Pomodoros</span>
-              </div>
-            </div>
-            <div class="q-stat">
-              <span class="q-stat-icon">✅</span>
-              <div>
-                <span class="q-stat-value" id="qs-tasks">0</span>
-                <span class="q-stat-label">Tasks Done</span>
-              </div>
-            </div>
-            <div class="q-stat">
-              <span class="q-stat-icon">🔥</span>
-              <div>
-                <span class="q-stat-value" id="qs-streak">0</span>
-                <span class="q-stat-label">Day Streak</span>
-              </div>
-            </div>
-          </div>
-          <!-- [Req7] Pixel village at the foot of the Today tab — as rich as farm/analytics, changing by phase -->
-          <svg class="deco-band-chart home-village" viewBox="0 0 480 64" preserveAspectRatio="xMidYMax slice"
-            shape-rendering="crispEdges" aria-hidden="true">
-            <rect x="0" y="42" width="480" height="22" fill="#8bbf75" />
-            <rect x="0" y="42" width="480" height="5" fill="#a7cf8e" />
-            <rect x="0" y="60" width="480" height="4" fill="#6fa45c" />
-            <use href="#px-pine" x="14" y="8" />
-            <use href="#px-tree" x="48" y="12" />
-            <use href="#px-bush" x="92" y="30" />
-            <use href="#px-tree" x="150" y="12" />
-            <use href="#px-pine" x="196" y="8" />
-            <use href="#px-bush" x="240" y="30" />
-            <use href="#px-tree" x="286" y="12" />
-            <use href="#px-pine" x="340" y="8" />
-            <use href="#px-tree" x="392" y="12" />
-            <use href="#px-bush" x="440" y="30" />
-            <use href="#px-fence" x="116" y="30" />
-            <use href="#px-fence" x="320" y="30" />
-            <use href="#px-flower-p" x="74" y="34" />
-            <use href="#px-flower-y" x="178" y="34" />
-            <use href="#px-flower-p" x="268" y="34" />
-            <use href="#px-mush" x="424" y="34" />
-          </svg>
-        </section>
-
         <!-- ── POMODORO TIMER ── -->
-        <section class="dash-card timer-card" id="timer-section">
-          <!-- [Req7] Home sky block — zoom in & add clouds for clarity, change by phase -->
-          <div class="deco-sky-mini" aria-hidden="true">
-            <svg class="deco-celestial" viewBox="0 0 26 26">
-              <use href="#px-cel-noon" />
-            </svg>
-            <svg class="mini-cloud a" viewBox="0 0 40 16">
-              <use href="#px-cloud" />
-            </svg>
-            <svg class="mini-cloud b" viewBox="0 0 40 16">
-              <use href="#px-cloud" />
-            </svg>
-            <svg class="mini-cloud c" viewBox="0 0 40 16">
-              <use href="#px-cloud" />
-            </svg>
-          </div>
+        <section class="dash-card timer-card" id="timer-section" aria-labelledby="timer-title">
           <div class="card-header">
-            <span class="pixel-logo small">FV</span>
-            <h2 class="card-title">Focus Timer</h2>
+            <h2 class="card-title" id="timer-title">Focus timer</h2>
           </div>
 
-          <!-- Mode selector — segmented pixel tabs -->
-          <div class="mode-selector mode-seg-wrap" id="mode-selector" role="tablist">
+          <!-- Mode selector -->
+          <div class="mode-selector mode-seg-wrap" id="mode-selector" role="tablist" aria-label="Timer mode">
             <button class="mode-option mode-seg active" data-mode="pomodoro" role="tab">
-              <span class="mode-seg-ic">🍅</span>
               <span class="mode-seg-label">Pomodoro</span>
             </button>
             <button class="mode-option mode-seg" data-mode="short" role="tab">
-              <span class="mode-seg-ic">☕</span>
-              <span class="mode-seg-label">Short</span>
+              <span class="mode-seg-label">Short break</span>
             </button>
             <button class="mode-option mode-seg" data-mode="long" role="tab">
-              <span class="mode-seg-ic">🌿</span>
-              <span class="mode-seg-label">Long</span>
+              <span class="mode-seg-label">Long break</span>
             </button>
           </div>
 
           <!-- Progress ring -->
           <div class="timer-ring-wrap">
-            <svg class="timer-ring" viewBox="0 0 220 220" id="timer-svg">
+            <svg class="timer-ring" viewBox="0 0 220 220" id="timer-svg" aria-hidden="true">
               <circle class="ring-bg" cx="110" cy="110" r="96" />
               <circle class="ring-progress" cx="110" cy="110" r="96" id="ring-progress" />
             </svg>
             <div class="timer-display">
-              <div class="timer-digits" id="timer-display">25:00</div>
+              <div class="timer-digits" id="timer-display" role="timer">25:00</div>
               <div class="timer-session-label" id="session-label">
                 Session 1
               </div>
@@ -350,25 +293,25 @@
 
           <!-- Active task -->
           <div class="active-task-wrap" id="active-task-wrap">
-            <span class="active-task-label">Working on:</span>
+            <span class="active-task-label">Working on</span>
             <span class="active-task-name" id="active-task-name">— No task selected —</span>
           </div>
 
           <!-- Timer controls -->
           <div class="timer-controls">
-            <button class="timer-btn reset-btn" id="reset-btn" title="Reset">
-              ↺
+            <button class="timer-btn reset-btn" id="reset-btn" title="Reset" aria-label="Reset timer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8" /><path d="M4 4v4.5h4.5" /></svg>
             </button>
             <button class="timer-btn start-btn pixel-btn" id="start-btn">
               <span id="start-btn-label">Start</span>
             </button>
-            <button class="timer-btn skip-btn" id="skip-btn" title="Skip">
-              ⏭
+            <button class="timer-btn skip-btn" id="skip-btn" title="Skip" aria-label="Skip to next phase">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5l9 7-9 7z" /><path d="M18 5v14" /></svg>
             </button>
           </div>
 
           <!-- Session dots -->
-          <div class="session-dots" id="session-dots">
+          <div class="session-dots" id="session-dots" aria-hidden="true">
             <span class="s-dot filled" id="dot-0"></span>
             <span class="s-dot" id="dot-1"></span>
             <span class="s-dot" id="dot-2"></span>
@@ -377,32 +320,16 @@
 
           <!-- Time-crystal reward -->
           <div class="timer-crystal" id="timer-crystal" title="Each minute of focus gives +1 crystal for the farm">
-            ⏳ <b id="timer-crystal-count">0</b>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l4 6-9 12L3 9z" /><path d="M3 9h18" /></svg>
+            <b id="timer-crystal-count">0</b>
             <span class="timer-crystal-label">time crystals</span>
           </div>
-
-          <!-- pixel meadow (decorative) -->
-          <svg class="deco-band" viewBox="0 0 320 56" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges"
-            aria-hidden="true">
-            <rect x="0" y="38" width="320" height="18" fill="#8bbf75" />
-            <rect x="0" y="38" width="320" height="4" fill="#a7cf8e" />
-            <rect x="0" y="52" width="320" height="4" fill="#6fa45c" />
-            <use href="#px-pine" x="10" y="4" />
-            <use href="#px-tree" x="42" y="8" />
-            <use href="#px-bush" x="92" y="26" />
-            <use href="#px-flower-y" x="128" y="28" />
-            <use href="#px-flower-p" x="146" y="28" />
-            <use href="#px-flower-y" x="206" y="28" />
-            <use href="#px-bush" x="238" y="26" />
-            <use href="#px-tree" x="276" y="8" />
-            <use href="#px-flower-p" x="306" y="28" />
-          </svg>
         </section>
 
         <!-- ── TASK LIST ── -->
-        <section class="dash-card tasks-card" id="tasks-section">
+        <section class="dash-card tasks-card" id="tasks-section" aria-labelledby="tasks-title">
           <div class="card-header">
-            <h2 class="card-title">Task List</h2>
+            <h2 class="card-title" id="tasks-title">Tasks</h2>
             <span class="task-count-badge" id="task-count">0 tasks</span>
           </div>
 
@@ -411,46 +338,68 @@
           </ul>
 
           <button class="add-task-btn" id="add-task-btn">
-            <span class="add-icon">＋</span>
-            <span>Add Task</span>
+            <span class="add-icon" aria-hidden="true"><svg viewBox="0 0 7 7" shape-rendering="crispEdges" focusable="false"><path fill="currentColor" d="M3 0h1v7H3zM0 3h7v1H0z"/></svg></span>
+            <span>Add task</span>
           </button>
+        </section>
 
-          <!-- pixel garden (decorative) -->
-          <svg class="deco-band" viewBox="0 0 320 52" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges"
-            aria-hidden="true">
-            <rect x="0" y="34" width="320" height="18" fill="#8bbf75" />
-            <rect x="0" y="34" width="320" height="4" fill="#a7cf8e" />
-            <rect x="0" y="48" width="320" height="4" fill="#6fa45c" />
-            <use href="#px-bush" x="16" y="22" />
-            <use href="#px-flower-p" x="52" y="24" />
-            <use href="#px-flower-y" x="70" y="24" />
-            <use href="#px-mush" x="120" y="25" />
-            <use href="#px-flower-y" x="160" y="24" />
-            <use href="#px-tree" x="196" y="4" />
-            <use href="#px-flower-p" x="240" y="24" />
-            <use href="#px-bush" x="274" y="22" />
-            <use href="#px-flower-y" x="306" y="24" />
-          </svg>
+        <!-- ── QUICK STATS ── -->
+        <section class="dash-card quick-stats-card" id="quick-stats-section" aria-labelledby="today-title">
+          <div class="card-header">
+            <h2 class="card-title" id="today-title">Today</h2>
+          </div>
+          <div class="quick-stats-grid">
+            <div class="q-stat">
+              <span class="q-stat-icon" aria-hidden="true"><svg viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="#5f5346" d="M3 0h6v1h-6zM2 1h1v1h-1zM9 1h1v1h-1zM1 2h1v1h-1zM10 2h1v1h-1zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM2 9h1v1h-1zM9 9h1v1h-1zM3 10h6v1h-6z"/><path fill="#fffaf0" d="M3 1h6v1h-6zM2 2h4v1h-4zM7 2h3v1h-3zM1 3h5v1h-5zM7 3h4v1h-4zM1 4h5v1h-5zM7 4h4v1h-4zM1 5h5v1h-5zM9 5h2v1h-2zM1 6h10v1h-10zM1 7h10v1h-10zM2 8h8v1h-8zM3 9h6v1h-6z"/><path fill="#c4756b" d="M6 2h1v1h-1zM6 3h1v1h-1zM6 4h1v1h-1zM6 5h3v1h-3z"/></svg></span>
+              <div>
+                <span class="q-stat-value" id="qs-focus-time">0m</span>
+                <span class="q-stat-label">Focus time</span>
+              </div>
+            </div>
+            <div class="q-stat">
+              <span class="q-stat-icon" aria-hidden="true"><svg viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="#6a9d58" d="M5 0h2v1h-2zM3 1h6v1h-6zM5 2h2v1h-2z"/><path fill="#c4756b" d="M1 2h4v1h-4zM7 2h4v1h-4zM0 3h12v1h-12zM0 4h1v1h-1zM3 4h8v1h-8zM0 5h1v1h-1zM2 5h8v1h-8zM0 6h10v1h-10zM0 7h9v1h-9zM1 8h7v1h-7zM2 9h4v1h-4z"/><path fill="#f0b7ae" d="M1 4h2v1h-2zM1 5h1v1h-1z"/><path fill="#a85a52" d="M11 4h1v1h-1zM10 5h2v1h-2zM10 6h2v1h-2zM9 7h3v1h-3zM8 8h4v1h-4zM6 9h4v1h-4zM4 10h4v1h-4z"/></svg></span>
+              <div>
+                <span class="q-stat-value" id="qs-pomodoros">0</span>
+                <span class="q-stat-label">Pomodoros</span>
+              </div>
+            </div>
+            <div class="q-stat">
+              <span class="q-stat-icon" aria-hidden="true"><svg viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="#27503f" d="M0 0h12v1h-12zM0 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM11 2h1v1h-1zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"/><path fill="#7fb36a" d="M1 1h10v1h-10zM1 2h10v1h-10zM1 3h8v1h-8zM10 3h1v1h-1zM1 4h7v1h-7zM9 4h2v1h-2zM1 5h1v1h-1zM3 5h4v1h-4zM8 5h3v1h-3zM1 6h2v1h-2zM4 6h2v1h-2zM7 6h4v1h-4zM1 7h3v1h-3zM6 7h5v1h-5zM1 8h4v1h-4zM6 8h5v1h-5zM1 9h10v1h-10z"/><path fill="#fffaf0" d="M9 3h1v1h-1zM8 4h1v1h-1zM2 5h1v1h-1zM7 5h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1zM4 7h2v1h-2zM5 8h1v1h-1z"/></svg></span>
+              <div>
+                <span class="q-stat-value" id="qs-tasks">0</span>
+                <span class="q-stat-label">Tasks done</span>
+              </div>
+            </div>
+            <div class="q-stat">
+              <span class="q-stat-icon" aria-hidden="true"><svg viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="#c4756b" d="M5 0h2v1h-2zM4 1h4v1h-4zM3 2h6v1h-6zM2 3h3v1h-3zM7 3h3v1h-3zM2 4h2v1h-2zM8 4h2v1h-2zM1 5h2v1h-2zM9 5h2v1h-2zM1 6h2v1h-2zM9 6h2v1h-2zM1 7h2v1h-2zM9 7h2v1h-2zM1 8h2v1h-2zM9 8h2v1h-2zM2 9h2v1h-2zM9 9h1v1h-1zM3 10h6v1h-6z"/><path fill="#e0a24f" d="M5 3h2v1h-2zM4 4h4v1h-4zM3 5h6v1h-6zM3 6h2v1h-2zM7 6h2v1h-2zM3 7h1v1h-1zM8 7h1v1h-1zM3 8h1v1h-1zM8 8h1v1h-1zM4 9h1v1h-1zM8 9h1v1h-1z"/><path fill="#f1d98a" d="M5 6h2v1h-2zM4 7h4v1h-4zM4 8h4v1h-4zM5 9h3v1h-3z"/></svg></span>
+              <div>
+                <span class="q-stat-value" id="qs-streak">0</span>
+                <span class="q-stat-label">Day streak</span>
+              </div>
+            </div>
+          </div>
         </section>
 
         <!-- ── YOUR VILLAGE (watch while studying) ── -->
-        <section class="dash-card farm-live-card" id="farm-live-section">
+        <section class="dash-card farm-live-card" id="farm-live-section" aria-labelledby="village-title">
           <div class="card-header">
-            <h2 class="card-title">Your Village</h2>
-            <span class="farm-live-crystal">⏳ <b id="home-crystal-count">0</b></span>
+            <h2 class="card-title" id="village-title">Your village</h2>
+            <span class="farm-live-crystal">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l4 6-9 12L3 9z" /><path d="M3 9h18" /></svg>
+              <b id="home-crystal-count">0</b>
+            </span>
             <a href="#" class="farm-live-open" data-page="farm" id="home-open-farm">Open farm →</a>
           </div>
           <div class="farm-live-holder" id="farm-live-holder">
             <div class="farm-live-placeholder" id="farm-live-placeholder">
-              <span class="farm-live-emoji">🌱</span>
               <p>Study and watch your character chop trees and build houses.</p>
               <button class="farm-live-toggle pixel-btn" id="farm-live-toggle">
-                👀 Watch character work
+                Watch the character work
               </button>
             </div>
           </div>
           <p class="farm-live-hint" id="farm-live-hint">
-            Each minute of focus gives you ⏳ so your character keeps working.
+            Each minute of focus gives you time crystals so your character keeps working.
           </p>
         </section>
 
@@ -459,65 +408,21 @@
 
     <!-- ══════ PAGE: FARM ══════ -->
     <div class="page" id="page-farm">
-      <!-- Cover / landing -->
+      <!-- Cover / landing: village gate scene (banner + backdrop), wooden sign holds the lobby -->
+      <div class="pv-banner" aria-hidden="true"></div>
       <div class="farm-cover" id="farm-cover">
-        <!-- pixel village scene (decorative) -->
-        <div class="deco-clouds" aria-hidden="true">
-          <span class="deco-cloud c1"></span>
-          <span class="deco-cloud c2"></span>
-          <span class="deco-cloud c3"></span>
-        </div>
-        <svg class="deco-celestial lobby-cel" viewBox="0 0 26 26" aria-hidden="true">
-          <use href="#px-cel-noon" />
-        </svg>
-        <svg class="deco-village" viewBox="0 0 480 150" preserveAspectRatio="xMidYMax slice"
-          shape-rendering="crispEdges" aria-hidden="true">
-          <!-- ground -->
-          <rect x="0" y="112" width="480" height="38" fill="#8bbf75" />
-          <rect x="0" y="112" width="480" height="5" fill="#a7cf8e" />
-          <rect x="0" y="142" width="480" height="8" fill="#6fa45c" />
-          <!-- buildings & trees -->
-          <use href="#px-pine" x="8" y="78" />
-          <use href="#px-tree" x="34" y="82" />
-          <use href="#px-cottage-red" x="66" y="68" />
-          <use href="#px-bush" x="126" y="100" />
-          <use href="#px-windmill" x="156" y="50" />
-          <use href="#px-tree" x="214" y="82" />
-          <use href="#px-cottage-teal" x="248" y="68" />
-          <use href="#px-pine" x="312" y="78" />
-          <use href="#px-cottage-red" x="344" y="68" />
-          <use href="#px-tree" x="404" y="82" />
-          <use href="#px-pine" x="440" y="78" />
-          <use href="#px-bush" x="430" y="100" />
-          <!-- fence -->
-          <use href="#px-fence" x="0" y="100" />
-          <use href="#px-fence" x="40" y="100" />
-          <use href="#px-fence" x="80" y="100" />
-          <use href="#px-fence" x="280" y="100" />
-          <use href="#px-fence" x="320" y="100" />
-          <use href="#px-fence" x="360" y="100" />
-          <!-- flowers -->
-          <use href="#px-flower-p" x="22" y="104" />
-          <use href="#px-flower-y" x="116" y="104" />
-          <use href="#px-flower-p" x="200" y="104" />
-          <use href="#px-flower-y" x="300" y="104" />
-          <use href="#px-mush" x="390" y="104" />
-          <use href="#px-flower-p" x="462" y="104" />
-        </svg>
-
         <div class="farm-cover-panel">
-          <div class="farm-cover-badge">🌾 Pixel Farm</div>
           <h2 class="farm-cover-title pixel-text">Pastel Valley</h2>
           <p class="farm-cover-sub">
-            Use <b>⏳ Time crystals</b> earned by studying to chop trees
+            Use <b><svg class="fcc-gem fcc-gem--inline" viewBox="0 0 12 13" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="5" y="0" width="2" height="1" fill="#5a6fa8"/><rect x="4" y="1" width="1" height="1" fill="#5a6fa8"/><rect x="5" y="1" width="2" height="1" fill="#eef7fd"/><rect x="7" y="1" width="1" height="1" fill="#5a6fa8"/><rect x="3" y="2" width="1" height="1" fill="#5a6fa8"/><rect x="4" y="2" width="2" height="1" fill="#eef7fd"/><rect x="6" y="2" width="2" height="1" fill="#b4d6f0"/><rect x="8" y="2" width="1" height="1" fill="#5a6fa8"/><rect x="2" y="3" width="1" height="1" fill="#5a6fa8"/><rect x="3" y="3" width="2" height="1" fill="#eef7fd"/><rect x="5" y="3" width="3" height="1" fill="#b4d6f0"/><rect x="8" y="3" width="1" height="1" fill="#8ab0e0"/><rect x="9" y="3" width="1" height="1" fill="#5a6fa8"/><rect x="1" y="4" width="1" height="1" fill="#5a6fa8"/><rect x="2" y="4" width="2" height="1" fill="#eef7fd"/><rect x="4" y="4" width="4" height="1" fill="#b4d6f0"/><rect x="8" y="4" width="2" height="1" fill="#8ab0e0"/><rect x="10" y="4" width="1" height="1" fill="#5a6fa8"/><rect x="1" y="5" width="1" height="1" fill="#5a6fa8"/><rect x="2" y="5" width="1" height="1" fill="#eef7fd"/><rect x="3" y="5" width="5" height="1" fill="#b4d6f0"/><rect x="8" y="5" width="2" height="1" fill="#8ab0e0"/><rect x="10" y="5" width="1" height="1" fill="#5a6fa8"/><rect x="1" y="6" width="1" height="1" fill="#5a6fa8"/><rect x="2" y="6" width="1" height="1" fill="#eef7fd"/><rect x="3" y="6" width="5" height="1" fill="#b4d6f0"/><rect x="8" y="6" width="1" height="1" fill="#8ab0e0"/><rect x="9" y="6" width="1" height="1" fill="#6a86c4"/><rect x="10" y="6" width="1" height="1" fill="#5a6fa8"/><rect x="1" y="7" width="1" height="1" fill="#5a6fa8"/><rect x="2" y="7" width="1" height="1" fill="#eef7fd"/><rect x="3" y="7" width="5" height="1" fill="#b4d6f0"/><rect x="8" y="7" width="1" height="1" fill="#8ab0e0"/><rect x="9" y="7" width="1" height="1" fill="#6a86c4"/><rect x="10" y="7" width="1" height="1" fill="#5a6fa8"/><rect x="2" y="8" width="1" height="1" fill="#5a6fa8"/><rect x="3" y="8" width="1" height="1" fill="#eef7fd"/><rect x="4" y="8" width="3" height="1" fill="#b4d6f0"/><rect x="7" y="8" width="1" height="1" fill="#8ab0e0"/><rect x="8" y="8" width="1" height="1" fill="#6a86c4"/><rect x="9" y="8" width="1" height="1" fill="#5a6fa8"/><rect x="2" y="9" width="1" height="1" fill="#5a6fa8"/><rect x="3" y="9" width="1" height="1" fill="#eef7fd"/><rect x="4" y="9" width="3" height="1" fill="#b4d6f0"/><rect x="7" y="9" width="1" height="1" fill="#8ab0e0"/><rect x="8" y="9" width="1" height="1" fill="#6a86c4"/><rect x="9" y="9" width="1" height="1" fill="#5a6fa8"/><rect x="3" y="10" width="1" height="1" fill="#5a6fa8"/><rect x="4" y="10" width="1" height="1" fill="#eef7fd"/><rect x="5" y="10" width="1" height="1" fill="#b4d6f0"/><rect x="6" y="10" width="1" height="1" fill="#8ab0e0"/><rect x="7" y="10" width="1" height="1" fill="#6a86c4"/><rect x="8" y="10" width="1" height="1" fill="#5a6fa8"/><rect x="4" y="11" width="1" height="1" fill="#5a6fa8"/><rect x="5" y="11" width="1" height="1" fill="#8ab0e0"/><rect x="6" y="11" width="1" height="1" fill="#6a86c4"/><rect x="7" y="11" width="1" height="1" fill="#5a6fa8"/><rect x="5" y="12" width="2" height="1" fill="#5a6fa8"/></svg> Time crystals</b> earned by studying to chop trees
             and build your own village.
           </p>
           <div class="farm-cover-crystal">
-            <span class="fcc-ic">⏳</span>
+            <span class="fcc-ic"><svg class="fcc-gem" viewBox="0 0 12 13" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="5" y="0" width="2" height="1" fill="#5a6fa8"/><rect x="4" y="1" width="1" height="1" fill="#5a6fa8"/><rect x="5" y="1" width="2" height="1" fill="#eef7fd"/><rect x="7" y="1" width="1" height="1" fill="#5a6fa8"/><rect x="3" y="2" width="1" height="1" fill="#5a6fa8"/><rect x="4" y="2" width="2" height="1" fill="#eef7fd"/><rect x="6" y="2" width="2" height="1" fill="#b4d6f0"/><rect x="8" y="2" width="1" height="1" fill="#5a6fa8"/><rect x="2" y="3" width="1" height="1" fill="#5a6fa8"/><rect x="3" y="3" width="2" height="1" fill="#eef7fd"/><rect x="5" y="3" width="3" height="1" fill="#b4d6f0"/><rect x="8" y="3" width="1" height="1" fill="#8ab0e0"/><rect x="9" y="3" width="1" height="1" fill="#5a6fa8"/><rect x="1" y="4" width="1" height="1" fill="#5a6fa8"/><rect x="2" y="4" width="2" height="1" fill="#eef7fd"/><rect x="4" y="4" width="4" height="1" fill="#b4d6f0"/><rect x="8" y="4" width="2" height="1" fill="#8ab0e0"/><rect x="10" y="4" width="1" height="1" fill="#5a6fa8"/><rect x="1" y="5" width="1" height="1" fill="#5a6fa8"/><rect x="2" y="5" width="1" height="1" fill="#eef7fd"/><rect x="3" y="5" width="5" height="1" fill="#b4d6f0"/><rect x="8" y="5" width="2" height="1" fill="#8ab0e0"/><rect x="10" y="5" width="1" height="1" fill="#5a6fa8"/><rect x="1" y="6" width="1" height="1" fill="#5a6fa8"/><rect x="2" y="6" width="1" height="1" fill="#eef7fd"/><rect x="3" y="6" width="5" height="1" fill="#b4d6f0"/><rect x="8" y="6" width="1" height="1" fill="#8ab0e0"/><rect x="9" y="6" width="1" height="1" fill="#6a86c4"/><rect x="10" y="6" width="1" height="1" fill="#5a6fa8"/><rect x="1" y="7" width="1" height="1" fill="#5a6fa8"/><rect x="2" y="7" width="1" height="1" fill="#eef7fd"/><rect x="3" y="7" width="5" height="1" fill="#b4d6f0"/><rect x="8" y="7" width="1" height="1" fill="#8ab0e0"/><rect x="9" y="7" width="1" height="1" fill="#6a86c4"/><rect x="10" y="7" width="1" height="1" fill="#5a6fa8"/><rect x="2" y="8" width="1" height="1" fill="#5a6fa8"/><rect x="3" y="8" width="1" height="1" fill="#eef7fd"/><rect x="4" y="8" width="3" height="1" fill="#b4d6f0"/><rect x="7" y="8" width="1" height="1" fill="#8ab0e0"/><rect x="8" y="8" width="1" height="1" fill="#6a86c4"/><rect x="9" y="8" width="1" height="1" fill="#5a6fa8"/><rect x="2" y="9" width="1" height="1" fill="#5a6fa8"/><rect x="3" y="9" width="1" height="1" fill="#eef7fd"/><rect x="4" y="9" width="3" height="1" fill="#b4d6f0"/><rect x="7" y="9" width="1" height="1" fill="#8ab0e0"/><rect x="8" y="9" width="1" height="1" fill="#6a86c4"/><rect x="9" y="9" width="1" height="1" fill="#5a6fa8"/><rect x="3" y="10" width="1" height="1" fill="#5a6fa8"/><rect x="4" y="10" width="1" height="1" fill="#eef7fd"/><rect x="5" y="10" width="1" height="1" fill="#b4d6f0"/><rect x="6" y="10" width="1" height="1" fill="#8ab0e0"/><rect x="7" y="10" width="1" height="1" fill="#6a86c4"/><rect x="8" y="10" width="1" height="1" fill="#5a6fa8"/><rect x="4" y="11" width="1" height="1" fill="#5a6fa8"/><rect x="5" y="11" width="1" height="1" fill="#8ab0e0"/><rect x="6" y="11" width="1" height="1" fill="#6a86c4"/><rect x="7" y="11" width="1" height="1" fill="#5a6fa8"/><rect x="5" y="12" width="2" height="1" fill="#5a6fa8"/></svg></span>
             <b id="farm-crystal-count">0</b>
             <span class="fcc-label">time crystals</span>
           </div>
-          <button class="farm-play-btn" id="farm-play-btn">▶ Play</button>
+          <button class="farm-play-btn" id="farm-play-btn">Play</button>
           <p class="farm-lock-note" id="farm-lock-note"></p>
         </div>
       </div>
@@ -525,33 +430,34 @@
 
     <!-- ══════ PAGE: ANALYTICS ══════ -->
     <div class="page" id="page-analytics">
+      <!-- Wheat-field banner, swapped by time of day (see DESIGN.md) -->
+      <div class="pv-banner" aria-hidden="true"></div>
       <div class="analytics-wrap">
         <div class="page-header">
-          <div class="section-tag">Insights</div>
-          <h2 class="section-title">
+          <h1 class="section-title">
             Your <span class="pixel-accent">Analytics</span>
-          </h2>
+          </h1>
         </div>
 
         <!-- Summary cards -->
         <div class="analytics-summary">
           <div class="a-stat-card">
-            <div class="a-stat-icon">⏱️</div>
+            <div class="a-stat-icon" aria-hidden="true"><svg viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="#5f5346" d="M3 0h6v1h-6zM2 1h1v1h-1zM9 1h1v1h-1zM1 2h1v1h-1zM10 2h1v1h-1zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM2 9h1v1h-1zM9 9h1v1h-1zM3 10h6v1h-6z"/><path fill="#fffaf0" d="M3 1h6v1h-6zM2 2h4v1h-4zM7 2h3v1h-3zM1 3h5v1h-5zM7 3h4v1h-4zM1 4h5v1h-5zM7 4h4v1h-4zM1 5h5v1h-5zM9 5h2v1h-2zM1 6h10v1h-10zM1 7h10v1h-10zM2 8h8v1h-8zM3 9h6v1h-6z"/><path fill="#c4756b" d="M6 2h1v1h-1zM6 3h1v1h-1zM6 4h1v1h-1zM6 5h3v1h-3z"/></svg></div>
             <div class="a-stat-value" id="a-focus-time">0m</div>
             <div class="a-stat-label">Total Focus Today</div>
           </div>
           <div class="a-stat-card">
-            <div class="a-stat-icon">🍅</div>
+            <div class="a-stat-icon" aria-hidden="true"><svg viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="#6a9d58" d="M5 0h2v1h-2zM3 1h6v1h-6zM5 2h2v1h-2z"/><path fill="#c4756b" d="M1 2h4v1h-4zM7 2h4v1h-4zM0 3h12v1h-12zM0 4h1v1h-1zM3 4h8v1h-8zM0 5h1v1h-1zM2 5h8v1h-8zM0 6h10v1h-10zM0 7h9v1h-9zM1 8h7v1h-7zM2 9h4v1h-4z"/><path fill="#f0b7ae" d="M1 4h2v1h-2zM1 5h1v1h-1z"/><path fill="#a85a52" d="M11 4h1v1h-1zM10 5h2v1h-2zM10 6h2v1h-2zM9 7h3v1h-3zM8 8h4v1h-4zM6 9h4v1h-4zM4 10h4v1h-4z"/></svg></div>
             <div class="a-stat-value" id="a-pomodoros">0</div>
             <div class="a-stat-label">Pomodoros Done</div>
           </div>
           <div class="a-stat-card">
-            <div class="a-stat-icon">🔥</div>
+            <div class="a-stat-icon" aria-hidden="true"><svg viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="#c4756b" d="M5 0h2v1h-2zM4 1h4v1h-4zM3 2h6v1h-6zM2 3h3v1h-3zM7 3h3v1h-3zM2 4h2v1h-2zM8 4h2v1h-2zM1 5h2v1h-2zM9 5h2v1h-2zM1 6h2v1h-2zM9 6h2v1h-2zM1 7h2v1h-2zM9 7h2v1h-2zM1 8h2v1h-2zM9 8h2v1h-2zM2 9h2v1h-2zM9 9h1v1h-1zM3 10h6v1h-6z"/><path fill="#e0a24f" d="M5 3h2v1h-2zM4 4h4v1h-4zM3 5h6v1h-6zM3 6h2v1h-2zM7 6h2v1h-2zM3 7h1v1h-1zM8 7h1v1h-1zM3 8h1v1h-1zM8 8h1v1h-1zM4 9h1v1h-1zM8 9h1v1h-1z"/><path fill="#f1d98a" d="M5 6h2v1h-2zM4 7h4v1h-4zM4 8h4v1h-4zM5 9h3v1h-3z"/></svg></div>
             <div class="a-stat-value" id="a-streak">0</div>
             <div class="a-stat-label">Day Streak</div>
           </div>
           <div class="a-stat-card">
-            <div class="a-stat-icon">✅</div>
+            <div class="a-stat-icon" aria-hidden="true"><svg viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="#27503f" d="M0 0h12v1h-12zM0 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM11 2h1v1h-1zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"/><path fill="#7fb36a" d="M1 1h10v1h-10zM1 2h10v1h-10zM1 3h8v1h-8zM10 3h1v1h-1zM1 4h7v1h-7zM9 4h2v1h-2zM1 5h1v1h-1zM3 5h4v1h-4zM8 5h3v1h-3zM1 6h2v1h-2zM4 6h2v1h-2zM7 6h4v1h-4zM1 7h3v1h-3zM6 7h5v1h-5zM1 8h4v1h-4zM6 8h5v1h-5zM1 9h10v1h-10z"/><path fill="#fffaf0" d="M9 3h1v1h-1zM8 4h1v1h-1zM2 5h1v1h-1zM7 5h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1zM4 7h2v1h-2zM5 8h1v1h-1z"/></svg></div>
             <div class="a-stat-value" id="a-tasks-done">0</div>
             <div class="a-stat-label">Tasks Completed</div>
           </div>
@@ -560,136 +466,65 @@
         <!-- Hour activity chart -->
         <div class="dash-card chart-card">
           <div class="card-header">
-            <h3 class="card-title">Activity by Hour</h3>
+            <h2 class="card-title">Activity by Hour</h2>
             <span class="chart-subtitle">Today's focus distribution</span>
-          </div>
-          <div class="deco-sky" aria-hidden="true">
-            <svg class="ds-sun deco-celestial" viewBox="0 0 26 26">
-              <use href="#px-cel-noon" />
-            </svg>
-            <svg class="ds-cloud a" viewBox="0 0 40 16">
-              <use href="#px-cloud" />
-            </svg>
-            <svg class="ds-cloud b" viewBox="0 0 40 16">
-              <use href="#px-cloud" />
-            </svg>
           </div>
           <div class="chart-plot">
             <div class="chart-yaxis" id="hour-yaxis" aria-hidden="true"></div>
-            <div class="hour-chart" id="hour-chart">
+            <div class="hour-chart" id="hour-chart" role="group" aria-label="Focus time for each hour of today">
               <!-- 24 bars injected by JS -->
             </div>
+            <p class="chart-empty" id="hour-empty" hidden>No focus time yet today. Start a Pomodoro and the wheat grows here.</p>
           </div>
           <div class="hour-labels chart-xlabels">
             <span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>11pm</span>
           </div>
-          <svg class="deco-band-chart" viewBox="0 0 320 22" preserveAspectRatio="none" shape-rendering="crispEdges"
-            aria-hidden="true">
-            <rect x="0" y="6" width="320" height="16" fill="#8bbf75" />
-            <rect x="0" y="6" width="320" height="3" fill="#a7cf8e" />
-            <rect x="0" y="18" width="320" height="4" fill="#6fa45c" />
-          </svg>
         </div>
 
         <!-- Weekly chart -->
         <div class="dash-card chart-card">
           <div class="card-header">
-            <h3 class="card-title">Overview</h3>
+            <h2 class="card-title">Overview</h2>
             <div class="chart-toggle">
-              <button class="chart-toggle-btn active" id="toggle-daily">
+              <button class="chart-toggle-btn active" id="toggle-daily" type="button" aria-pressed="true">
                 Daily
               </button>
-              <button class="chart-toggle-btn" id="toggle-weekly">
+              <button class="chart-toggle-btn" id="toggle-weekly" type="button" aria-pressed="false">
                 Weekly
               </button>
             </div>
           </div>
-          <div class="deco-sky" aria-hidden="true">
-            <svg class="ds-sun deco-celestial" viewBox="0 0 26 26">
-              <use href="#px-cel-noon" />
-            </svg>
-            <svg class="ds-cloud a" viewBox="0 0 40 16">
-              <use href="#px-cloud" />
-            </svg>
-            <svg class="ds-cloud b" viewBox="0 0 40 16">
-              <use href="#px-cloud" />
-            </svg>
-          </div>
           <div class="chart-plot">
             <div class="chart-yaxis" id="week-yaxis" aria-hidden="true"></div>
-            <div class="week-chart" id="week-chart">
+            <div class="week-chart" id="week-chart" role="group" aria-label="Focus time per day or per week">
               <!-- 7 bars injected by JS -->
             </div>
+            <p class="chart-empty" id="week-empty" hidden>No focus time recorded yet. Finish a Pomodoro to fill this chart.</p>
           </div>
           <div class="week-labels chart-xlabels" id="week-labels"></div>
-          <svg class="deco-band-chart" viewBox="0 0 320 22" preserveAspectRatio="none" shape-rendering="crispEdges"
-            aria-hidden="true">
-            <rect x="0" y="6" width="320" height="16" fill="#8bbf75" />
-            <rect x="0" y="6" width="320" height="3" fill="#a7cf8e" />
-            <rect x="0" y="18" width="320" height="4" fill="#6fa45c" />
-          </svg>
         </div>
       </div>
     </div>
 
     <!-- ══════ PAGE: PROFILE ══════ -->
     <div class="page" id="page-profile">
+      <!-- Front-yard banner, swapped by time of day (see DESIGN.md) -->
+      <div class="pv-banner" aria-hidden="true"></div>
       <div class="profile-wrap">
         <div class="page-header">
-          <div class="section-tag">Account</div>
-          <h2 class="section-title">
+          <h1 class="section-title">
             Your <span class="pixel-accent">Profile</span>
-          </h2>
+          </h1>
         </div>
 
         <div class="profile-card dash-card">
-          <!-- [Req6] Pixel skyscape at 4 times of day (synchronized farm/analytics/home) -->
-          <div class="profile-scene" aria-hidden="true">
-            <svg class="scene-cloud sc1" viewBox="0 0 40 16">
-              <use href="#px-cloud" />
-            </svg>
-            <svg class="scene-cloud sc2" viewBox="0 0 40 16">
-              <use href="#px-cloud" />
-            </svg>
-            <svg class="scene-cloud sc3" viewBox="0 0 40 16">
-              <use href="#px-cloud" />
-            </svg>
-            <svg class="deco-celestial profile-cel" viewBox="0 0 26 26">
-              <use href="#px-cel-noon" />
-            </svg>
-            <svg class="deco-village profile-village" viewBox="0 0 480 120" preserveAspectRatio="xMidYMax slice"
-              shape-rendering="crispEdges">
-              <rect x="0" y="92" width="480" height="28" fill="#8bbf75" />
-              <rect x="0" y="92" width="480" height="5" fill="#a7cf8e" />
-              <rect x="0" y="114" width="480" height="6" fill="#6fa45c" />
-              <use href="#px-pine" x="16" y="58" />
-              <use href="#px-tree" x="50" y="62" />
-              <use href="#px-cottage-teal" x="88" y="48" />
-              <use href="#px-bush" x="152" y="80" />
-              <use href="#px-windmill" x="190" y="30" />
-              <use href="#px-tree" x="254" y="62" />
-              <use href="#px-cottage-red" x="290" y="48" />
-              <use href="#px-pine" x="354" y="58" />
-              <use href="#px-tree" x="420" y="62" />
-              <use href="#px-bush" x="456" y="80" />
-              <use href="#px-fence" x="0" y="80" />
-              <use href="#px-fence" x="40" y="80" />
-              <use href="#px-fence" x="324" y="80" />
-              <use href="#px-fence" x="392" y="80" />
-              <use href="#px-flower-p" x="32" y="84" />
-              <use href="#px-flower-y" x="172" y="84" />
-              <use href="#px-flower-p" x="244" y="84" />
-              <use href="#px-mush" x="408" y="84" />
-            </svg>
-          </div>
           <div class="profile-avatar-wrap">
             <div class="profile-avatar" id="profile-avatar">
               <img id="avatar-img" src="../../assets/images/avatar-default.svg" alt="Profile picture"
                 draggable="false" />
             </div>
-            <div class="profile-glow"></div>
             <button class="avatar-upload-btn" id="avatar-upload-btn" type="button">
-              📷 Change Photo
+              <span class="btn-ico" aria-hidden="true"><svg viewBox="0 0 12 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#5f5346" d="M3 0h3v1h-3zM1 1h10v1h-10zM0 2h1v7h-1zM11 2h1v7h-1zM1 9h10v1h-10z"/><path fill="#e9dfc4" d="M1 2h10v7h-10z"/><path fill="#8fb0d4" d="M4 3h4v1h-4zM3 4h6v3h-6zM4 7h4v1h-4z"/><path fill="#fffaf0" d="M4 4h1v1h-1z"/></svg></span><span>Change Photo</span>
             </button>
             <input type="file" id="avatar-file-input" accept="image/*" style="display: none"
               aria-label="Upload profile picture" />
@@ -697,8 +532,9 @@
           <div class="profile-fields">
             <div class="profile-field-group">
               <label class="field-label" for="p-name">Full Name <span class="field-required">*</span></label>
-              <input type="text" class="field-input" id="p-name" placeholder="Your full name" autocomplete="name" />
-              <span class="field-error" id="err-name" style="display: none"></span>
+              <input type="text" class="field-input" id="p-name" placeholder="Your full name" autocomplete="name"
+                aria-required="true" aria-describedby="err-name" />
+              <span class="field-error" id="err-name" role="alert" style="display: none"></span>
             </div>
             <div class="profile-field-group">
               <label class="field-label" for="p-dob">Date of Birth</label>
@@ -711,27 +547,9 @@
             </div>
             <button class="btn-primary pixel-btn profile-save-btn" id="profile-save-btn">
               <span>Save Changes</span>
-              <span class="btn-arrow">→</span>
+              <span class="btn-arrow" aria-hidden="true"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 3h5v2h-5zM4 1h2v2h-2zM4 5h2v2h-2zM6 2h1v4h-1z"/></svg></span>
             </button>
           </div>
-
-          <!-- pixel garden (decorative) -->
-          <svg class="deco-band" viewBox="0 0 360 56" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges"
-            aria-hidden="true">
-            <rect x="0" y="38" width="360" height="18" fill="#8bbf75" />
-            <rect x="0" y="38" width="360" height="4" fill="#a7cf8e" />
-            <rect x="0" y="52" width="360" height="4" fill="#6fa45c" />
-            <use href="#px-tree" x="14" y="8" />
-            <use href="#px-fence" x="52" y="25" />
-            <use href="#px-flower-p" x="100" y="28" />
-            <use href="#px-bush" x="124" y="26" />
-            <use href="#px-flower-y" x="164" y="28" />
-            <use href="#px-mush" x="202" y="27" />
-            <use href="#px-flower-p" x="232" y="28" />
-            <use href="#px-tree" x="262" y="8" />
-            <use href="#px-bush" x="306" y="26" />
-            <use href="#px-flower-y" x="342" y="28" />
-          </svg>
         </div>
       </div>
     </div>
@@ -792,6 +610,8 @@
 
     <!-- ══════ PAGE: SETTINGS ══════ -->
     <div class="page" id="page-settings">
+      <!-- Farmers' market banner, swapped by time of day (see DESIGN.md) -->
+      <div class="pv-banner" aria-hidden="true"></div>
       <div class="settings-wrap">
         <div class="page-header">
           <div class="section-tag">Preferences</div>
@@ -804,68 +624,76 @@
           <!-- Timer -->
           <div class="settings-group dash-card">
             <div class="settings-group-header">
-              <span class="settings-icon">⏱️</span>
+              <span class="settings-icon" aria-hidden="true"><svg viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="#5f5346" d="M3 0h6v1h-6zM2 1h1v1h-1zM9 1h1v1h-1zM1 2h1v1h-1zM10 2h1v1h-1zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM2 9h1v1h-1zM9 9h1v1h-1zM3 10h6v1h-6z"/><path fill="#fffaf0" d="M3 1h6v1h-6zM2 2h4v1h-4zM7 2h3v1h-3zM1 3h5v1h-5zM7 3h4v1h-4zM1 4h5v1h-5zM7 4h4v1h-4zM1 5h5v1h-5zM9 5h2v1h-2zM1 6h10v1h-10zM1 7h10v1h-10zM2 8h8v1h-8zM3 9h6v1h-6z"/><path fill="#c4756b" d="M6 2h1v1h-1zM6 3h1v1h-1zM6 4h1v1h-1zM6 5h3v1h-3z"/></svg></span>
               <h3>Timer</h3>
             </div>
             <div class="settings-body">
+              <div class="settings-presets" role="group" aria-labelledby="s-presets-label">
+                <span class="settings-row-label" id="s-presets-label">Quick presets</span>
+                <div class="settings-chips">
+                  <button type="button" class="settings-chip" data-preset="sprint" aria-pressed="false">Sprint 15/3</button>
+                  <button type="button" class="settings-chip" data-preset="classic" aria-pressed="false">Classic 25/5</button>
+                  <button type="button" class="settings-chip" data-preset="deep" aria-pressed="false">Deep 50/10</button>
+                </div>
+              </div>
               <div class="settings-row">
                 <div class="settings-row-info">
-                  <span class="settings-row-label">Pomodoro Duration</span>
-                  <span class="settings-row-sub">Minutes per work session</span>
+                  <span class="settings-row-label" id="s-pomodoro-dur-label">Pomodoro Duration</span>
+                  <span class="settings-row-sub" id="s-pomodoro-dur-sub">Minutes per work session (1–90)</span>
                 </div>
                 <div class="settings-num-wrap">
-                  <input type="number" class="settings-num-input" id="s-pomodoro-dur" min="1" max="90" value="25" />
+                  <input type="number" inputmode="numeric" aria-labelledby="s-pomodoro-dur-label" aria-describedby="s-pomodoro-dur-sub" class="settings-num-input" id="s-pomodoro-dur" min="1" max="90" value="25" />
                   <span class="settings-unit">min</span>
                 </div>
               </div>
               <div class="settings-row">
                 <div class="settings-row-info">
-                  <span class="settings-row-label">Short Break</span>
-                  <span class="settings-row-sub">Break after each pomodoro</span>
+                  <span class="settings-row-label" id="s-short-dur-label">Short Break</span>
+                  <span class="settings-row-sub" id="s-short-dur-sub">Break after each pomodoro (1–30)</span>
                 </div>
                 <div class="settings-num-wrap">
-                  <input type="number" class="settings-num-input" id="s-short-dur" min="1" max="30" value="5" />
+                  <input type="number" inputmode="numeric" aria-labelledby="s-short-dur-label" aria-describedby="s-short-dur-sub" class="settings-num-input" id="s-short-dur" min="1" max="30" value="5" />
                   <span class="settings-unit">min</span>
                 </div>
               </div>
               <div class="settings-row">
                 <div class="settings-row-info">
-                  <span class="settings-row-label">Long Break</span>
-                  <span class="settings-row-sub">Extended break every N sessions</span>
+                  <span class="settings-row-label" id="s-long-dur-label">Long Break</span>
+                  <span class="settings-row-sub" id="s-long-dur-sub">Extended break every N pomodoros (1–60)</span>
                 </div>
                 <div class="settings-num-wrap">
-                  <input type="number" class="settings-num-input" id="s-long-dur" min="1" max="60" value="15" />
+                  <input type="number" inputmode="numeric" aria-labelledby="s-long-dur-label" aria-describedby="s-long-dur-sub" class="settings-num-input" id="s-long-dur" min="1" max="60" value="15" />
                   <span class="settings-unit">min</span>
                 </div>
               </div>
               <div class="settings-row">
                 <div class="settings-row-info">
-                  <span class="settings-row-label">Long Break Interval</span>
-                  <span class="settings-row-sub">Pomodoros before a long break</span>
+                  <span class="settings-row-label" id="s-long-interval-label">Long Break Interval</span>
+                  <span class="settings-row-sub" id="s-long-interval-sub">Pomodoros before a long break (1–8)</span>
                 </div>
                 <div class="settings-num-wrap">
-                  <input type="number" class="settings-num-input" id="s-long-interval" min="1" max="8" value="4" />
-                  <span class="settings-unit">sessions</span>
+                  <input type="number" inputmode="numeric" aria-labelledby="s-long-interval-label" aria-describedby="s-long-interval-sub" class="settings-num-input" id="s-long-interval" min="1" max="8" value="4" />
+                  <span class="settings-unit">pomodoros</span>
                 </div>
               </div>
               <div class="settings-divider"></div>
               <div class="settings-row">
                 <div class="settings-row-info">
-                  <span class="settings-row-label">Auto-start Breaks</span>
+                  <span class="settings-row-label" id="s-auto-break-label">Auto-start Breaks</span>
                   <span class="settings-row-sub">Begin break automatically when pomodoro ends</span>
                 </div>
                 <label class="toggle-switch">
-                  <input type="checkbox" id="s-auto-break" />
+                  <input type="checkbox" id="s-auto-break" aria-labelledby="s-auto-break-label" />
                   <span class="toggle-slider"></span>
                 </label>
               </div>
               <div class="settings-row">
                 <div class="settings-row-info">
-                  <span class="settings-row-label">Auto-start Pomodoros</span>
+                  <span class="settings-row-label" id="s-auto-pomodoro-label">Auto-start Pomodoros</span>
                   <span class="settings-row-sub">Begin next session automatically after break</span>
                 </div>
                 <label class="toggle-switch">
-                  <input type="checkbox" id="s-auto-pomodoro" />
+                  <input type="checkbox" id="s-auto-pomodoro" aria-labelledby="s-auto-pomodoro-label" />
                   <span class="toggle-slider"></span>
                 </label>
               </div>
@@ -875,28 +703,32 @@
           <!-- Sound -->
           <div class="settings-group dash-card">
             <div class="settings-group-header">
-              <span class="settings-icon">🔊</span>
+              <span class="settings-icon" aria-hidden="true"><svg viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="#e0b84e" d="M5 0h2v1H5zM4 1h4v1H4zM3 2h6v3H3zM2 5h8v2H2zM1 7h10v2H1z"/><path fill="#5f5346" d="M1 9h10v1H1zM5 10h2v1H5zM5 0h2v1H5z"/></svg></span>
               <h3>Sound</h3>
             </div>
             <div class="settings-body">
               <div class="settings-row">
                 <div class="settings-row-info">
-                  <span class="settings-row-label">Enable Sound</span>
+                  <span class="settings-row-label" id="s-sound-toggle-label">Enable Sound</span>
                   <span class="settings-row-sub">Play audio alert when sessions end</span>
                 </div>
                 <label class="toggle-switch">
-                  <input type="checkbox" id="s-sound-toggle" />
+                  <input type="checkbox" id="s-sound-toggle" aria-labelledby="s-sound-toggle-label" />
                   <span class="toggle-slider"></span>
                 </label>
               </div>
               <div class="settings-row">
                 <div class="settings-row-info">
-                  <span class="settings-row-label">Volume</span>
+                  <span class="settings-row-label" id="s-volume-name">Volume</span>
                   <span class="settings-row-sub" id="s-volume-label">70%</span>
                 </div>
-                <input type="range" class="volume-slider" id="s-volume" min="0" max="100" value="70" />
+                <input type="range" class="volume-slider" id="s-volume" aria-labelledby="s-volume-name" min="0" max="100" value="70" />
               </div>
             </div>
+          </div>
+
+          <div class="settings-footer">
+            <button type="button" class="settings-reset" id="s-reset-defaults"><span id="s-reset-label" aria-live="polite">Reset to defaults</span></button>
           </div>
 
         </div>
@@ -915,25 +747,25 @@
       <ul class="app-nav-links" id="app-nav-links">
         <li>
           <a href="#" class="app-nav-item active" data-page="dashboard" id="nav-home">
-            <span class="nav-icon">🏠</span>
+            <span class="nav-icon" aria-hidden="true"><svg class="pv-ico" viewBox="0 0 12 12" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="#4d3f33" d="M5 0h2v1h-2zM4 1h1v1h-1zM7 1h1v1h-1zM3 2h1v1h-1zM8 2h1v1h-1zM2 3h1v1h-1zM9 3h1v1h-1zM1 4h1v1h-1zM10 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM1 6h1v1h-1zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h1v1h-1zM10 9h1v1h-1zM1 10h1v1h-1zM10 10h1v1h-1zM1 11h10v1h-10z"/><path fill="#c4756b" d="M5 1h2v1h-2zM4 2h4v1h-4zM3 3h6v1h-6zM2 4h8v1h-8z"/><path fill="#a85a52" d="M1 5h10v1h-10z"/><path fill="#fffaf0" d="M2 6h8v1h-8zM2 7h1v1h-1zM5 7h2v1h-2zM9 7h1v1h-1zM2 8h1v1h-1zM5 8h2v1h-2zM9 8h1v1h-1zM2 9h5v1h-5zM9 9h1v1h-1zM2 10h5v1h-5zM9 10h1v1h-1z"/><path fill="#6fa8c4" d="M3 7h2v1h-2zM3 8h2v1h-2z"/><path fill="#9b8268" d="M7 7h2v1h-2zM7 8h2v1h-2zM7 9h2v1h-2zM7 10h2v1h-2z"/></svg></span>
             <span class="nav-label">Home</span>
           </a>
         </li>
         <li>
           <a href="#" class="app-nav-item" data-page="farm" id="nav-farm">
-            <span class="nav-icon">🌾</span>
+            <span class="nav-icon" aria-hidden="true"><svg class="pv-ico" viewBox="0 0 12 12" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="#4d3f33" d="M1 1h4v1h-4zM7 1h4v1h-4zM0 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM11 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM11 3h1v1h-1zM1 4h1v1h-1zM10 4h1v1h-1zM2 5h2v1h-2zM8 5h2v1h-2zM4 6h1v1h-1zM7 6h1v1h-1zM5 7h1v1h-1zM7 7h1v1h-1zM5 8h1v1h-1zM7 8h1v1h-1zM2 9h8v1h-8zM1 10h1v1h-1zM10 10h1v1h-1zM2 11h8v1h-8z"/><path fill="#4f9a6f" d="M1 2h4v1h-4zM8 2h2v1h-2zM1 3h2v1h-2zM5 3h1v1h-1zM9 3h2v1h-2zM2 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM4 5h1v1h-1zM5 6h1v1h-1z"/><path fill="#386d58" d="M10 2h1v1h-1zM3 3h2v1h-2zM8 3h1v1h-1zM3 4h3v1h-3zM7 4h2v1h-2zM5 5h3v1h-3zM6 6h1v1h-1zM6 7h1v1h-1zM6 8h1v1h-1z"/><path fill="#9b8268" d="M2 10h8v1h-8z"/></svg></span>
             <span class="nav-label">Farm</span>
           </a>
         </li>
         <li>
           <a href="#" class="app-nav-item" data-page="analytics" id="nav-analytics">
-            <span class="nav-icon">📊</span>
+            <span class="nav-icon" aria-hidden="true"><svg class="pv-ico" viewBox="0 0 12 12" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="#d9b86a" d="M4 4h3v1h-3zM4 5h3v1h-3zM4 6h3v1h-3zM4 7h3v1h-3zM4 8h3v1h-3zM4 9h3v1h-3zM4 10h3v1h-3z"/><path fill="#4f9a6f" d="M8 4h3v1h-3zM8 5h3v1h-3zM8 6h3v1h-3zM8 7h3v1h-3zM8 8h3v1h-3zM8 9h3v1h-3zM8 10h3v1h-3z"/><path fill="#d98f86" d="M0 7h3v1h-3zM0 8h3v1h-3zM0 9h3v1h-3zM0 10h3v1h-3z"/><path fill="#4d3f33" d="M0 11h12v1h-12z"/></svg></span>
             <span class="nav-label">Analytics</span>
           </a>
         </li>
         <li>
           <a href="#" class="app-nav-item" data-page="profile" id="nav-profile">
-            <span class="nav-icon">👤</span>
+            <span class="nav-icon" aria-hidden="true"><svg class="pv-ico" viewBox="0 0 12 12" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="#4d3f33" d="M4 0h4v1h-4zM3 1h1v1h-1zM8 1h1v1h-1zM2 2h1v1h-1zM9 2h1v1h-1zM2 3h1v1h-1zM9 3h1v1h-1zM2 4h1v1h-1zM9 4h1v1h-1zM2 5h1v1h-1zM9 5h1v1h-1zM3 6h2v1h-2zM7 6h2v1h-2zM2 7h1v1h-1zM9 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h1v1h-1zM10 9h1v1h-1zM1 10h1v1h-1zM4 10h1v1h-1zM7 10h1v1h-1zM10 10h1v1h-1zM2 11h2v1h-2zM8 11h2v1h-2z"/><path fill="#7a6450" d="M4 1h4v1h-4zM3 2h6v1h-6zM3 3h1v1h-1zM8 3h1v1h-1z"/><path fill="#f0c9a0" d="M4 3h4v1h-4zM3 4h1v1h-1zM5 4h2v1h-2zM8 4h1v1h-1zM3 5h6v1h-6zM5 6h2v1h-2z"/><path fill="#3f362d" d="M4 4h1v1h-1zM7 4h1v1h-1z"/><path fill="#6fa8c4" d="M3 7h6v1h-6zM2 8h8v1h-8zM2 9h8v1h-8zM2 10h2v1h-2zM8 10h2v1h-2z"/></svg></span>
             <span class="nav-label">Profile</span>
           </a>
         </li>
@@ -965,7 +797,7 @@
         <li>
           <a href="https://youpass.vn/" class="app-nav-item nav-external" id="nav-youpass" target="_blank"
             rel="noopener noreferrer" title="IELTS Youpass — opens in a new tab">
-            <span class="nav-icon">🎓</span>
+            <span class="nav-icon" aria-hidden="true"><svg class="pv-ico" viewBox="0 0 12 12" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="#4d3f33" d="M5 1h2v1h-2zM3 2h3v1h-3zM7 2h2v1h-2zM1 3h4v1h-4zM8 3h3v1h-3zM0 4h2v1h-2zM10 4h2v1h-2zM1 5h4v1h-4zM8 5h2v1h-2zM3 6h1v1h-1zM8 6h1v1h-1zM3 7h1v1h-1zM8 7h1v1h-1zM4 8h4v1h-4z"/><path fill="#2f6f86" d="M6 2h1v1h-1zM5 3h3v1h-3zM2 4h8v1h-8zM5 5h3v1h-3zM4 6h4v1h-4zM4 7h4v1h-4z"/><path fill="#d9b86a" d="M10 5h1v1h-1zM10 6h1v1h-1zM10 7h1v1h-1zM10 8h1v1h-1zM10 9h2v1h-2z"/></svg></span>
             <span class="nav-label">Youpass</span>
           </a>
         </li>
