@@ -138,6 +138,20 @@ const UI_MESSAGES = {
   AVATAR_SAVED: "Profile picture updated ✓",
 };
 
+/* Christmas flavour copy (DesignChrismast.md §11.2): one map, used only while html[data-season="xmas"] is set,
+   falling back to UI_MESSAGES. Functional strings never change; no emoji (season toasts show the pixel holly). */
+const SEASON_COPY = {
+  SEASON_START: "It's snowing in FocusVille!",
+  MERRY: "Merry Christmas from FocusVille!",
+  POMO_LIGHT: "Pomodoro complete! The tree has a new light. Time for a cocoa break.",
+  POMO_STAR: "Pomodoro complete! The tree's star is lit. Time for a cocoa break.",
+  POMO_DONE: "Pomodoro complete! Time for a cocoa break.",
+  BREAK_DONE: "Cocoa's finished. Back to focus!",
+  TASKS_EMPTY: "Add one below and get cosy.",
+  MUSIC_HINT: "Christmas tunes play first this season.",
+};
+const isXmasSeason = () => document.documentElement.getAttribute("data-season") === "xmas";
+
 const MODE_LABELS = { pomodoro: "Pomodoro", short: "Short Break", long: "Long Break" };
 
 /* ─── PROFILE VALIDATORS ─────────────────────── */
@@ -265,7 +279,7 @@ function persistAnalytics() {
 }
 
 /* ─── NAV ────────────────────────────────────── */
-const PAGES = ["dashboard", "farm", "analytics", "profile", "chat", "settings"];
+const PAGES = ["dashboard", "farm", "analytics", "profile", "chat", "settings", "flashcards"];
 
 function showPage(name) {
   PAGES.forEach((p) => {
@@ -276,8 +290,12 @@ function showPage(name) {
   document.querySelectorAll(".app-nav-item[data-page]").forEach((el) => {
     el.classList.toggle("active", el.dataset.page === name);
   });
+  // The "+" tools button lights up while one of its tools is the open page.
+  const toolsBtn = document.getElementById("tools-btn");
+  if (toolsBtn) toolsBtn.classList.toggle("active", name === "flashcards");
   if (name === "analytics") renderAnalytics();
   if (name === "settings") renderSettingsUI();
+  if (name === "flashcards" && typeof Flashcards !== "undefined") Flashcards.onShow();
   if (typeof FarmBridge !== "undefined") FarmBridge.onPageChange(name);
 }
 
@@ -290,6 +308,63 @@ document.querySelectorAll(".app-nav-item[data-page]").forEach((btn) => {
 document
   .getElementById("settings-btn")
   .addEventListener("click", () => showPage("settings"));
+
+/* ─── TOOLS MENU ("+" in the nav) ────────────────
+   A drop-down list of tools. The button itself never navigates; picking an
+   item opens that tool's page (data-tool = page name). */
+const ToolsMenu = {
+  init() {
+    this.wrap = document.getElementById("tools-wrap");
+    this.btn = document.getElementById("tools-btn");
+    this.menu = document.getElementById("tools-menu");
+    if (!this.wrap || !this.btn || !this.menu) return;
+    this.btn.addEventListener("click", () => (this.isOpen() ? this.close() : this.open()));
+    this.menu.addEventListener("click", (e) => {
+      const item = e.target.closest("[data-tool]");
+      if (!item) return;
+      this.close();
+      showPage(item.dataset.tool);
+    });
+    // Click anywhere else closes it (the toggle button is inside .tools-wrap).
+    document.addEventListener("click", (e) => {
+      if (this.isOpen() && !this.wrap.contains(e.target)) this.close();
+    });
+    this.wrap.addEventListener("keydown", (e) => {
+      if (!this.isOpen()) return;
+      const items = Array.from(this.menu.querySelectorAll("[role='menuitem']"));
+      const i = items.indexOf(document.activeElement);
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        this.close();
+        this.btn.focus();
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        items[(i + 1) % items.length].focus();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        items[(i - 1 + items.length) % items.length].focus();
+      } else if (e.key === "Tab") {
+        this.close();
+      }
+    });
+  },
+  isOpen() {
+    return !this.menu.hidden;
+  },
+  open() {
+    this.menu.hidden = false;
+    this.btn.setAttribute("aria-expanded", "true");
+    this.btn.classList.add("open");
+    const first = this.menu.querySelector("[role='menuitem']");
+    if (first) first.focus();
+  },
+  close() {
+    this.menu.hidden = true;
+    this.btn.setAttribute("aria-expanded", "false");
+    this.btn.classList.remove("open");
+  },
+};
+ToolsMenu.init();
 
 /* ─── SOUND ──────────────────────────────────── */
 const soundBtn = document.getElementById("sound-btn");
@@ -514,13 +589,16 @@ function timerComplete() {
       }
     }
 
-    showToast(UI_MESSAGES.POMO_DONE);
+    // Christmas: season copy + the tree's next strand (season-xmas.js, only when the theme is on)
+    const xmasMsg = window.FVSeason ? FVSeason.onPomodoro(statsData.todayPomodoros) : null;
+    showToast(xmasMsg || UI_MESSAGES.POMO_DONE, xmasMsg ? { holly: true } : undefined);
     if (timerState.secondsLeft <= 0) celebrateSession(); // only for a session that really ran out
     const interval = settings.timer.longBreakInterval || 4;
     setMode(timerState.sessionCount % interval === 0 ? "long" : "short");
     if (settings.autoStartBreaks) setTimeout(startTimer, 800);
   } else {
-    showToast(UI_MESSAGES.BREAK_DONE);
+    const xmasMsg = window.FVSeason ? FVSeason.copy("BREAK_DONE") : null;
+    showToast(xmasMsg || UI_MESSAGES.BREAK_DONE, xmasMsg ? { holly: true } : undefined);
     setMode("pomodoro");
     if (settings.autoStartPomodoros) setTimeout(startTimer, 800);
   }
@@ -579,7 +657,7 @@ function renderTasks() {
     taskList.innerHTML = `
       <li class="task-empty">
         <span class="task-empty-icon">📋</span>
-        <p>No tasks yet.<br>Add one below to get started!</p>
+        <p>No tasks yet.<br>${isXmasSeason() ? SEASON_COPY.TASKS_EMPTY : "Add one below to get started!"}</p>
       </li>`;
     taskCountBadge.textContent = "0 tasks";
     if (activeTaskLabelEl) activeTaskLabelEl.style.display = "none";
@@ -655,6 +733,7 @@ taskList.addEventListener("click", (e) => {
       }
       renderTasks();
       persistTasks();
+      if (task.completed && window.FVSeason) FVSeason.taskDone(id); // Christmas: tick reveal + snow sparkle
     }
     return;
   }
@@ -1466,11 +1545,13 @@ function bindSettingsInputs() {
 const toastEl = document.getElementById("toast");
 let toastTimer;
 
-function showToast(msg) {
+// opts (optional): { holly: true } shows the Christmas holly icon, { ms } the duration
+function showToast(msg, opts) {
   clearTimeout(toastTimer);
   toastEl.textContent = msg;
+  toastEl.classList.toggle("toast-holly", !!(opts && opts.holly));
   toastEl.classList.add("show");
-  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2800);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), (opts && opts.ms) || 2800);
 }
 
 /* ─── KEYBOARD SHORTCUTS ─────────────────────── */
@@ -1483,6 +1564,16 @@ document.addEventListener("keydown", (e) => {
       active.isContentEditable ||
       (active.closest && active.closest('[contenteditable="true"]')));
   if (isTyping) return; // Completely ignore shortcuts when typing anywhere.
+
+  // Flashcards uses Space / R / arrows itself: keep the timer shortcuts out.
+  const fcPage = document.getElementById("page-flashcards");
+  if (fcPage && fcPage.classList.contains("active")) {
+    if (e.code === "Escape") {
+      closeModal();
+      closeContextMenu();
+    }
+    return;
+  }
 
   // Space activates a focused button/tab natively; hijacking it here started
   // the timer instead of pressing the focused control (e.g. "Add Task").
@@ -1860,7 +1951,7 @@ function currentHomeTod() {
   return "night";
 }
 function applyHomeTod() {
-  ["page-dashboard", "page-analytics", "page-settings", "page-profile", "page-farm"].forEach(applyTodTo);
+  ["page-dashboard", "page-analytics", "page-settings", "page-profile", "page-farm", "page-flashcards"].forEach(applyTodTo);
 }
 function applyTodTo(pageId) {
   const page = document.getElementById(pageId);
@@ -2261,6 +2352,12 @@ const MusicHub = {
     { file: "Noon.mp3", label: "Noon" },
   ],
   BASE: "../../Game chính - Copy/Music/",
+  // Christmas tunes (DesignChrismast.md §11.3): files go in assets/music/xmas/ as xmas-01-<name>.mp3 (ASCII, no spaces).
+  // While this list is empty the Music card behaves exactly as before. In season, "Village tunes" plays these first,
+  // then the village tracks; prev/next walks through both and the position is saved under its own key.
+  XMAS_TRACKS: [],
+  XMAS_BASE: "../../assets/music/xmas/",
+  XMAS_TRACK_KEY: "fv_music_track_xmas",
 
   els: {},
   audio: null,
@@ -2295,17 +2392,32 @@ const MusicHub = {
   },
 
   /* ---- village tunes (HTML audio) ---- */
+  xmasOn() {
+    return this.XMAS_TRACKS.length > 0 && isXmasSeason();
+  },
+  list() {
+    if (!this.xmasOn()) return this.TRACKS;
+    return this.XMAS_TRACKS.map((t) => ({ file: t.file, label: t.label, base: this.XMAS_BASE, xmas: true })).concat(this.TRACKS);
+  },
+  trackKey() {
+    return this.xmasOn() ? this.XMAS_TRACK_KEY : this.TRACK_KEY;
+  },
+  restoreTrack() {
+    const saved = parseInt(this.read(this.trackKey(), "0"), 10);
+    this.trackIdx = saved >= 0 && saved < this.list().length ? saved : 0;
+  },
   trackSrc() {
-    return encodeURI(this.BASE + this.TRACKS[this.trackIdx].file);
+    const t = this.list()[this.trackIdx];
+    return encodeURI((t.base || this.BASE) + t.file);
   },
   loadTrack(idx) {
-    const n = this.TRACKS.length;
+    const n = this.list().length;
     this.trackIdx = ((idx % n) + n) % n;
-    this.write(this.TRACK_KEY, this.trackIdx);
+    this.write(this.trackKey(), this.trackIdx);
     this.audio.src = this.trackSrc();
   },
   playVillage() {
-    if (!this.audio.src || !this.audio.src.includes("Music")) this.loadTrack(this.trackIdx);
+    if (!this.audio.src || !/\/music\//i.test(this.audio.src)) this.loadTrack(this.trackIdx);
     this.audio.volume = this.volume / 100;
     this.audio.play().catch(() => {
       showToast("Couldn't play the village tunes (offline?)");
@@ -2441,8 +2553,10 @@ const MusicHub = {
     let title = "Music is off";
     let sub = "Pick a source to start";
     if (src === "village") {
-      title = this.TRACKS[this.trackIdx].label;
-      sub = playing ? "Village tunes · playing" : "Village tunes · paused";
+      const t = this.list()[this.trackIdx];
+      const kind = t.xmas ? "Christmas tunes" : "Village tunes";
+      title = t.label;
+      sub = playing ? kind + " · playing" : kind + " · paused";
     } else if (src === "spotify") {
       const pl = SpotifyWidget.playlists.find((p) => p.id === SpotifyWidget.activeId);
       title = pl ? pl.title : "No playlist chosen";
@@ -2485,8 +2599,7 @@ const MusicHub = {
 
     const savedSource = this.read(this.SOURCE_KEY, "off");
     this.source = ["village", "spotify"].includes(savedSource) ? savedSource : "off";
-    const savedTrack = parseInt(this.read(this.TRACK_KEY, "0"), 10);
-    this.trackIdx = savedTrack >= 0 && savedTrack < this.TRACKS.length ? savedTrack : 0;
+    this.restoreTrack();
     const savedVol = parseInt(this.read(this.VOLUME_KEY, "40"), 10);
     this.volume = savedVol >= 0 && savedVol <= 100 ? savedVol : 40;
     this.els.volume.value = this.volume;
@@ -2495,7 +2608,18 @@ const MusicHub = {
     if (this.source !== "spotify") SpotifyWidget.muted = true;
 
     this.els.sources.forEach((b) =>
-      b.addEventListener("click", () => this.setSource(b.dataset.source)),
+      b.addEventListener("click", () => {
+        const was = this.source;
+        this.setSource(b.dataset.source);
+        // Christmas hint, once per season, the first time the village tunes start with Christmas tracks in the list
+        if (was !== "village" && this.source === "village" && this.xmasOn()) {
+          const yr = String(new Date().getFullYear());
+          if (this.read("fv_xm_music_hint", "") !== yr) {
+            this.write("fv_xm_music_hint", yr);
+            setTimeout(() => showToast(SEASON_COPY.MUSIC_HINT, { holly: true }), 300);
+          }
+        }
+      }),
     );
     this.els.toggle.addEventListener("click", () => this.toggle());
     this.els.prev.addEventListener("click", () => this.step(-1));

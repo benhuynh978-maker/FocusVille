@@ -1,0 +1,658 @@
+/* ═══════════════════════════════════════════════════════════════
+   FocusVille — Christmas theme ("Christmas Eve in Pastel Valley")
+   Source of truth: DesignChrismast.md (repo root).
+   Every rule here starts with html[data-season="xmas"], which the inline
+   <head> script sets (FV_SEASON_LIVE or ?season=on). Without that attribute
+   this file changes nothing, so removing it restores the normal look.
+   ═══════════════════════════════════════════════════════════════ */
+
+html[data-season="xmas"] {
+  /* Winter palette (DesignChrismast.md §4) */
+  --xm-snow-cap: #fbf8f1;
+  --xm-snow: #e4ebee;
+  --xm-snow-mid: #d6e1e6;
+  --xm-snow-shade: #c9d6e0;
+  --xm-snow-lip: #a7b6cc;
+  --xm-snow-edge: #8ea3b5;
+  --xm-red-1: #e39a8f;
+  --xm-red-2: #b8564c;
+  --xm-red-3: #8f3f3a;
+  --xm-red-text: #9a3a34;
+  --xm-pine-1: #94b198;
+  --xm-pine-2: #6f9783;
+  --xm-pine-3: #4f7a68;
+  --xm-gold-1: #f0d79a;
+  --xm-gold-2: #d9b86a;
+  --xm-gold-3: #b08a45;
+  --xm-bulb-red: #b8564c;
+  --xm-bulb-gold: #d9b86a;
+  --xm-bulb-white: #fff4d6;
+  --xm-bulb-ice: #8fb6e0;
+  --xm-glow: #ffd98a;
+  --xm-glow-outer: #f2b45e;
+  --xm-fallback: #e6edf1;
+}
+
+/* ═════════ Home banner: the snowy village with its Christmas tree (§6.1), one pre-graded image per mood.
+   The normal per-mood rules in dashboard.css stay as they are; these win by the html[data-season] prefix,
+   and the cross-fade in applyTodTo() keeps working because it only reads --pv-banner-img. ═════════ */
+html[data-season="xmas"] #page-dashboard {
+  --pv-banner-img: url("../../assets/pixel/xmas/home-banner-morning.webp");
+}
+html[data-season="xmas"] #page-dashboard[data-tod="dawn"] { --pv-banner-img: url("../../assets/pixel/xmas/home-banner-dawn.webp"); }
+html[data-season="xmas"] #page-dashboard[data-tod="afternoon"] { --pv-banner-img: url("../../assets/pixel/xmas/home-banner-afternoon.webp"); }
+html[data-season="xmas"] #page-dashboard[data-tod="sunset"] { --pv-banner-img: url("../../assets/pixel/xmas/home-banner-sunset.webp"); }
+html[data-season="xmas"] #page-dashboard[data-tod="evening"] { --pv-banner-img: url("../../assets/pixel/xmas/home-banner-evening.webp"); }
+html[data-season="xmas"] #page-dashboard[data-tod="night"] { --pv-banner-img: url("../../assets/pixel/xmas/home-banner-night.webp"); }
+
+/* Kit sprites (pixel SVG, 2-3 css px per art px; built in the P2 session from the palette above) */
+html[data-season="xmas"] {
+  --xm-lip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 12 4' shape-rendering='crispEdges'%3E%3Cpath fill='%23fbf8f1' d='M2 0h2v1h-2zM9 0h2v1h-2zM1 1h4v1h-4zM8 1h4v1h-4zM0 2h12v1h-12zM1 3h1v1h-1zM4 3h2v1h-2zM7 3h1v1h-1zM9 3h1v1h-1z'/%3E%3Cpath fill='%23e4ebee' d='M0 3h1v1h-1zM3 3h1v1h-1zM6 3h1v1h-1zM10 3h2v1h-2z'/%3E%3Cpath fill='%23c9d6e0' d='M2 3h1v1h-1zM8 3h1v1h-1z'/%3E%3C/svg%3E");
+  --xm-garland: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='27' viewBox='0 0 240 9' shape-rendering='crispEdges'%3E%3Cpath fill='%2394b198' d='M0 0h1v1h-1zM60 0h1v1h-1zM120 0h1v1h-1zM180 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM10 1h1v1h-1zM50 1h1v1h-1zM55 1h1v1h-1zM61 1h1v1h-1zM65 1h1v1h-1zM70 1h1v1h-1zM110 1h1v1h-1zM115 1h1v1h-1zM121 1h1v1h-1zM125 1h1v1h-1zM130 1h1v1h-1zM170 1h1v1h-1zM175 1h1v1h-1zM181 1h1v1h-1zM185 1h1v1h-1zM190 1h1v1h-1zM230 1h1v1h-1zM235 1h1v1h-1zM6 2h1v1h-1zM15 2h1v1h-1zM45 2h1v1h-1zM51 2h1v1h-1zM56 2h1v1h-1zM66 2h1v1h-1zM75 2h1v1h-1zM105 2h1v1h-1zM111 2h1v1h-1zM116 2h1v1h-1zM126 2h1v1h-1zM135 2h1v1h-1zM165 2h1v1h-1zM171 2h1v1h-1zM176 2h1v1h-1zM186 2h1v1h-1zM195 2h1v1h-1zM225 2h1v1h-1zM231 2h1v1h-1zM236 2h1v1h-1zM11 3h1v1h-1zM16 3h1v1h-1zM20 3h1v1h-1zM25 3h1v1h-1zM30 3h1v1h-1zM35 3h1v1h-1zM40 3h1v1h-1zM46 3h1v1h-1zM71 3h1v1h-1zM76 3h1v1h-1zM80 3h1v1h-1zM85 3h1v1h-1zM90 3h1v1h-1zM95 3h1v1h-1zM100 3h1v1h-1zM106 3h1v1h-1zM131 3h1v1h-1zM136 3h1v1h-1zM140 3h1v1h-1zM145 3h1v1h-1zM150 3h1v1h-1zM155 3h1v1h-1zM160 3h1v1h-1zM166 3h1v1h-1zM191 3h1v1h-1zM196 3h1v1h-1zM200 3h1v1h-1zM205 3h1v1h-1zM210 3h1v1h-1zM215 3h1v1h-1zM220 3h1v1h-1zM226 3h1v1h-1zM21 4h1v1h-1zM26 4h1v1h-1zM31 4h1v1h-1zM36 4h1v1h-1zM41 4h1v1h-1zM81 4h1v1h-1zM86 4h1v1h-1zM91 4h1v1h-1zM96 4h1v1h-1zM101 4h1v1h-1zM141 4h1v1h-1zM146 4h1v1h-1zM151 4h1v1h-1zM156 4h1v1h-1zM161 4h1v1h-1zM201 4h1v1h-1zM206 4h1v1h-1zM211 4h1v1h-1zM216 4h1v1h-1zM221 4h1v1h-1z'/%3E%3Cpath fill='%234f7a68' d='M1 0h3v1h-3zM57 0h3v1h-3zM61 0h3v1h-3zM117 0h3v1h-3zM121 0h3v1h-3zM177 0h3v1h-3zM181 0h3v1h-3zM237 0h3v1h-3zM4 1h1v1h-1zM6 1h4v1h-4zM51 1h4v1h-4zM56 1h1v1h-1zM64 1h1v1h-1zM66 1h4v1h-4zM111 1h4v1h-4zM116 1h1v1h-1zM124 1h1v1h-1zM126 1h4v1h-4zM171 1h4v1h-4zM176 1h1v1h-1zM184 1h1v1h-1zM186 1h4v1h-4zM231 1h4v1h-4zM236 1h1v1h-1zM11 2h4v1h-4zM16 2h3v1h-3zM42 2h3v1h-3zM46 2h4v1h-4zM71 2h4v1h-4zM76 2h3v1h-3zM102 2h3v1h-3zM106 2h4v1h-4zM131 2h4v1h-4zM136 2h3v1h-3zM162 2h3v1h-3zM166 2h4v1h-4zM191 2h4v1h-4zM196 2h3v1h-3zM222 2h3v1h-3zM226 2h4v1h-4zM19 3h1v1h-1zM21 3h4v1h-4zM26 3h4v1h-4zM31 3h4v1h-4zM36 3h4v1h-4zM41 3h1v1h-1zM79 3h1v1h-1zM81 3h4v1h-4zM86 3h4v1h-4zM91 3h4v1h-4zM96 3h4v1h-4zM101 3h1v1h-1zM139 3h1v1h-1zM141 3h4v1h-4zM146 3h4v1h-4zM151 3h4v1h-4zM156 3h4v1h-4zM161 3h1v1h-1zM199 3h1v1h-1zM201 3h4v1h-4zM206 3h4v1h-4zM211 3h4v1h-4zM216 3h4v1h-4zM221 3h1v1h-1z'/%3E%3Cpath fill='%232f4a3e' d='M0 1h1v1h-1zM2 1h2v1h-2zM57 1h4v1h-4zM62 1h2v1h-2zM117 1h4v1h-4zM122 1h2v1h-2zM177 1h4v1h-4zM182 1h2v1h-2zM237 1h3v1h-3zM0 2h1v1h-1zM4 2h2v1h-2zM7 2h4v1h-4zM50 2h1v1h-1zM52 2h4v1h-4zM63 2h3v1h-3zM67 2h4v1h-4zM110 2h1v1h-1zM112 2h4v1h-4zM119 2h1v1h-1zM124 2h2v1h-2zM127 2h4v1h-4zM170 2h1v1h-1zM172 2h4v1h-4zM182 2h1v1h-1zM184 2h2v1h-2zM187 2h4v1h-4zM230 2h1v1h-1zM232 2h4v1h-4zM238 2h1v1h-1zM7 3h1v1h-1zM12 3h4v1h-4zM17 3h2v1h-2zM42 3h4v1h-4zM47 3h3v1h-3zM56 3h1v1h-1zM70 3h1v1h-1zM72 3h4v1h-4zM77 3h2v1h-2zM102 3h4v1h-4zM107 3h3v1h-3zM112 3h1v1h-1zM126 3h1v1h-1zM132 3h4v1h-4zM137 3h2v1h-2zM162 3h4v1h-4zM167 3h3v1h-3zM175 3h1v1h-1zM189 3h1v1h-1zM192 3h4v1h-4zM197 3h2v1h-2zM222 3h4v1h-4zM227 3h3v1h-3zM231 3h1v1h-1zM14 4h1v1h-1zM19 4h2v1h-2zM22 4h4v1h-4zM27 4h4v1h-4zM32 4h4v1h-4zM37 4h4v1h-4zM42 4h1v1h-1zM49 4h1v1h-1zM77 4h1v1h-1zM79 4h2v1h-2zM82 4h4v1h-4zM87 4h4v1h-4zM92 4h4v1h-4zM97 4h4v1h-4zM105 4h1v1h-1zM133 4h1v1h-1zM139 4h2v1h-2zM142 4h4v1h-4zM147 4h4v1h-4zM152 4h4v1h-4zM157 4h4v1h-4zM168 4h1v1h-1zM196 4h1v1h-1zM199 4h2v1h-2zM202 4h4v1h-4zM207 4h4v1h-4zM212 4h4v1h-4zM217 4h4v1h-4zM224 4h1v1h-1zM21 5h1v1h-1zM28 5h1v1h-1zM35 5h1v1h-1zM84 5h1v1h-1zM91 5h1v1h-1zM98 5h1v1h-1zM140 5h1v1h-1zM147 5h1v1h-1zM154 5h1v1h-1zM161 5h1v1h-1zM203 5h1v1h-1zM217 5h1v1h-1z'/%3E%3Cpath fill='%23b08a45' d='M30 5h1v1h-1zM90 5h1v1h-1zM150 5h1v1h-1zM210 5h1v1h-1z'/%3E%3Cpath fill='%23fbf8f1' d='M29 6h1v1h-1zM89 6h1v1h-1zM149 6h1v1h-1zM209 6h1v1h-1z'/%3E%3Cpath fill='%23b8564c' d='M30 6h2v1h-2zM29 7h2v1h-2z'/%3E%3Cpath fill='%23d9b86a' d='M90 6h2v1h-2zM89 7h2v1h-2z'/%3E%3Cpath fill='%23fff4d6' d='M150 6h2v1h-2zM149 7h2v1h-2z'/%3E%3Cpath fill='%238fb6e0' d='M210 6h2v1h-2zM209 7h2v1h-2z'/%3E%3Cpath fill='%238f3f3a' d='M31 7h1v1h-1zM30 8h1v1h-1z'/%3E%3Cpath fill='%23b08a45' d='M91 7h1v1h-1zM90 8h1v1h-1z'/%3E%3Cpath fill='%23d9c9a6' d='M151 7h1v1h-1zM150 8h1v1h-1z'/%3E%3Cpath fill='%236a8fbd' d='M211 7h1v1h-1zM210 8h1v1h-1z'/%3E%3C/svg%3E");
+  --xm-holly: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 6 4' shape-rendering='crispEdges'%3E%3Cpath fill='%234f7a68' d='M0 0h1v1h-1zM5 0h1v1h-1zM0 1h2v1h-2zM4 1h2v1h-2zM1 2h1v1h-1zM4 2h1v1h-1zM2 3h2v1h-2z'/%3E%3Cpath fill='%236f9783' d='M1 0h1v1h-1zM4 0h1v1h-1z'/%3E%3Cpath fill='%23e39a8f' d='M2 1h1v1h-1z'/%3E%3Cpath fill='%23b8564c' d='M3 1h1v1h-1zM2 2h2v1h-2z'/%3E%3C/svg%3E");
+  --xm-holly-lg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='12' viewBox='0 0 6 4' shape-rendering='crispEdges'%3E%3Cpath fill='%234f7a68' d='M0 0h1v1h-1zM5 0h1v1h-1zM0 1h2v1h-2zM4 1h2v1h-2zM1 2h1v1h-1zM4 2h1v1h-1zM2 3h2v1h-2z'/%3E%3Cpath fill='%236f9783' d='M1 0h1v1h-1zM4 0h1v1h-1z'/%3E%3Cpath fill='%23e39a8f' d='M2 1h1v1h-1z'/%3E%3Cpath fill='%23b8564c' d='M3 1h1v1h-1zM2 2h2v1h-2z'/%3E%3C/svg%3E");
+  --xm-bulb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Cpath fill='%23b08a45' d='M1 0h2v1h-2z'/%3E%3Cpath fill='%23d9b86a' d='M0 1h1v1h-1zM2 1h2v1h-2zM0 2h4v1h-4zM1 3h2v1h-2z'/%3E%3Cpath fill='%23fff4d6' d='M1 1h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* ═════════ P2 · Home scene below the banner (§6.1): snow meadow, icy river, snowman in the farmyard ═════════ */
+html[data-season="xmas"] #page-dashboard::before {
+  background-image:
+    url("../../assets/pixel/xmas/home-foot.webp"),
+    url("../../assets/pixel/xmas/home-backdrop.webp"),
+    url("../../assets/pixel/xmas/home-grass.webp");
+}
+/* night stays dim (§4): snow x wash must land at most 15% above today's night meadow */
+html[data-season="xmas"] #page-dashboard[data-tod="evening"] { --pv-wash: #b4b0d8; }
+html[data-season="xmas"] #page-dashboard[data-tod="night"] { --pv-wash: #4f5a88; }
+
+/* butterflies and fireflies are off all season; their layer carries the meadow snow instead */
+html[data-season="xmas"] #page-dashboard :is(.pv-bfly, .pv-ffly) { display: none; }
+html[data-season="xmas"] #page-dashboard .pv-flutter { display: block; }
+
+/* ═════════ P2 · Falling snow (§9): tiled CSS layers, no node per flake, only transform animates ═════════ */
+.xm-snow { display: none; }
+html[data-season="xmas"] #page-dashboard {
+  --xm-px: calc(max(100vw, var(--pv-banner-h) * 2.9857) / 418); /* one art pixel, same scale as the scene */
+}
+html[data-season="xmas"] .xm-snow {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transition: opacity 1.2s ease;
+}
+html[data-season="xmas"] .xm-snow::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  right: -12px;
+  top: calc(var(--xm-t) * -1);
+  bottom: 0;
+  background: var(--xm-img) 0 0 / var(--xm-t) var(--xm-t) repeat;
+  image-rendering: pixelated;
+  will-change: transform;
+  animation: xm-fall var(--xm-dur) linear infinite;
+}
+html[data-season="xmas"] .xm-snow-far {
+  --xm-t: calc(var(--xm-px) * 160);
+  --xm-img: url("../../assets/pixel/xmas/snow-far.webp");
+  --xm-dur: 26s;
+}
+html[data-season="xmas"] .xm-snow-near {
+  --xm-t: calc(var(--xm-px) * 200);
+  --xm-img: url("../../assets/pixel/xmas/snow-near.webp");
+  --xm-dur: 14s;
+}
+html[data-season="xmas"] .xm-snow-near::before { animation-delay: -5s; }
+/* straight fall of exactly one tile (seamless) with a gentle wind sway of +-10px */
+@keyframes xm-fall {
+  0% { transform: translate(0, 0); }
+  12.5% { transform: translate(7px, calc(var(--xm-t) * 0.125)); }
+  25% { transform: translate(10px, calc(var(--xm-t) * 0.25)); }
+  37.5% { transform: translate(7px, calc(var(--xm-t) * 0.375)); }
+  50% { transform: translate(0, calc(var(--xm-t) * 0.5)); }
+  62.5% { transform: translate(-7px, calc(var(--xm-t) * 0.625)); }
+  75% { transform: translate(-10px, calc(var(--xm-t) * 0.75)); }
+  87.5% { transform: translate(-7px, calc(var(--xm-t) * 0.875)); }
+  100% { transform: translate(0, var(--xm-t)); }
+}
+/* timer running: only the far layers keep falling (ambient count <= 2 with the clouds) */
+html[data-season="xmas"]:has(#start-btn.running) .xm-snow-near { opacity: 0; }
+/* phones: meadow far layer only */
+@media (max-width: 600px) {
+  html[data-season="xmas"] #page-dashboard { --xm-px: 2px; }
+  html[data-season="xmas"] .pv-banner .xm-snow,
+  html[data-season="xmas"] .pv-flutter .xm-snow-near { display: none; }
+}
+/* Save-Data / low memory: no falling snow */
+html[data-xm-lite] .xm-snow { display: none !important; }
+/* reduced motion: a frozen sprinkle stays in the banner, nothing falls */
+@media (prefers-reduced-motion: reduce) {
+  html[data-season="xmas"] .xm-snow::before { animation: none; }
+  html[data-season="xmas"] .pv-flutter .xm-snow,
+  html[data-season="xmas"] .pv-banner .xm-snow-near { display: none; }
+}
+
+/* ═════════ P2 · Shared kit (§8) ═════════ */
+/* snow lip on the hanging plaques: irregular 2-px pixel lumps sitting on the plaque's top edge */
+html[data-season="xmas"] :is(#page-dashboard, #page-analytics, #page-settings, #page-profile, #page-farm) .card-title::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: -10px;
+  height: 8px;
+  background: var(--xm-lip) left top / 24px 8px repeat-x;
+  pointer-events: none;
+}
+
+/* cards on snow: the dark frame already carries the edge; add a cool pixel ground shadow under the frame */
+html[data-season="xmas"] :is(#page-dashboard, #page-analytics, #page-settings, #page-profile, #page-farm) .dash-card {
+  box-shadow:
+    0 -4px 0 0 var(--wood),
+    0 4px 0 0 var(--wood),
+    -4px 0 0 0 var(--wood),
+    4px 0 0 0 var(--wood),
+    0 -8px 0 0 var(--wood-dark),
+    0 12px 0 0 var(--wood-dark),
+    -8px 0 0 0 var(--wood-dark),
+    8px 0 0 0 var(--wood-dark),
+    0 17px 0 0 rgba(60, 72, 96, 0.18),
+    inset 0 4px 0 0 rgba(255, 255, 255, 0.55),
+    inset 0 -4px 0 0 rgba(122, 100, 80, 0.14);
+}
+
+/* nav: snow on the beam (desktop top bar) + a static pine garland with one bulb per swag hanging below it */
+@media (min-width: 601px) {
+  html[data-season="xmas"] #app-nav::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 8px;
+    background: var(--xm-lip) left top / 24px 8px repeat-x;
+    pointer-events: none;
+  }
+  html[data-season="xmas"] #app-nav::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 27px;
+    background: var(--xm-garland) left top / 720px 27px repeat-x;
+    pointer-events: none;
+  }
+  /* bulbs glow (steady) at evening and night */
+  html[data-season="xmas"]:has(.page.active:is([data-tod="evening"], [data-tod="night"])) #app-nav::after {
+    background:
+      var(--xm-garland) left top / 720px 27px repeat-x,
+      radial-gradient(circle at 92px 22px, rgba(255, 217, 138, 0.85) 0, rgba(255, 217, 138, 0) 13px) left top / 180px 27px repeat-x;
+  }
+  /* the bulb under the active page is lit */
+  html[data-season="xmas"] #app-nav .app-nav-item.active { position: relative; }
+  html[data-season="xmas"] #app-nav .app-nav-item.active::after {
+    content: "";
+    position: absolute;
+    left: calc(50% - 6px);
+    bottom: -27px;
+    width: 12px;
+    height: 12px;
+    background: var(--xm-bulb) center / 12px 12px no-repeat;
+    filter: drop-shadow(0 0 4px rgba(255, 217, 138, 0.9));
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+  }
+}
+/* phones: a snow line on the bottom bar's top edge */
+@media (max-width: 600px) {
+  html[data-season="xmas"] #app-nav::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -10px;
+    height: 8px;
+    background: var(--xm-lip) left top / 24px 8px repeat-x;
+    pointer-events: none;
+  }
+}
+
+/* holly sprig: logo badge and the Add Task modal corner only (toasts get it in P3) */
+html[data-season="xmas"] #app-nav .pixel-logo { position: relative; }
+html[data-season="xmas"] #app-nav .pixel-logo::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  right: -12px;
+  width: 18px;
+  height: 12px;
+  background: var(--xm-holly-lg) center / 18px 12px no-repeat;
+  pointer-events: none;
+}
+html[data-season="xmas"] #task-modal .modal-box::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  width: 18px;
+  height: 12px;
+  background: var(--xm-holly-lg) center / 18px 12px no-repeat;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ═════════ P3 · "Light the village tree" (§7, §10). Overlays sit exactly on the banner art:
+   the banner is background "center bottom / cover" of a 1672x560 image, so one banner px is
+   --xm-s = max(100cqw / 1672, banner height / 560) and banner point (X, Y) is at
+   left 50% + (X - 836) * s, bottom (560 - Y) * s. Boxes and % come from design/tools/build-xmas-tree.js. ═════════ */
+.xm-tree, .xm-sky, .xm-gifts { display: none; }
+html[data-season="xmas"] #page-dashboard .pv-banner { container-type: inline-size; }
+html[data-season="xmas"] #page-dashboard :is(.xm-tree, .xm-sky, .xm-gifts) {
+  --xm-s: max(100cqw / 1672, var(--pv-banner-h) / 560);
+  display: block;
+  position: absolute;
+  pointer-events: none;
+}
+/* tree box: banner x 508..628, y 272..404 */
+html[data-season="xmas"] #page-dashboard .xm-tree {
+  left: calc(50% + (508 - 836) * var(--xm-s));
+  bottom: calc((560 - 404) * var(--xm-s));
+  width: calc(120 * var(--xm-s));
+  height: calc(132 * var(--xm-s));
+}
+html[data-season="xmas"] .xm-t {
+  position: absolute;
+  inset: 0;
+  background: no-repeat 0 0 / 100% 100%;
+  image-rendering: pixelated;
+}
+html[data-season="xmas"] .xm-t-base { background-image: url("../../assets/pixel/xmas/tree-base.webp"); }
+html[data-season="xmas"] :is(.xm-t-lit, .xm-t-new, .xm-t-check) { background-image: url("../../assets/pixel/xmas/tree-lit.webp"); }
+html[data-season="xmas"] .xm-t-twa { background-image: url("../../assets/pixel/xmas/tree-twa.webp"); }
+html[data-season="xmas"] .xm-t-twb { background-image: url("../../assets/pixel/xmas/tree-twb.webp"); }
+html[data-season="xmas"] .xm-t-star { background-image: url("../../assets/pixel/xmas/tree-star.webp"); }
+html[data-season="xmas"] .xm-t-spark { background-image: url("../../assets/pixel/xmas/tree-spark.webp"); }
+
+/* earned strands: one clip reveals strands 1..n from the bottom (the base strand is always lit) */
+html[data-season="xmas"] .xm-tree { --xm-cut: 100%; }
+html[data-season="xmas"] .xm-tree[data-lights="1"] { --xm-cut: 71.97%; }
+html[data-season="xmas"] .xm-tree[data-lights="2"] { --xm-cut: 58.333%; }
+html[data-season="xmas"] .xm-tree[data-lights="3"] { --xm-cut: 44.697%; }
+html[data-season="xmas"] .xm-tree[data-lights="4"] { --xm-cut: 31.061%; }
+html[data-season="xmas"] :is(.xm-t-lit, .xm-t-tw) { clip-path: inset(var(--xm-cut) 0 0 0); }
+/* twinkle: earned strands only, and only while the timer is idle (the only light in the app that twinkles) */
+html[data-season="xmas"] .xm-t-tw { position: absolute; inset: 0; transition: opacity 1.2s ease; }
+html[data-season="xmas"] :is(.xm-t-twa, .xm-t-twb) { opacity: 0; animation: xm-twinkle 3.2s ease-in-out infinite; }
+html[data-season="xmas"] .xm-t-twb { animation-delay: -1.6s; }
+@keyframes xm-twinkle { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+html[data-season="xmas"]:has(#start-btn.running) .xm-t-tw { opacity: 0; }
+html[data-season="xmas"]:has(#start-btn.running) :is(.xm-t-twa, .xm-t-twb) { animation-play-state: paused; }
+
+/* star: lit at 4 pomodoros */
+html[data-season="xmas"] .xm-t-star { opacity: 0; transform-origin: 53.333% 18.182%; }
+html[data-season="xmas"] .xm-tree[data-lights="4"] .xm-t-star { opacity: 1; }
+html[data-season="xmas"] .xm-t-spark { opacity: 0; transform-origin: 53.333% 18.182%; }
+html[data-season="xmas"] .xm-tree.xm-star-pop .xm-t-star { animation: xm-star-pop 1.2s cubic-bezier(0.23, 1, 0.32, 1) both; }
+html[data-season="xmas"] .xm-tree.xm-star-pop .xm-t-spark { animation: xm-spark 1.2s ease-out both; }
+@keyframes xm-star-pop { from { opacity: 0; transform: scale(0.6); } 40% { opacity: 1; } to { opacity: 1; transform: scale(1); } }
+@keyframes xm-spark { 0%, 25% { opacity: 0; transform: scale(0.7); } 50% { opacity: 1; } 100% { opacity: 0; transform: scale(1.15); } }
+
+/* a newly earned strand: bulbs pop in left to right (400ms), then data-lights takes over */
+html[data-season="xmas"] .xm-t-new { display: none; }
+html[data-season="xmas"] .xm-tree[data-new] .xm-t-new { display: block; animation: xm-strand 0.4s steps(6, end) both; }
+html[data-season="xmas"] .xm-tree[data-new="1"] { --nt: 71.97%; --nb: 14.394%; --nl: 14.167%; --nr: 12.5%; }
+html[data-season="xmas"] .xm-tree[data-new="2"] { --nt: 58.333%; --nb: 28.03%; --nl: 27.5%; --nr: 21.667%; }
+html[data-season="xmas"] .xm-tree[data-new="3"] { --nt: 44.697%; --nb: 41.667%; --nl: 24.167%; --nr: 17.5%; }
+html[data-season="xmas"] .xm-tree[data-new="4"] { --nt: 31.061%; --nb: 55.303%; --nl: 42.5%; --nr: 36.667%; }
+@keyframes xm-strand {
+  from { clip-path: inset(var(--nt) calc(100% - var(--nl)) var(--nb) var(--nl)); }
+  to { clip-path: inset(var(--nt) var(--nr) var(--nb) var(--nl)); }
+}
+
+/* daily lights check: every strand ripples on bottom to top, the star glints, unearned ones settle back (1.6s) */
+html[data-season="xmas"] .xm-t-check { display: none; }
+html[data-season="xmas"] .xm-tree.xm-checking .xm-t-check { display: block; animation: xm-check 1.6s ease-out both; }
+html[data-season="xmas"] .xm-tree.xm-checking .xm-t-spark { animation: xm-glint 1.6s ease-out both; }
+@keyframes xm-check {
+  0% { clip-path: inset(100% 0 0 0); opacity: 1; }
+  62% { clip-path: inset(0 0 0 0); opacity: 1; }
+  100% { clip-path: inset(0 0 0 0); opacity: 0; }
+}
+@keyframes xm-glint { 0%, 55% { opacity: 0; transform: scale(0.7); } 72% { opacity: 1; } 100% { opacity: 0; transform: scale(1.1); } }
+
+/* 24 Dec evening/night: a sleigh silhouette crosses the moon and dips behind the tree (sky box x 480..1000,
+   y 80..420; the mask hides the tree's own pixels). Sprite 56x16 starts at banner (990, 215); moon at (660, 262). */
+html[data-season="xmas"] #page-dashboard .xm-sky {
+  left: calc(50% + (480 - 836) * var(--xm-s));
+  bottom: calc((560 - 420) * var(--xm-s));
+  width: calc(520 * var(--xm-s));
+  height: calc(340 * var(--xm-s));
+  -webkit-mask: url("../../assets/pixel/xmas/sleigh-mask.webp") 0 0 / 100% 100% no-repeat;
+  mask: url("../../assets/pixel/xmas/sleigh-mask.webp") 0 0 / 100% 100% no-repeat;
+}
+html[data-season="xmas"] .xm-sleigh {
+  position: absolute;
+  left: 98.077%;
+  top: 39.706%;
+  width: calc(56 * var(--xm-s));
+  height: calc(16 * var(--xm-s));
+  background: url("../../assets/pixel/xmas/sleigh.webp") 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  opacity: 0;
+}
+html[data-season="xmas"] .xm-sky.xm-fly .xm-sleigh { animation: xm-sleigh 4.4s linear both; }
+@keyframes xm-sleigh {
+  0% { opacity: 0; transform: translate(0, 0); }
+  8% { opacity: 1; transform: translate(calc(-40 * var(--xm-s)), calc(5 * var(--xm-s))); animation-timing-function: ease-in-out; }
+  58% { opacity: 1; transform: translate(calc(-358 * var(--xm-s)), calc(35 * var(--xm-s))) rotate(0deg); animation-timing-function: ease-in; }
+  82% { opacity: 1; transform: translate(calc(-406 * var(--xm-s)), calc(81 * var(--xm-s))) rotate(-14deg); animation-timing-function: ease-out; }
+  100% { opacity: 0; transform: translate(calc(-444 * var(--xm-s)), calc(130 * var(--xm-s))) rotate(-18deg); }
+}
+
+/* gifts under the tree, right of the trunk where no plaque covers them (box x 592..656, y 412..446), graded like the banner */
+html[data-season="xmas"] #page-dashboard .xm-gifts {
+  left: calc(50% + (592 - 836) * var(--xm-s));
+  bottom: calc((560 - 446) * var(--xm-s));
+  width: calc(64 * var(--xm-s));
+  height: calc(34 * var(--xm-s));
+  background: no-repeat 0 0 / 100% 100%;
+  image-rendering: pixelated;
+  transform-origin: 50% 100%;
+}
+html[data-season="xmas"] #page-dashboard .xm-gifts[data-g="1"] { background-image: url("../../assets/pixel/xmas/gift-1.webp"); }
+html[data-season="xmas"] #page-dashboard .xm-gifts[data-g="3"] { background-image: url("../../assets/pixel/xmas/gifts-3.webp"); }
+html[data-season="xmas"] .xm-gifts:not([data-g]) { display: none; }
+html[data-season="xmas"] .xm-gifts.xm-gift-pop { animation: xm-gift-pop 0.5s cubic-bezier(0.23, 1, 0.32, 1) both; }
+@keyframes xm-gift-pop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+html[data-season="xmas"] #page-dashboard[data-tod="dawn"] .xm-gifts { filter: url("#xm-g-dawn"); }
+html[data-season="xmas"] #page-dashboard[data-tod="afternoon"] .xm-gifts { filter: url("#xm-g-afternoon"); }
+html[data-season="xmas"] #page-dashboard[data-tod="sunset"] .xm-gifts { filter: url("#xm-g-sunset"); }
+html[data-season="xmas"] #page-dashboard[data-tod="evening"] .xm-gifts { filter: url("#xm-g-evening"); }
+html[data-season="xmas"] #page-dashboard[data-tod="night"] .xm-gifts { filter: url("#xm-g-night"); }
+
+/* first open in the season: snow fades in, far layer first, near 600ms later */
+html[data-season="xmas"].xm-snow-in .xm-snow { animation: xm-fade-in 2s ease both; }
+html[data-season="xmas"].xm-snow-in .xm-snow-near { animation-delay: 0.6s; }
+@keyframes xm-fade-in { from { opacity: 0; } }
+
+/* reduced motion: final states only, no twinkle, ripple, flight or pop */
+@media (prefers-reduced-motion: reduce) {
+  html[data-season="xmas"] .xm-t-tw,
+  html[data-season="xmas"] .xm-sky { display: none !important; }
+  html[data-season="xmas"] .xm-tree *,
+  html[data-season="xmas"] .xm-gifts { animation: none !important; }
+}
+
+/* season toasts: pixel holly instead of an emoji; long lines wrap instead of running off a phone */
+/* z above the AI Buddy button (4500/4600) so the longer season lines are never cut; the toast ignores clicks */
+html[data-season="xmas"] .toast { z-index: 4700; width: max-content; max-width: min(calc(100vw - 24px), 460px); white-space: normal; text-align: center; line-height: 1.7; }
+html[data-season="xmas"] .toast.toast-holly { padding-left: 46px; }
+html[data-season="xmas"] .toast.toast-holly::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  width: 18px;
+  height: 12px;
+  margin-top: -6px;
+  background: var(--xm-holly-lg) center / 18px 12px no-repeat;
+}
+@media (max-width: 600px) {
+  /* keep toasts above the fixed bottom bar */
+  html[data-season="xmas"] .toast { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ═════════ P4 · Profile "Your cottage is ready" (§6.4) and Farm frame "The gate on Christmas Eve" (§6.5).
+   Art: SEASON=xmas build-profile.js / build-farm-frame.js + grade-banner.js (pr-/fm-grade.json). The ground below
+   both banners is the snowy Home grass tile, so the backdrop and the tile under it join without a seam. ═════════ */
+html[data-season="xmas"] #page-profile { --pv-banner-img: url("../../assets/pixel/xmas/pr-banner-morning.webp"); }
+html[data-season="xmas"] #page-profile[data-tod="dawn"] { --pv-banner-img: url("../../assets/pixel/xmas/pr-banner-dawn.webp"); }
+html[data-season="xmas"] #page-profile[data-tod="afternoon"] { --pv-banner-img: url("../../assets/pixel/xmas/pr-banner-afternoon.webp"); }
+html[data-season="xmas"] #page-profile[data-tod="sunset"] { --pv-banner-img: url("../../assets/pixel/xmas/pr-banner-sunset.webp"); }
+html[data-season="xmas"] #page-profile[data-tod="evening"] { --pv-banner-img: url("../../assets/pixel/xmas/pr-banner-evening.webp"); }
+html[data-season="xmas"] #page-profile[data-tod="night"] { --pv-banner-img: url("../../assets/pixel/xmas/pr-banner-night.webp"); }
+html[data-season="xmas"] #page-farm { --pv-banner-img: url("../../assets/pixel/xmas/fm-banner-morning.webp"); }
+html[data-season="xmas"] #page-farm[data-tod="dawn"] { --pv-banner-img: url("../../assets/pixel/xmas/fm-banner-dawn.webp"); }
+html[data-season="xmas"] #page-farm[data-tod="afternoon"] { --pv-banner-img: url("../../assets/pixel/xmas/fm-banner-afternoon.webp"); }
+html[data-season="xmas"] #page-farm[data-tod="sunset"] { --pv-banner-img: url("../../assets/pixel/xmas/fm-banner-sunset.webp"); }
+html[data-season="xmas"] #page-farm[data-tod="evening"] { --pv-banner-img: url("../../assets/pixel/xmas/fm-banner-evening.webp"); }
+html[data-season="xmas"] #page-farm[data-tod="night"] { --pv-banner-img: url("../../assets/pixel/xmas/fm-banner-night.webp"); }
+html[data-season="xmas"] #page-profile::before {
+  background-image: url("../../assets/pixel/xmas/pr-backdrop.webp"), url("../../assets/pixel/xmas/home-grass.webp");
+}
+html[data-season="xmas"] #page-farm::before {
+  background-image: url("../../assets/pixel/xmas/fm-backdrop.webp"), url("../../assets/pixel/xmas/home-grass.webp");
+}
+/* same snow ground and washes as Home, so night stays as dim as the Home night (§4) */
+html[data-season="xmas"] :is(#page-profile, #page-farm)[data-tod="evening"] { --pv-wash: #b4b0d8; }
+html[data-season="xmas"] :is(#page-profile, #page-farm)[data-tod="night"] { --pv-wash: #4f5a88; }
+
+/* falling snow on both pages: the banner layers plus one meadow layer behind the cards (like Home's .pv-flutter) */
+html[data-season="xmas"] :is(#page-profile, #page-farm) { --xm-px: calc(max(100vw, var(--pv-banner-h) * 2.9857) / 418); }
+.xm-meadow { display: none; }
+html[data-season="xmas"] .xm-meadow {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: -1; /* above the scene and its wash, below the cards */
+  pointer-events: none;
+  overflow: hidden;
+}
+@media (max-width: 600px) {
+  html[data-season="xmas"] .xm-meadow .xm-snow-near { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-season="xmas"] .xm-meadow .xm-snow { display: none; }
+}
+/* snow pauses while the Farm game overlay is open (§6.5, §9) */
+html[data-season="xmas"] body.farm-playing .xm-snow { display: none; }
+
+/* Profile chimney smoke (§6.4): 3 puffs from the chimney top (banner x 864, y 318), each rises and fades over 3.2s,
+   staggered by a third; the 4-frame sprite grows the puff (steps). Stops while the timer runs and for reduced motion. */
+.xm-smoke { display: none; }
+html[data-season="xmas"] #page-profile .pv-banner { container-type: inline-size; }
+html[data-season="xmas"] #page-profile .xm-smoke {
+  --xm-s: max(100cqw / 1672, var(--pv-banner-h) / 560);
+  display: block;
+  position: absolute;
+  left: calc(50% + (856 - 836) * var(--xm-s));
+  bottom: calc((560 - 318) * var(--xm-s));
+  width: calc(16 * var(--xm-s));
+  height: calc(16 * var(--xm-s));
+  pointer-events: none;
+  transition: opacity 1.2s ease;
+}
+html[data-season="xmas"] .xm-smoke i {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: url("../../assets/pixel/xmas/smoke.webp") 0 0 / 400% 100% no-repeat;
+  image-rendering: pixelated;
+  animation: xm-puff 3.2s ease-out infinite, xm-puff-grow 3.2s steps(4, end) infinite;
+}
+html[data-season="xmas"] .xm-smoke i:nth-child(2) { animation-delay: -1.07s, -1.07s; }
+html[data-season="xmas"] .xm-smoke i:nth-child(3) { animation-delay: -2.13s, -2.13s; }
+@keyframes xm-puff {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(calc(5 * var(--xm-s)), calc(-26 * var(--xm-s))); }
+}
+@keyframes xm-puff-grow {
+  from { background-position: 0 0; }
+  to { background-position: 133.333% 0; }
+}
+/* the smoke takes the light of the hour */
+html[data-season="xmas"] #page-profile[data-tod="dawn"] .xm-smoke { filter: sepia(0.2) brightness(0.97); }
+html[data-season="xmas"] #page-profile[data-tod="sunset"] .xm-smoke { filter: sepia(0.35) brightness(0.95); }
+html[data-season="xmas"] #page-profile[data-tod="evening"] .xm-smoke { filter: brightness(0.7); }
+html[data-season="xmas"] #page-profile[data-tod="night"] .xm-smoke { filter: brightness(0.42); }
+html[data-season="xmas"]:has(#start-btn.running) .xm-smoke { opacity: 0; }
+html[data-season="xmas"]:has(#start-btn.running) .xm-smoke i { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-season="xmas"] .xm-smoke { display: none !important; }
+}
+
+/* Profile page sign and Farm signboard: snow lip on the top edge (§8); holly sprig + snow cap on the Farm signboard (§6.5) */
+html[data-season="xmas"] :is(#page-profile, #page-analytics, #page-settings) .section-title { position: relative; }
+html[data-season="xmas"] :is(#page-profile, #page-analytics, #page-settings) .section-title::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  top: -10px;
+  height: 8px;
+  background: var(--xm-lip) left top / 24px 8px repeat-x;
+  pointer-events: none;
+}
+html[data-season="xmas"] #page-farm .farm-cover::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: -10px;
+  right: -10px;
+  top: -14px;
+  height: 8px;
+  background: var(--xm-lip) left top / 24px 8px repeat-x;
+  pointer-events: none;
+}
+html[data-season="xmas"] #page-farm .farm-cover::after {
+  content: "";
+  display: block;
+  position: absolute;
+  z-index: 2;
+  left: 14px;
+  top: -20px;
+  width: 18px;
+  height: 12px;
+  background: var(--xm-holly-lg) no-repeat;
+  pointer-events: none;
+}
+
+/* Farm on desktop: Play is the page's one action and sits low on short screens (1280x720: its bottom at ~657px),
+   so season toasts show under the nav there instead of at the bottom edge */
+@media (min-width: 601px) {
+  html[data-season="xmas"]:has(#page-farm.active) .toast { bottom: auto; top: 84px; transform: translateX(-50%) translateY(-24px); }
+  html[data-season="xmas"]:has(#page-farm.active) .toast.show { transform: translateX(-50%) translateY(0); }
+}
+
+/* ═════════ P5 · Analytics "The fields are asleep" (§6.2) and Settings "Christmas market" (§6.3).
+   Art: SEASON=xmas build-analytics-farm.js (+ build-analytics.js for the foot) / build-settings.js + grade-banner.js
+   (an-/st-grade.json). Settings has no eave bulbs (only the strings between the back stalls); nothing there moves but the snow. ═════════ */
+html[data-season="xmas"] #page-analytics { --pv-banner-img: url("../../assets/pixel/xmas/an-banner-morning.webp"); }
+html[data-season="xmas"] #page-analytics[data-tod="dawn"] { --pv-banner-img: url("../../assets/pixel/xmas/an-banner-dawn.webp"); }
+html[data-season="xmas"] #page-analytics[data-tod="afternoon"] { --pv-banner-img: url("../../assets/pixel/xmas/an-banner-afternoon.webp"); }
+html[data-season="xmas"] #page-analytics[data-tod="sunset"] { --pv-banner-img: url("../../assets/pixel/xmas/an-banner-sunset.webp"); }
+html[data-season="xmas"] #page-analytics[data-tod="evening"] { --pv-banner-img: url("../../assets/pixel/xmas/an-banner-evening.webp"); }
+html[data-season="xmas"] #page-analytics[data-tod="night"] { --pv-banner-img: url("../../assets/pixel/xmas/an-banner-night.webp"); }
+html[data-season="xmas"] #page-settings { --pv-banner-img: url("../../assets/pixel/xmas/st-banner-morning.webp"); }
+html[data-season="xmas"] #page-settings[data-tod="dawn"] { --pv-banner-img: url("../../assets/pixel/xmas/st-banner-dawn.webp"); }
+html[data-season="xmas"] #page-settings[data-tod="afternoon"] { --pv-banner-img: url("../../assets/pixel/xmas/st-banner-afternoon.webp"); }
+html[data-season="xmas"] #page-settings[data-tod="sunset"] { --pv-banner-img: url("../../assets/pixel/xmas/st-banner-sunset.webp"); }
+html[data-season="xmas"] #page-settings[data-tod="evening"] { --pv-banner-img: url("../../assets/pixel/xmas/st-banner-evening.webp"); }
+html[data-season="xmas"] #page-settings[data-tod="night"] { --pv-banner-img: url("../../assets/pixel/xmas/st-banner-night.webp"); }
+html[data-season="xmas"] #page-analytics::before {
+  background-image:
+    url("../../assets/pixel/xmas/an-foot.webp"),
+    url("../../assets/pixel/xmas/an-backdrop.webp"),
+    url("../../assets/pixel/xmas/an-field-tile.webp"); /* snowy furrows, repeat below the backdrop on tall pages */
+}
+html[data-season="xmas"] #page-settings::before {
+  background-image: url("../../assets/pixel/xmas/st-backdrop.webp"), url("../../assets/pixel/xmas/home-grass.webp");
+}
+/* same washes and snow scale as Home, Profile and Farm */
+html[data-season="xmas"] :is(#page-analytics, #page-settings)[data-tod="evening"] { --pv-wash: #b4b0d8; }
+html[data-season="xmas"] :is(#page-analytics, #page-settings)[data-tod="night"] { --pv-wash: #4f5a88; }
+html[data-season="xmas"] :is(#page-analytics, #page-settings) { --xm-px: calc(max(100vw, var(--pv-banner-h) * 2.9857) / 418); }
+
+/* ═════════ P6 · Flashcards (§6.6): the short village strip in snow, snowy grass, far snow only, snowflakes in the card's border band.
+   Art: SEASON=xmas build-flashcards.js + grade-banner.js (xmas/fc-grade.json, cropped strip). The year-round strip uses the same builder. ═════════ */
+html[data-season="xmas"] body:has(#page-flashcards.active) { background-color: var(--xm-fallback); }
+html[data-season="xmas"] #page-flashcards {
+  --pv-banner-img: url("../../assets/pixel/xmas/fc-banner-morning.webp");
+  --xm-px: calc(max(100vw, var(--fc-banner-h) * 8.7083) / 418);
+  background-color: var(--xm-fallback);
+  background-image: url("../../assets/pixel/xmas/home-grass.webp");
+}
+html[data-season="xmas"] #page-flashcards[data-tod="dawn"] { --pv-banner-img: url("../../assets/pixel/xmas/fc-banner-dawn.webp"); }
+html[data-season="xmas"] #page-flashcards[data-tod="afternoon"] { --pv-banner-img: url("../../assets/pixel/xmas/fc-banner-afternoon.webp"); }
+html[data-season="xmas"] #page-flashcards[data-tod="sunset"] { --pv-banner-img: url("../../assets/pixel/xmas/fc-banner-sunset.webp"); }
+html[data-season="xmas"] #page-flashcards[data-tod="evening"] { --pv-banner-img: url("../../assets/pixel/xmas/fc-banner-evening.webp"); --pv-wash: #b4b0d8; }
+html[data-season="xmas"] #page-flashcards[data-tod="night"] { --pv-banner-img: url("../../assets/pixel/xmas/fc-banner-night.webp"); --pv-wash: #4f5a88; }
+/* snow lip on the wooden title sign, like the other page signs */
+html[data-season="xmas"] #page-flashcards .fc-title { position: relative; }
+html[data-season="xmas"] #page-flashcards .fc-title::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  top: -10px;
+  height: 8px;
+  background: var(--xm-lip) left top / 24px 8px repeat-x;
+  pointer-events: none;
+}
+/* faint pixel snowflakes only in the flip card's border band (a 10px band at inset 6px; the text starts at 28px).
+   Four edge layers with repeat: space, so every edge shows whole flakes and nothing reaches the text area. */
+html[data-season="xmas"] #page-flashcards .fc-face::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10' viewBox='0 0 12 5' shape-rendering='crispEdges'%3E%3Cpath fill='%239fc4d0' d='M2 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM1 2h3v1h-3zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1z'/%3E%3C/svg%3E") left top / 24px 10px space no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10' viewBox='0 0 12 5' shape-rendering='crispEdges'%3E%3Cpath fill='%239fc4d0' d='M2 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM1 2h3v1h-3zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1z'/%3E%3C/svg%3E") left bottom / 24px 10px space no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='24' viewBox='0 0 5 12' shape-rendering='crispEdges'%3E%3Cpath fill='%239fc4d0' d='M2 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM1 2h3v1h-3zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1z'/%3E%3C/svg%3E") left top / 10px 24px no-repeat space,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='24' viewBox='0 0 5 12' shape-rendering='crispEdges'%3E%3Cpath fill='%239fc4d0' d='M2 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM1 2h3v1h-3zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1z'/%3E%3C/svg%3E") right top / 10px 24px no-repeat space;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* ═════════ P6 · Delight moments (§10). Added by season-xmas.js only when motion is allowed; nothing loops. ═════════ */
+/* task done: press, tick reveals left to right, 4 snow pixels pop 10px and fade (on check only) */
+html[data-season="xmas"] .task-checkbox.xm-done-pop { animation: xm-press 120ms cubic-bezier(0.23, 1, 0.32, 1); }
+html[data-season="xmas"] .task-checkbox .xm-tick { display: inline-block; animation: xm-tick 180ms ease-out both; }
+html[data-season="xmas"] .task-checkbox .xm-spark { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+html[data-season="xmas"] .task-checkbox .xm-spark i {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 4px;
+  height: 4px;
+  background: var(--xm-snow-cap);
+  box-shadow: 0 0 0 1px var(--xm-snow-lip);
+  animation: xm-spark-pop 360ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+html[data-season="xmas"] .task-checkbox .xm-spark i:nth-child(1) { --dx: -16px; --dy: -14px; }
+html[data-season="xmas"] .task-checkbox .xm-spark i:nth-child(2) { --dx: 16px; --dy: -14px; }
+html[data-season="xmas"] .task-checkbox .xm-spark i:nth-child(3) { --dx: -16px; --dy: 14px; }
+html[data-season="xmas"] .task-checkbox .xm-spark i:nth-child(4) { --dx: 16px; --dy: 14px; }
+@keyframes xm-press { 0% { transform: scale(0.94); } 100% { transform: scale(1); } }
+@keyframes xm-tick { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+/* from the box edge (6px out) to 10px further, fading */
+@keyframes xm-spark-pop {
+  0% { opacity: 1; transform: translate(calc(var(--dx) * 0.375), calc(var(--dy) * 0.43)); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)); }
+}
+
+/* flashcard round >= 80%: the tree's gold star lands on the results plaque and swings to rest (18 -> -10 -> 5 -> 0, 900ms) */
+html[data-season="xmas"] #page-flashcards .fc-score { font-variant-numeric: tabular-nums; }
+html[data-season="xmas"] #page-flashcards .xm-fc-star {
+  position: absolute;
+  right: -16px;
+  top: -18px;
+  width: 22px;
+  height: 22px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath fill='%23b08a45' d='M5 0h1v1h-1zM4 1h1v2h-1zM6 1h1v2h-1zM0 3h4v1h-4zM7 3h4v1h-4zM0 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM9 5h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM1 7h1v2h-1zM9 7h1v2h-1zM0 9h1v2h-1zM10 9h1v2h-1zM1 10h1v1h-1zM9 10h1v1h-1zM2 9h1v1h-1zM8 9h1v1h-1zM3 8h1v1h-1zM7 8h1v1h-1zM4 7h3v1h-3z'/%3E%3Cpath fill='%23f2c25c' d='M5 3h1v1h-1zM6 4h3v1h-3zM6 5h3v1h-3zM6 6h2v1h-2zM7 7h2v1h-2zM8 8h1v1h-1zM9 9h1v1h-1zM5 6h1v1h-1z'/%3E%3Cpath fill='%23ffe08a' d='M5 1h1v2h-1zM4 3h1v1h-1zM6 3h1v1h-1zM1 4h5v1h-5zM2 5h4v1h-4zM3 6h2v1h-2zM2 7h2v1h-2zM2 8h1v1h-1zM1 9h1v1h-1z'/%3E%3Cpath fill='%23fff6d2' d='M4 4h2v1h-2zM4 5h1v1h-1z'/%3E%3C/svg%3E") center / 22px 22px no-repeat;
+  image-rendering: pixelated;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+html[data-season="xmas"] #page-flashcards .xm-fc-star.xm-drop { animation: xm-star-drop 900ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+@keyframes xm-star-drop {
+  0% { opacity: 0; transform: translateY(-28px) rotate(18deg); }
+  22% { opacity: 1; transform: translateY(0) rotate(18deg); }
+  50% { transform: translateY(0) rotate(-10deg); }
+  75% { transform: translateY(0) rotate(5deg); }
+  100% { opacity: 1; transform: translateY(0) rotate(0); }
+}
